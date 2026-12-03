@@ -431,6 +431,19 @@ rules where decisions branch. Parsing, file reads and artifact writes stay at
 I/O boundaries; constructors/imports stay inert. No language migration or full
 supervisor rewrite is required by this proposal.
 
+## Proposed SpecSpace viewer follow-up
+
+The consumer design is tracked in `SpecSpace/docs/SPEC_NODE_SCENARIOS_PRD.md`.
+It proposes a read-only scenario projection for the selected node. SpecGraph
+would publish native IDs, titles, ordered steps and findings from the explicit
+profile in SG-SPEC-0070. A BoundarySpec workspace publisher could provide a
+separate source-pinned preview of an explicitly selected Gherkin block. Its
+localized steps and outline tables stay as authored text. SpecSpace owns
+delivery and presentation.
+
+This follow-up plans a reader. Profile activation, Gherkin exchange, source
+migration, execution and evidence admission retain their own review boundaries.
+
 ## Proposed Acceptance Cases
 
 These are future implementation checks, not tests executed by this PR.
