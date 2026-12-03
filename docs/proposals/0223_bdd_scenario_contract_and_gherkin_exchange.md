@@ -431,18 +431,25 @@ rules where decisions branch. Parsing, file reads and artifact writes stay at
 I/O boundaries; constructors/imports stay inert. No language migration or full
 supervisor rewrite is required by this proposal.
 
-## Proposed SpecSpace viewer follow-up
+## SpecSpace viewer publication
 
 The consumer design is tracked in `SpecSpace/docs/SPEC_NODE_SCENARIOS_PRD.md`.
-It proposes a read-only scenario projection for the selected node. SpecGraph
-would publish native IDs, titles, ordered steps and findings from the explicit
-profile in SG-SPEC-0070. A BoundarySpec workspace publisher could provide a
-separate source-pinned preview of an explicitly selected Gherkin block. Its
-localized steps and outline tables stay as authored text. SpecSpace owns
-delivery and presentation.
+For a flat node published under `specs/nodes/` in the bootstrap bundle,
+`make publish-bundle` projects an explicit `specification.bdd_scenarios`
+declaration through the adopted `bdd_scenarios_v1` loader. The adjacent
+`<stem>.scenarios.json` binds `node_id` and `node_sha256` to the exact
+published YAML bytes. The manifest and checksum file list the sidecar.
+The `spec_node_scenarios/v1` projection preserves authored IDs, optional
+titles, ordered steps and repetitions. Explicit empty, invalid and unavailable
+declarations keep separate states. When publication redacts the source or the
+projection exceeds 64 KiB, it omits scenario text and reports a bounded finding.
+Nodes without the native declaration omit the sidecar.
 
-This follow-up plans a reader. Profile activation, Gherkin exchange, source
-migration, execution and evidence admission retain their own review boundaries.
+SpecSpace's file provider can consume this bundle. Manifest-backed HTTP
+delivery and a BoundarySpec workspace publisher for explicitly selected,
+source-pinned Gherkin documents are separate integrations. Gherkin exchange,
+source migration, execution and evidence admission retain their own review
+boundaries.
 
 ## Proposed Acceptance Cases
 

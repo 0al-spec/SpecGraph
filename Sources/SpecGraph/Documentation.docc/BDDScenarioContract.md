@@ -158,13 +158,18 @@ and evidence bounds are recorded in `docs/reviews/0223_astra_native_contract_aud
 `make proposal-tracking-gate` and `make docc-sync` check document preparation.
 They do not execute future BDD cases or grant implementation authority.
 
-## Proposed SpecSpace viewer follow-up
+## SpecSpace viewer publication
 
-The consumer proposal in `SpecSpace/docs/SPEC_NODE_SCENARIOS_PRD.md` describes a
-read-only projection of native scenarios and a separate source-pinned preview
-for linked Gherkin documentation. SpecGraph would publish native IDs, titles,
-steps and findings under SG-SPEC-0070. SpecSpace would deliver and render the
-selected node's content. Gherkin exchange, profile activation and evidence
+The bootstrap `make publish-bundle` target validates explicit native
+`specification.bdd_scenarios` declarations with the SG-SPEC-0070 loader.
+Each `<stem>.scenarios.json` carries a `spec_node_scenarios/v1` projection
+with the node ID and SHA-256 of the exact published YAML. The manifest and
+checksums list the sidecar. Authored IDs, optional titles and ordered steps
+are kept; empty, invalid and unavailable states carry their own meanings.
+
+SpecSpace's file provider reads the projection for the selected node.
+HTTP delivery and source-pinned previews of explicitly selected linked
+Gherkin are separate integrations. Gherkin exchange, execution and evidence
 admission retain their separate review boundaries.
 
 ## Source documents

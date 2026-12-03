@@ -41,6 +41,11 @@ The bundle includes:
 - `artifact_manifest.json`
 - `checksums.sha256`
 
+The bootstrap bundle includes adjacent `*.scenarios.json` projections for
+published flat nodes with explicit native `specification.bdd_scenarios`.
+Each sidecar pins the published YAML and is indexed in the artifact manifest
+and checksums. SpecSpace's file provider can read these projections.
+
 Deployment mirrors the contents of `dist/specgraph-public/` into
 `SFTP_REMOTE_ROOT`. It must not create a nested `specgraph-public/` directory on
 the static host.

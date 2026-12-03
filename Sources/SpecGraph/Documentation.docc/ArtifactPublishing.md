@@ -52,6 +52,10 @@ fail bundle construction. Lifecycle status and provenance authority describe
 the source node and do not imply adoption or approval. The artifact provides a
 Decision projection and does not replace the general canonical graph.
 
+The bootstrap bundle includes `*.scenarios.json` for flat spec nodes with
+explicit native `specification.bdd_scenarios`. The manifest and checksums
+index each sidecar, which pins the exact published YAML by SHA-256.
+
 `make publish-bundle` is the canonical build command for the public artifact
 bundle. It refreshes product-facing surfaces before packaging `specs/` and
 public-safe `runs/`, including the Agent Passport producer artifacts consumed
