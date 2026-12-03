@@ -18,6 +18,12 @@ from decision_nodes import (
     index_decisions,
     parse_decision_document,
 )
+from spec_node_scenarios import (
+    SIDECAR_SUFFIX,
+    encode_sidecar,
+    native_scenario_sidecar,
+    withhold_scenario_content,
+)
 from spec_yaml import load_yaml_text
 
 DEFAULT_OUTPUT_DIR = Path("dist/specgraph-public")
@@ -415,6 +421,9 @@ def iter_publish_sources(
             ):
                 continue
             rel = PurePosixPath(root_name, path.relative_to(source_root).as_posix())
+            if root_name == "specs" and path.name.endswith(SIDECAR_SUFFIX):
+                # Sidecars are derived from the published bytes in this build.
+                continue
             if root_name == "runs":
                 run_rel = rel.relative_to("runs").as_posix()
                 if is_local_only_run_path(run_rel) or is_local_only_json_artifact(path):
@@ -663,6 +672,36 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: file_obj.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def scenario_sidecar_is_unsafe(relative: PurePosixPath, content: bytes) -> bool:
+    rendered = content.decode("utf-8")
+    return bool(redact_local_paths(rendered)[1] or detect_secret_like_content(relative, rendered))
+
+
+def publish_native_scenario_sidecar(
+    output_dir: Path, yaml_ref: PurePosixPath, *, source_redacted: bool
+) -> PublishFile | None:
+    if yaml_ref.parent != PurePosixPath("specs/nodes") or yaml_ref.suffix != ".yaml":
+        return None
+    sidecar = native_scenario_sidecar(
+        (output_dir / yaml_ref).read_bytes(), source_redacted=source_redacted
+    )
+    if sidecar is None:
+        return None
+
+    relative = yaml_ref.with_suffix(SIDECAR_SUFFIX)
+    content = encode_sidecar(sidecar)
+    # Decoding a YAML scalar can reveal paths or secret-like text that was
+    # escaped in the YAML. Apply the publication checks again to the sidecar.
+    if scenario_sidecar_is_unsafe(relative, content):
+        content = encode_sidecar(withhold_scenario_content(sidecar))
+        if scenario_sidecar_is_unsafe(relative, content):
+            return None
+    write_bytes_atomic(output_dir / relative, content)
+    return PublishFile(
+        relative.as_posix(), "specs", len(content), hashlib.sha256(content).hexdigest()
+    )
 
 
 def ensure_required_surfaces(
@@ -1255,6 +1294,13 @@ def build_public_bundle(
                 sha256=file_sha256(target_path),
             )
         )
+        if selected_workspace_id is None and root_name == "specs":
+            projection = publish_native_scenario_sidecar(
+                output_dir, rel_path, source_redacted=bool(redaction_count)
+            )
+            if projection is not None:
+                copied_files.append(projection)
+                copied_paths.add(projection.path)
 
     if workspace_bootstrap_run_dir is not None:
         # Bound consumers resolve logical run refs under the workspace namespace.

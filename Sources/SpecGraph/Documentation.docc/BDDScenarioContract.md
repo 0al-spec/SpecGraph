@@ -158,6 +158,20 @@ and evidence bounds are recorded in `docs/reviews/0223_astra_native_contract_aud
 `make proposal-tracking-gate` and `make docc-sync` check document preparation.
 They do not execute future BDD cases or grant implementation authority.
 
+## SpecSpace viewer publication
+
+The bootstrap `make publish-bundle` target validates explicit native
+`specification.bdd_scenarios` declarations with the SG-SPEC-0070 loader.
+Each `<stem>.scenarios.json` carries a `spec_node_scenarios/v1` projection
+with the node ID and SHA-256 of the exact published YAML. The manifest and
+checksums list the sidecar. Authored IDs, optional titles and ordered steps
+are kept; empty, invalid and unavailable states carry their own meanings.
+
+SpecSpace's file provider reads the projection for the selected node.
+HTTP delivery and source-pinned previews of explicitly selected linked
+Gherkin are separate integrations. Gherkin exchange, execution and evidence
+admission retain their separate review boundaries.
+
 ## Source documents
 
 - `docs/proposals/0223_bdd_scenario_contract_and_gherkin_exchange.md`
