@@ -16,6 +16,7 @@ on:
     paths:
       - "demos/**"
       - "landing/**"
+      - "tools/landing/**"
       - "ontology/**"
       - "specs/**"
       - "tools/**"
@@ -29,6 +30,7 @@ on:
     paths:
       - "demos/**"
       - "landing/**"
+      - "tools/landing/**"
       - "ontology/**"
       - "specs/**"
       - "tools/**"
@@ -526,6 +528,7 @@ jobs:
           test -n "$SFTP_USER"
           test -n "$SFTP_REMOTE_ROOT"
           test -f landing/index.html
+          install -Dm644 tools/landing/class-reminder.js landing/tools/landing/class-reminder.js
           DEPLOY_PORT="${SFTP_PORT:-22}"
 
           if [ "$DEPLOY_PORT" = "21" ]; then

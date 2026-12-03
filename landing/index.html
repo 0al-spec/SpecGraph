@@ -413,6 +413,311 @@
     .callout-meta{grid-template-columns:1fr 1fr}
   }
 </style>
+<style>
+#sg-lesson-story{--paper:#f6f4ef;--card:#fcfbf8;--ink:#20211e;--text:#575953;--line:#cfcfc6;--blue:#355e87;--red:#944738;--green:#285f48;--mono:"JetBrains Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;container-type:inline-size;color-scheme:light;color:var(--ink);background:var(--paper);font:400 14px/1.48 Inter,system-ui,sans-serif}
+#sg-lesson-story *{box-sizing:border-box}
+#sg-lesson-story :is(h2,h3,p){margin:0}
+#sg-lesson-story [hidden]{display:none!important}
+#sg-lesson-story :is(.mast>span,.section-label,.bar,.node small){font:400 11px/1.5 var(--mono);color:var(--text)}
+#sg-lesson-story .lead{padding:clamp(19px,3cqw,34px) clamp(14px,3cqw,32px) clamp(20px,3cqw,33px)}
+#sg-lesson-story .lead h2{font:400 clamp(29px,5.15cqw,56px)/1.09 var(--serif);letter-spacing:-.034em;text-wrap:balance}
+#sg-lesson-story .lead h2 em{font-style:normal;color:var(--blue)}
+#sg-lesson-story .workbench{display:grid;grid-template-columns:minmax(0,0.83fr) minmax(0,1.92fr);border-block:1px solid var(--line)}
+#sg-lesson-story .story{min-width:0;padding:21px clamp(14px,2.5cqw,30px) 20px;align-self:start}
+#sg-lesson-story .section-label,#sg-lesson-story .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#sg-lesson-story .scroll-hint{font-family:Inter,system-ui,sans-serif}
+#sg-lesson-story .step-trail{display:flex;gap:4px;margin:9px 0 20px}
+#sg-lesson-story .step-trail i{height:2px;flex:1;background:var(--line)}
+#sg-lesson-story .step-trail i.filled{background:var(--ink)}
+#sg-lesson-story .reader{--height:197px;height:var(--height);overflow-y:auto;scroll-snap-type:y mandatory;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#bfbbb2 transparent}
+#sg-lesson-story .reader article{min-height:var(--height);height:var(--height);scroll-snap-align:start;scroll-snap-stop:always;padding-right:9px}
+#sg-lesson-story .reader h3{font:400 clamp(22px,3cqw,33px)/1.14 var(--serif);letter-spacing:-.025em}
+#sg-lesson-story .reader p{margin-top:11px;line-height:1.52;color:#42453e}
+#sg-lesson-story .controls{display:flex;align-items:stretch;gap:6px;margin-top:15px}
+#sg-lesson-story .controls button{cursor:pointer;min-height:42px;padding:8px 12px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);font:500 13px/1.3 Inter,system-ui,sans-serif}
+#sg-lesson-story .controls .prev{background:transparent;color:var(--ink);padding-inline:13px;border-color:var(--line)}
+#sg-lesson-story .controls button:disabled{opacity:.4;cursor:default}
+#sg-lesson-story :is(a,button,summary,.reader):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#sg-lesson-story{--paper:#f4f2ed;--card:#fbfaf7;--ink:#0b0c0d;--text:#625f58;--line:#c9c5bd;--blue:#2c74ad;--green:#1f7a4c;--red:#b54131}
+#sg-lesson-story .workbench{display:flex;flex-direction:column}
+#sg-lesson-story .lead{padding-block:clamp(24px,4cqw,56px)}
+#sg-lesson-story .case-label{margin:0 0 10px;color:var(--blue);font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#sg-lesson-story .lead .case-intro{max-width:66ch;margin:14px 0 0;color:var(--text);font:400 15px/1.5 Inter,system-ui,sans-serif}
+#sg-lesson-story .outcomes-link.entry-skip{margin:8px 0 0}
+#sg-lesson-story .outcomes-link.rail-skip{margin:0;font-size:12px}
+#sg-lesson-story .outcomes-link{display:inline-block;margin-left:18px;color:var(--blue);font:500 14px/1.4 Inter,system-ui,sans-serif}
+#sg-lesson-story .lead h2{font-size:clamp(29px,4.1cqw,44px)}
+#sg-lesson-story .story{width:100%;display:grid;grid-template-columns:132px minmax(0,1fr) auto;grid-template-areas:"meta text nav" "trail text nav";align-content:center;align-items:start;gap:5px 22px;padding:14px clamp(14px,3cqw,32px);background:var(--card)}
+#sg-lesson-story .section-label{grid-area:meta;flex-direction:column;align-items:start}
+#sg-lesson-story .step-trail{grid-area:trail;margin:0;align-self:start}
+#sg-lesson-story .reader{grid-area:text}
+#sg-lesson-story .reader h3{font-size:24px}
+#sg-lesson-story .reader p{margin-top:4px;line-height:1.38}
+#sg-lesson-story .controls{grid-area:nav;align-self:center;margin:0}
+#sg-lesson-story .diagram{min-width:0;border-top:1px solid var(--line)}
+#sg-lesson-story .bar{padding:9px clamp(12px,2.5cqw,26px);border-block-end:1px solid var(--line);background:var(--paper)}
+#sg-lesson-story .bar span:last-child{color:var(--blue)}
+#sg-lesson-story .sheet{position:relative;--gutter:clamp(14px,5.5cqw,70px);--rail:clamp(104px,12cqw,132px);--side:clamp(12px,2cqw,24px)}
+#sg-lesson-story .domain{position:relative;background:radial-gradient(#c9c5bc .8px, transparent 1px) 0 0 / 25px 25px;background-color:#f8f7f3}
+#sg-lesson-story .domain.observed{border-top:2px solid #a2aaa4;background-color:#eff2ed}
+#sg-lesson-story .domain-title{margin:0;padding:8px var(--side) 4px;font:600 12px/1.3 Inter,system-ui,sans-serif;color:#39433e}
+#sg-lesson-story .floor{display:grid;grid-template-columns:var(--rail) repeat(3,minmax(0,1fr));column-gap:var(--gutter);align-items:start;padding:9px var(--side);border-bottom:1px solid rgba(40,45,38,.1)}
+#sg-lesson-story .domain .floor:last-child{border-bottom:none}
+#sg-lesson-story .floor.roles{padding-top:23px}
+#sg-lesson-story .floor-name{align-self:center;color:var(--text);font:500 11px/1.3 var(--mono)}
+#sg-lesson-story .quiet{align-self:center;color:var(--text);font-size:12px;line-height:1.35;padding:4px 0;min-height:30px}
+#sg-lesson-story .links{z-index:1}
+#sg-lesson-story :is(.floor .node,.op){z-index:2}
+#sg-lesson-story .c1{grid-column:2}
+#sg-lesson-story .c2{grid-column:3}
+#sg-lesson-story .c3{grid-column:4}
+#sg-lesson-story .node{--edge:var(--text);position:relative;display:block;text-align:left;min-width:0;width:100%;border:1px solid #b9b4a9;border-radius:0;background:var(--card);color:var(--ink);padding:8px 11px;font:inherit;overflow-wrap:anywhere}
+#sg-lesson-story .node:hover{border-color:var(--blue)}
+#sg-lesson-story .node[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px rgba(44,116,173,.16)}
+#sg-lesson-story .node.related:not([aria-pressed=true]){border-color:#739ab9}
+#sg-lesson-story .node strong{display:block;font-size:14px;font-weight:600;line-height:1.28;margin-top:5px}
+#sg-lesson-story .node small,#sg-lesson-story [data-kind]{display:block;color:var(--edge);font:500 11px/1.35 var(--mono)}
+#sg-lesson-story .actor{align-self:stretch;background:#fffefb;border-color:#86837b;padding-block:11px}
+#sg-lesson-story .actor small,#sg-lesson-story [data-kind]{text-transform:uppercase;letter-spacing:.055em;color:var(--blue)}
+#sg-lesson-story .actor:before,#sg-lesson-story .actor:after{position:absolute;z-index:1;content:"";top:50%;width:6px;height:6px;margin-top:-3px;border:1px solid #817f78;background:var(--paper);border-radius:100%}
+#sg-lesson-story .actor:before{left:-4px}#sg-lesson-story .actor:after{right:-4px}
+#sg-lesson-story [data-node=school]:before,#sg-lesson-story [data-node=student]:after{display:none}
+#sg-lesson-story .evidence{background:#f1f5ed}
+#sg-lesson-story .node[data-tone=missing]{border-style:dashed;background:#f1eee7}
+#sg-lesson-story .node[data-tone=alert]{--edge:var(--red);background:#fcf1ea}
+#sg-lesson-story .node[data-tone=new]{--edge:var(--blue);background:#edf3f7}
+#sg-lesson-story .node[data-tone=pass]{--edge:var(--green);background:#f1f5ed}
+#sg-lesson-story .node[data-tone=archived]{--edge:var(--text)}
+#sg-lesson-story .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sg-lesson-story .links g path{stroke:#a39e93;stroke-width:1.3;fill:none;marker-end:url(#sg-lesson-tip)}
+#sg-lesson-story .links path[data-tone=operation]{stroke:var(--ink);stroke-width:1.5}
+#sg-lesson-story .links path[data-tone=alert]{stroke:var(--red)}
+#sg-lesson-story .links path[data-tone=new],#sg-lesson-story .links path.connected{stroke:var(--blue)}
+#sg-lesson-story .links path[data-tone=pass]{stroke:var(--green)}
+#sg-lesson-story .links path.connected{stroke-width:2}
+#sg-lesson-story svg.links path.trace-guide{stroke:#9f9c91;stroke-width:1.25;animation:none}
+#sg-lesson-story .scroll-trace{color:var(--blue)}
+#sg-lesson-story .scroll-trace[data-tone=alert]{color:var(--red)}
+#sg-lesson-story .scroll-trace[data-tone=pass]{color:var(--green)}
+#sg-lesson-story .links .scroll-trace path{stroke:currentColor;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round;marker-end:none}
+#sg-lesson-story .links .scroll-trace path.complete{marker-end:url(#sg-lesson-tip)}
+#sg-lesson-story .trace-tip{fill:currentColor;stroke:currentColor;stroke-width:.8;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){#sg-lesson-story .trace-tip{display:none}}
+#sg-lesson-story .op{position:absolute;pointer-events:none;transform:translate(-50%,-100%);text-align:center;background:var(--paper);color:#484944;font:500 11px/1.18 var(--mono);white-space:normal}
+#sg-lesson-story .links path.arrived{animation:sgLessonTrace .4s ease-out}
+#sg-lesson-story .node.arrived{animation:sgLessonNode .38s ease-out}
+@keyframes sgLessonTrace{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes sgLessonNode{from{opacity:.2}to{opacity:1}}
+#sg-lesson-story [data-inspector]{display:grid;grid-template-columns:minmax(100px,.45fr) 1fr;gap:10px 24px;align-items:center;border-top:1px solid var(--line);background:var(--card);padding:12px clamp(14px,3cqw,32px)}
+#sg-lesson-story .identity strong{display:block;margin-top:3px;line-height:1.25}
+#sg-lesson-story [data-detail]{font-size:13px;line-height:1.4;color:var(--text)}
+#sg-lesson-story .receipt{font:500 12px/1.5 var(--mono);color:#245a3e;margin-top:4px}
+#sg-lesson-story .receipt span{display:block}
+#sg-lesson-story .live{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@container(max-width:720px){
+  #sg-lesson-story .story{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta nav" "trail nav" "text text";gap:5px 12px}
+  #sg-lesson-story .section-label{flex-direction:row;justify-content:flex-start;align-items:center}
+  #sg-lesson-story .step-trail{max-width:150px}
+  #sg-lesson-story .reader{margin-top:4px}
+  #sg-lesson-story .sheet{--gutter:clamp(10px,4cqw,29px);--rail:86px;--side:9px}
+  #sg-lesson-story .floor.roles{padding-top:35px}
+  #sg-lesson-story .node{padding:7px}
+}
+@container(max-width:575px){
+  #sg-lesson-story .sheet{--side:6px;--gutter:10px}
+  #sg-lesson-story .domain{padding-left:21px}
+  #sg-lesson-story .domain-title{position:absolute;left:0;top:0;bottom:0;width:21px;padding:8px 3px;text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);border-left:1px solid var(--line);font-size:11px;letter-spacing:.03em}
+  #sg-lesson-story .floor{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:10px}
+  #sg-lesson-story .floor-name{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #sg-lesson-story .c1{grid-column:1}
+  #sg-lesson-story .c2{grid-column:2}
+  #sg-lesson-story .c3{grid-column:3}
+}
+@container(max-width:440px){
+  #sg-lesson-story .story{padding:10px;grid-template-columns:1fr;grid-template-areas:"meta" "trail" "text" "nav"}
+  #sg-lesson-story .section-label{justify-content:space-between}
+  #sg-lesson-story .step-trail{max-width:none}
+  #sg-lesson-story .floor .node{padding:6px 4px}
+  #sg-lesson-story .node strong{font-size:12px}
+  #sg-lesson-story [data-inspector]{grid-template-columns:1fr;gap:5px}
+}
+@media(pointer:coarse){#sg-lesson-story button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#sg-lesson-story .arrived{animation:none!important}}
+
+/* The document drives the six stages. Only the diagram and its story rail are pinned. */
+#sg-lesson-story .scroll-scene{position:relative;background:var(--paper)}
+#sg-lesson-story .scroll-scene .workbench{
+  --floor-h:clamp(76px,calc((var(--viewport-h,100svh) - 117px)/6),108px);
+  position:sticky;top:0;display:grid;grid-template-columns:clamp(212px,22cqw,306px) minmax(0,1fr);
+  align-items:stretch;width:100%;background:var(--paper);isolation:isolate
+}
+#sg-lesson-story .scroll-scene .story{
+  position:relative;align-self:stretch;display:flex;flex-flow:column nowrap;align-items:stretch;
+  justify-content:flex-start;gap:0;min-width:0;padding:clamp(12px,1.8cqw,25px);border-right:1px solid var(--line)
+}
+#sg-lesson-story .story .section-label{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+#sg-lesson-story .story .step-trail{max-width:none;align-self:stretch;margin:9px 0 25px}
+#sg-lesson-story .scroll-scene .reader{
+  display:grid;height:auto;min-width:0;margin:0;overflow:visible;scroll-snap-type:none
+}
+#sg-lesson-story .scroll-scene .reader article{
+  grid-area:1/1;min-height:0;height:auto;margin:0;padding:0;visibility:hidden;pointer-events:none;scroll-snap-align:none
+}
+#sg-lesson-story .scroll-scene .reader article[aria-hidden=false]{visibility:visible;pointer-events:auto}
+#sg-lesson-story .scroll-scene .reader p{margin-top:8px;line-height:1.45}
+#sg-lesson-story .scroll-scene .controls{align-self:flex-start;flex-wrap:wrap;margin:15px 0 0}
+#sg-lesson-story .scroll-scene .controls .next{max-width:100%;padding-inline:10px}
+#sg-lesson-story .scroll-scene [data-inspector]{
+  display:block;position:relative;margin:clamp(16px,3cqw,36px) 0 0;padding:12px 0 0;border-top:1px solid var(--line);
+  min-width:0;overflow-wrap:anywhere;background:var(--card)
+}
+#sg-lesson-story .scroll-scene [data-kind]{color:var(--blue);letter-spacing:.02em}
+#sg-lesson-story .scroll-scene [data-detail]{margin-top:7px}
+#sg-lesson-story .inspector-close{display:none}
+#sg-lesson-story .scroll-scene .diagram{border:0;align-self:start;min-width:0}
+#sg-lesson-story .scroll-scene .bar{padding:8px 12px}
+#sg-lesson-story .scroll-scene .sheet{--rail:clamp(72px,7.5cqw,110px);--gutter:clamp(16px,2.5cqw,40px);--side:clamp(8px,1.2cqw,16px)}
+#sg-lesson-story .scroll-scene .floor{
+  box-sizing:border-box;height:var(--floor-h);grid-template-rows:minmax(0,1fr);align-items:center;padding-block:8px
+}
+#sg-lesson-story .scroll-scene .roles{padding-top:31px;height:calc(var(--floor-h) + 16px)}
+#sg-lesson-story .scroll-scene .floor>:is(.node,.quiet,.floor-name){grid-row:1}
+#sg-lesson-story .scroll-scene .floor .node{
+  align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:0;padding:7px 9px
+}
+#sg-lesson-story .scroll-scene .floor .node[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+#sg-lesson-story .scroll-scene .node strong{margin-top:4px}
+#sg-lesson-story .scroll-scene .op{z-index:3}
+@container (max-width:919px){
+  #sg-lesson-story .scroll-scene .workbench{
+    --floor-h:clamp(64px,calc((var(--viewport-h,100svh) - 214px)/6),93px);
+    display:flex;flex-direction:column
+  }
+  #sg-lesson-story .scroll-scene .story{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta nav" "trail nav" "text text";
+    align-items:center;gap:3px 10px;padding:9px 12px;border-right:0;border-bottom:1px solid var(--line)
+  }
+  #sg-lesson-story .scroll-scene .story .section-label{justify-content:flex-start}
+  #sg-lesson-story .scroll-scene .story .step-trail{margin:2px 0 5px;max-width:175px}
+  #sg-lesson-story .scroll-scene .controls{align-self:center;margin:0;flex-wrap:nowrap}
+  #sg-lesson-story .scroll-scene .controls button{min-height:36px;padding:6px 8px}
+  #sg-lesson-story .scroll-scene .reader h3{font-size:clamp(19px,2.8cqw,24px)}
+  #sg-lesson-story .scroll-scene .reader p{margin-top:3px;line-height:1.35}
+  #sg-lesson-story .scroll-scene .diagram{width:100%}
+  #sg-lesson-story .scroll-scene [data-inspector]{display:none}
+  #sg-lesson-story .scroll-scene .detail-open [data-inspector]{
+    display:block;position:absolute;inset:0 0 auto;z-index:6;min-height:100%;margin:0;
+    padding:12px 48px 12px 14px;border:1px solid var(--blue);box-shadow:0 3px 9px #1112;background:var(--card)
+  }
+  #sg-lesson-story .detail-open .inspector-close{
+    display:block;position:absolute;right:4px;top:4px;min-width:36px;min-height:36px;padding:3px;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit
+  }
+}
+@container (max-width:575px){
+  #sg-lesson-story .scroll-scene .workbench{--floor-h:clamp(62px,calc((var(--viewport-h,100svh) - 219px)/6),94px)}
+  #sg-lesson-story .scroll-scene .sheet{--gutter:10px;--side:6px}
+  #sg-lesson-story .scroll-scene .story{padding:7px 9px;gap:2px 6px}
+  #sg-lesson-story .scroll-scene .story .section-label{gap:4px}
+  #sg-lesson-story .scroll-scene .story .scroll-hint{display:none}
+  #sg-lesson-story .scroll-scene .story .step-trail{margin:2px 0;max-width:100px}
+  #sg-lesson-story .scroll-scene .reader{margin-top:4px}
+  #sg-lesson-story .scroll-scene .reader p{font-size:13px}
+  #sg-lesson-story .scroll-scene .controls button{min-height:38px;font-size:12px}
+  #sg-lesson-story .scroll-scene .bar{min-height:29px;padding:5px 7px;gap:2px 7px}
+  #sg-lesson-story .scroll-scene .bar span:last-child{margin-left:auto}
+  #sg-lesson-story .scroll-scene .floor{padding-block:5px}
+  #sg-lesson-story .scroll-scene .roles{padding-top:30px;height:calc(var(--floor-h) + 18px)}
+  #sg-lesson-story .scroll-scene .floor .node{padding:4px;line-height:1.24}
+  #sg-lesson-story .scroll-scene .node small{font-size:11px;line-height:1.18}
+  #sg-lesson-story .scroll-scene .node strong{font-size:12px;line-height:1.2;margin-top:3px}
+}
+@media(pointer:coarse){
+  #sg-lesson-story .scroll-scene .controls button,#sg-lesson-story .detail-open .inspector-close{min-height:44px}
+}
+@container (max-width:575px){
+  #sg-lesson-story .scroll-scene .bar{
+    display:grid;grid-template-columns:1fr 1fr;align-items:center;
+    height:44px;padding:4px 7px;line-height:1.25
+  }
+  #sg-lesson-story .scroll-scene .bar [data-revision]{text-align:right}
+}
+@container (min-width:576px) and (max-width:919px){
+  #sg-lesson-story.tight .scroll-scene .workbench{
+    display:grid;grid-template-columns:minmax(177px,25%) minmax(0,1fr);
+    --floor-h:clamp(44px,calc((var(--viewport-h,100svh) - 71px)/6),95px)
+  }
+  #sg-lesson-story.tight .scroll-scene .story{
+    display:flex;flex-direction:column;align-items:stretch;padding:12px;
+    border-bottom:0;border-right:1px solid var(--line)
+  }
+  #sg-lesson-story.tight .story .step-trail{margin:5px 0 14px}
+  #sg-lesson-story.tight .story .controls{margin-top:12px;align-self:flex-start}
+  #sg-lesson-story.tight .scroll-scene .sheet{--gutter:13px;--side:6px}
+  #sg-lesson-story.tight .scroll-scene .domain{padding-left:19px}
+  #sg-lesson-story.tight .scroll-scene .domain-title{
+    position:absolute;inset:0 auto 0 0;width:19px;padding:0;writing-mode:vertical-rl;
+    transform:rotate(180deg);text-align:center;border-left:1px solid var(--line);font-size:11px
+  }
+  #sg-lesson-story.tight .scroll-scene .floor{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:3px}
+  #sg-lesson-story.tight .scroll-scene .floor.roles{padding-top:28px;height:calc(var(--floor-h) + 25px)}
+  #sg-lesson-story.tight .scroll-scene .floor-name{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #sg-lesson-story.tight .scroll-scene .c1{grid-column:1}
+  #sg-lesson-story.tight .scroll-scene .c2{grid-column:2}
+  #sg-lesson-story.tight .scroll-scene .c3{grid-column:3}
+  #sg-lesson-story.tight .scroll-scene .floor .node{padding:2px 5px}
+  #sg-lesson-story.tight .scroll-scene .node strong{font-size:12px;line-height:1.15;margin-top:2px}
+  #sg-lesson-story.tight .scroll-scene .node small{line-height:1.1}
+  #sg-lesson-story.tight .scroll-scene .bar{height:33px;padding:3px 7px}
+}
+@container (max-width:349px){
+  #sg-lesson-story.tight .scroll-scene .workbench{--floor-h:clamp(59px,calc((var(--viewport-h,100svh) - 219px)/6),80px)}
+  #sg-lesson-story.tight .scroll-scene .floor .node{padding:1px 3px}
+  #sg-lesson-story.tight .scroll-scene .floor{padding-block:3px}
+  #sg-lesson-story.tight .scroll-scene .node strong{font-size:12px;line-height:1.1;margin-top:2px}
+  #sg-lesson-story.tight .scroll-scene .node small{font:500 11px/1.08 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+  #sg-lesson-story.tight .scroll-scene .op{font-size:11px;line-height:1.0}
+  #sg-lesson-story.tight .scroll-scene .reader p{line-height:1.25}
+  #sg-lesson-story.tight .scroll-scene .roles{padding-top:23px;height:calc(var(--floor-h) + 24px)}
+  #sg-lesson-story.tight .scroll-scene .floor[aria-label="Requirements"]{height:calc(var(--floor-h) + 5px)}
+}
+</style>
+<style id="sg-conclusion-style">
+#sg-lesson-story .step-trail i,#sg-lesson-story .step-trail i.filled{background:linear-gradient(to right,var(--ink) var(--completion,0%),var(--line) var(--completion,0%))}
+#sg-lesson-story .conclusion{box-sizing:border-box;min-height:max(260px,calc(var(--viewport-h,750px) - var(--pin-height,600px) + 150px));border-top:1px solid var(--line);padding:clamp(24px,4cqw,56px) clamp(14px,4cqw,56px);background:var(--card)}
+#sg-lesson-story .conclusion>small{color:var(--green);font:500 11px/1.4 var(--mono)}
+#sg-lesson-story .conclusion h2{margin:9px 0 13px;font:400 clamp(25px,3.6cqw,42px)/1.1 var(--serif)}
+#sg-lesson-story [data-final-receipt]{font:400 13px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+#sg-lesson-story [data-replay]{background:none;border:0;border-bottom:1px solid currentColor;color:var(--blue);padding:4px 0;margin-top:14px;font:500 14px/1.4 Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+<style id="sg-case-placement">
+html,body{overflow-x:clip}
+#case-study,#outcomes{scroll-margin-top:var(--case-nav-height,64px)}
+#case-study{border-bottom:1px solid var(--rule-soft)}
+#sg-lesson-story{--paper:#f3f1ec}
+#sg-lesson-story .scroll-scene .workbench{top:var(--case-nav-height,0px)}
+#sg-lesson-story .lead{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);column-gap:60px;padding:clamp(40px,5vw,76px) 40px}
+#sg-lesson-story .lead .case-label{grid-column:1;grid-row:1;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.1em;color:var(--text);align-self:start;margin-top:7px}
+#sg-lesson-story .lead .case-label::before{content:"";width:24px;height:1px;background:currentColor}
+#sg-lesson-story .lead h2,#sg-lesson-story .lead .case-intro,#sg-lesson-story .lead .entry-skip{grid-column:2;justify-self:start}
+#sg-lesson-story .lead h2{font-size:clamp(40px,4.6vw,68px);line-height:1.03;letter-spacing:-.035em;text-wrap:pretty}
+#sg-lesson-story .lead .case-intro{margin-top:18px;max-width:53ch}
+#sg-lesson-story .lead .entry-skip{margin:12px 0 0}
+#sg-lesson-story .outcomes-link:hover{text-decoration:underline}
+@media(max-width:420px) and (max-height:640px){
+  header.nav.case-offscreen{visibility:hidden}
+  #case-study .scroll-scene .workbench{top:0}
+  #case-study .scroll-scene .bar{height:38px;padding-block:2px}
+}
+@media(max-width:850px){
+  #sg-lesson-story .lead{display:block}
+  #sg-lesson-story .lead .case-label{margin:0 0 16px}
+}
+@media(max-width:720px){
+  #sg-lesson-story .lead{padding:38px 20px}
+  #sg-lesson-story .lead h2{font-size:clamp(36px,7.8vw,48px)}
+}
+</style>
 </head>
 <body>
 
@@ -522,6 +827,75 @@
     </div>
   </div>
 </section>
+
+<div id="case-study">
+<section id="sg-lesson-story" lang="en" aria-label="SpecGraph case study. The late class reminder.">
+  <div class="lead"><p class="case-label">Interactive case study</p><h2>Class started at 6 PM.<br>Why did the reminder arrive at <em>6:45?</em></h2><p class="case-intro">Scroll to trace a student’s report to the missing requirement and the check that caught the bug.</p><a class="outcomes-link entry-skip" href="#outcomes">Skip to outcomes ↓</a></div>
+  <div class="scroll-scene"><div class="workbench">
+    <div class="story">
+      <div class="section-label"><span data-counter>Step 1 of 6</span><a class="outcomes-link rail-skip" href="#outcomes">Skip to outcomes ↓</a></div>
+      <div class="step-trail" aria-hidden="true"></div>
+      <div class="reader" role="region" aria-label="Current case study step">
+        <article><div><h3>An ordinary Wednesday</h3><p>Class starts at 18:00 in Berlin. The reminder goes out at 17:45. The school has checked one date, 26 March.</p></div></article>
+        <article><div><h3>“We’re already in class.”</h3><p>On 2 April, a student gets the reminder at 18:45. Berlin switched to daylight saving time between the two classes.</p></div></article>
+        <article><div><h3>Whose clock sets 18:00?</h3><p>The student’s report leads back to a missing rule. The school follows Berlin time. The scheduler repeats the reminder every 168 hours.</p></div></article>
+        <article><div><h3>The school sets the rule</h3><p>Every class starts at 18:00 in Berlin. The reminder should go out at 17:45 local time on both Wednesdays.</p></div></article>
+        <article><div><h3>Replay both Wednesdays</h3><p>The new check catches the old scheduler sending at 17:45 in March and 18:45 in April.</p></div></article>
+        <article><div><h3>Both reminders go out on time</h3><p>The corrected scheduler sends at 17:45 on both dates. Follow the requirement down to the two timestamps in the log.</p></div></article>
+      </div>
+      <nav class="controls" aria-label="Case study navigation"><button type="button" class="prev" aria-label="Previous step" disabled>←</button><button type="button" class="next">See the report →</button></nav>
+      <aside data-inspector aria-label="Selected node details"><div class="identity"><small data-kind></small><strong data-name></strong></div><div><p data-detail></p><div class="receipt" hidden></div></div><button type="button" class="inspector-close" aria-label="Close node details">Close</button></aside>
+    </div>
+    <section class="diagram" aria-label="Graph of roles, requirements, checks and evidence">
+      <div class="bar"><span>Workspace / Class schedule</span><span data-revision>Revision 1</span></div>
+      <div class="sheet">
+        <svg class="links" aria-hidden="true"><defs><marker id="sg-lesson-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="context-stroke" stroke-width="1.3"/></marker></defs><g class="graph-edges"></g><g class="scroll-trace"><g class="trace-segments"></g><polygon class="trace-tip" points="0,0 -8,-4 -6,0 -8,4" visibility="hidden"/></g></svg>
+        <section class="domain model" aria-label="Model">
+          <h3 class="domain-title">Model</h3>
+          <div class="floor roles" role="group" aria-label="Roles">
+            <span class="floor-name">Roles</span>
+            <button type="button" class="node actor c1" data-node="school"><small>Role</small><strong>School</strong></button>
+            <button type="button" class="node actor c2" data-node="notifications"><small>Role</small><strong>Notification service</strong></button>
+            <button type="button" class="node actor c3" data-node="student"><small>Role</small><strong>Student</strong></button>
+          </div>
+          <div class="floor" role="group" aria-label="Requirements">
+            <span class="floor-name">Requirements</span>
+            <button type="button" class="node c1" data-node="series"><small>Requirement · run1</small><strong>Wednesdays at 18:00</strong></button>
+            <button type="button" class="node c2" data-node="zone"><small></small><strong></strong></button>
+          </div>
+          <div class="floor" role="group" aria-label="Criteria">
+            <span class="floor-name">Criteria</span>
+            <button type="button" class="node c1" data-node="reminder"><small>Criterion · run1</small><strong>Send 15 minutes before class</strong></button>
+            <button type="button" class="node c2" data-node="localTime" hidden><small>Criterion · run2</small><strong>17:45 both Wednesdays</strong></button>
+          </div>
+        </section>
+        <section class="domain observed" aria-label="Production & verification">
+          <h3 class="domain-title">Production & verification</h3>
+          <div class="floor" role="group" aria-label="Signals">
+            <span class="floor-name">Signals</span>
+            <span class="quiet c3" data-no-signal>No reports yet</span>
+            <button type="button" class="node c3" data-node="signal" hidden><small>Student report</small><strong>2 Apr · 18:45</strong></button>
+          </div>
+          <div class="floor" role="group" aria-label="Checks">
+            <span class="floor-name">Checks</span>
+            <button type="button" class="node c1" data-node="baseCheck" data-tone="pass"><small>Check · run1</small><strong>Check 26 March</strong></button>
+            <button type="button" class="node c2" data-node="check" hidden><small>Check · run2</small><strong>Check both sends</strong></button>
+          </div>
+          <div class="floor" role="group" aria-label="Evidence">
+            <span class="floor-name">Evidence</span>
+            <button type="button" class="node evidence c1" data-node="old" data-tone="pass"><small>Evidence · run1</small><strong>26 March log</strong></button>
+            <button type="button" class="node evidence c2" data-node="result" hidden><small>Evidence · run2</small><strong>Two log entries</strong></button>
+          </div>
+        </section>
+        <span class="op schedule">shares schedule</span><span class="op send">sends reminder</span>
+      </div>
+    </section>
+  </div></div>
+  <div class="conclusion"><small>Demo send log · run2</small><h2>Both reminders went out 15 minutes before class.</h2><div data-final-receipt></div><button type="button" data-replay>Replay the case study ↑</button><a class="outcomes-link" href="#outcomes">Continue to outcomes ↓</a></div>
+  <p class="live" aria-live="polite" aria-atomic="true"></p>
+</section>
+<script src="../tools/landing/class-reminder.js"></script>
+</div>
 
 <!-- ============ OUTCOMES ============ -->
 <section class="section" id="outcomes">
