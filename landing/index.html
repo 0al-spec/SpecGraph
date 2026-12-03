@@ -394,6 +394,8 @@
     .hero-left > *:last-child{margin-top:0}
     .hero .eyebrow{margin-top:16px}
     .section-head{grid-template-columns:1fr;gap:24px}
+    .section-head .kicker{position:static}
+    #outcomes{padding-top:clamp(32px,6vw,56px)}
     .outcomes-feature{grid-template-columns:1fr}
     .outcomes-feature .txt{border-left:0;border-top:1px solid var(--rule);padding:40px 0}
     .outcome{grid-column:span 12;border-right:0;border-bottom:1px solid var(--rule-soft);padding:24px 0}
@@ -714,6 +716,7 @@ html,body{overflow-x:clip}
   #sg-lesson-story .lead .case-label{margin:0 0 16px}
 }
 @media(max-width:720px){
+  #sg-lesson-story .conclusion{min-height:0}
   #sg-lesson-story .lead{padding:38px 20px}
   #sg-lesson-story .lead h2{font-size:clamp(36px,7.8vw,48px)}
 }
