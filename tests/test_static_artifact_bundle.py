@@ -40,6 +40,135 @@ def write_workspace_initialization(repo: Path, workspace_id: str = "example") ->
     )
 
 
+def test_bundle_publishes_source_bound_native_scenarios(bundle_module, tmp_path):
+    repo = make_repo(tmp_path / "repo")
+    nodes = repo / "specs/nodes"
+    node_path = nodes / "tray.yaml"
+    node_path.write_bytes(
+        b"id: EXAMPLE-SPEC-0001\r\nkind: spec\r\nspecification:\r\n"
+        b"  bdd_scenarios:\r\n"
+        b"  - id: TRAY-02\r\n    scenario: Open the tray\r\n"
+        b"    steps: [Given a tray, When it opens, When it opens]\r\n"
+        b"  - id: TRAY-01\r\n    steps: [Then the tray is visible]\r\n"
+    )
+    # The bundle derives sidecars; input files cannot replace them or opt in.
+    write_json(nodes / "tray.scenarios.json", {"unused": "authored sidecar"})
+    write_json(nodes / "unbound.scenarios.json", {"unused": "without a node"})
+    result = bundle_module.build_public_bundle(
+        repo_root=repo,
+        output_dir=tmp_path / "public",
+        require_verified_agent_passports=False,
+    )
+    published = result.output_dir / "specs/nodes/tray.yaml"
+    node_sha256 = hashlib.sha256(published.read_bytes()).hexdigest()
+    relative = "specs/nodes/tray.scenarios.json"
+    raw_sidecar = (result.output_dir / relative).read_bytes()
+    assert json.loads(raw_sidecar) == {
+        "node_id": "EXAMPLE-SPEC-0001",
+        "node_sha256": node_sha256,
+        "scenario_projection": {
+            "schema_version": "spec_node_scenarios/v1",
+            "state": "present",
+            "source": {
+                "kind": "specgraph_native",
+                "ref": "specification.bdd_scenarios",
+                "sha256": node_sha256,
+            },
+            "native": [
+                {
+                    "id": "TRAY-02",
+                    "scenario": "Open the tray",
+                    "steps": ["Given a tray", "When it opens", "When it opens"],
+                },
+                {"id": "TRAY-01", "steps": ["Then the tray is visible"]},
+            ],
+        },
+    }
+    entry = next(item for item in result.manifest["files"] if item["path"] == relative)
+    digest = hashlib.sha256(raw_sidecar).hexdigest()
+    assert entry == {
+        "path": relative,
+        "root": "specs",
+        "size_bytes": len(raw_sidecar),
+        "sha256": digest,
+    }
+    assert f"{digest}  {relative}" in result.checksums_path.read_text()
+    assert not (result.output_dir / "specs/nodes/unbound.scenarios.json").exists()
+    assert node_path.read_bytes() != published.read_bytes()  # input CRLF canonicalized by publisher
+
+
+@pytest.mark.parametrize(
+    ("declaration", "state", "code"),
+    [
+        ("bdd_scenarios: []", "empty", None),
+        (
+            "bdd_scenarios: [{id: TRAY-01, steps: [When moved]}, {id: TRAY-01}]",
+            "invalid",
+            "invalid_source",
+        ),
+        (
+            "bdd_scenarios: [{id: TRAY-01, id: TRAY-02, steps: [When moved]}]",
+            "invalid",
+            "invalid_source",
+        ),
+        (
+            "bdd_scenarios: [{id: TRAY-01, steps: [" + "ж" * (34 * 1024) + "]}]",
+            "unavailable",
+            "size_limit",
+        ),
+        (
+            "bdd_scenarios: [{id: TRAY-01, steps: ['Given /Users/example/notes']}]",
+            "unavailable",
+            "source_mismatch",
+        ),
+        (
+            'bdd_scenarios: [{id: TRAY-01, steps: ["Given \\u002fUsers/example/notes"]}]',
+            "unavailable",
+            "source_mismatch",
+        ),
+        ("scenarios: []", None, None),
+    ],
+    ids=["empty", "duplicate-id", "duplicate-key", "utf8-size", "redacted", "escaped", "legacy"],
+)
+def test_bundle_bounds_scenario_projection(bundle_module, tmp_path, declaration, state, code):
+    repo = make_repo(tmp_path / "repo")
+    rel = "specs/nodes/tray.yaml"
+    (repo / rel).write_text(f"id: EXAMPLE-SPEC-0001\nspecification:\n  {declaration}\n", "utf-8")
+    result = bundle_module.build_public_bundle(
+        repo_root=repo,
+        output_dir=tmp_path / "public",
+        require_verified_agent_passports=False,
+    )
+    sidecar = result.output_dir / "specs/nodes/tray.scenarios.json"
+    if state is None:
+        assert not sidecar.exists()
+        return
+    payload = json.loads(sidecar.read_bytes())
+    assert payload["scenario_projection"]["state"] == state
+    assert (
+        payload["node_sha256"] == hashlib.sha256((result.output_dir / rel).read_bytes()).hexdigest()
+    )
+    if code:
+        assert payload["scenario_projection"] == {
+            "schema_version": "spec_node_scenarios/v1",
+            "state": state,
+            "finding": {"code": code},
+        }
+
+
+def test_product_workspace_bundle_does_not_republish_bootstrap_scenarios(bundle_module, tmp_path):
+    repo = make_repo(tmp_path / "repo")
+    (repo / "specs/nodes/tray.yaml").write_text("id: TRAY\nspecification: {bdd_scenarios: []}\n")
+    result = bundle_module.build_public_bundle(
+        repo_root=repo,
+        output_dir=tmp_path / "product",
+        workspace_id="example",
+        decision_specs_root=Path("specs"),
+        require_verified_agent_passports=False,
+    )
+    assert not (result.output_dir / "specs/nodes/tray.scenarios.json").exists()
+
+
 def test_workspace_bundle_publishes_decision_projection_and_manifest(
     bundle_module: object, tmp_path: Path
 ) -> None:
