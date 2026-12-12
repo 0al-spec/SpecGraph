@@ -10,7 +10,7 @@ paths = ["."]
 
 [[source_sets]]
 role = "test"
-paths = ["tests"]
+paths = ["tests", "tools/swift/SpecGraphKit/Tests"]
 
 [[source_sets]]
 role = "framework"

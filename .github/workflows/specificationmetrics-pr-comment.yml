@@ -123,7 +123,7 @@ jobs:
         run: >
           cargo install --locked
           --git https://github.com/SoundBlaster/SpecificationMetrics.git
-          --rev 19461c7dd4d91db52df2bd6140cd196e2ce7f2cf
+          --rev 76333f6b7e94bae488f5da2fd3a8f3f931437dd9
           --root "${RUNNER_TEMP}/specificationmetrics/cli"
           specification-metrics
 
@@ -166,7 +166,7 @@ jobs:
               base_sha: $base, head_sha: $head, collection_run_id: $run,
               collection_attempt: $attempt, upstream_ci_run_id: $ci,
               trusted_workflow_sha: $workflow,
-              analyzer_sha: "19461c7dd4d91db52df2bd6140cd196e2ce7f2cf"}' \
+              analyzer_sha: "76333f6b7e94bae488f5da2fd3a8f3f931437dd9"}' \
             > "${RUNNER_TEMP}/specificationmetrics/provenance.json"
           "${cli}" collect --candidate-locations --config "${before}/.specificationmetrics.toml" \
             --output "${RUNNER_TEMP}/specificationmetrics/before.json"

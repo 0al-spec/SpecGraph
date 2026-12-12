@@ -7,6 +7,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    import tomli as tomllib
+
 import pytest
 import yaml
 
@@ -31,6 +36,15 @@ def test_metrics_report_is_bound_to_the_successful_python_ci_head() -> None:
     assert '[ "${api_head_sha}" != "${EXPECTED_HEAD_SHA}" ]' in snapshot
     assert '[ "${fetched_head}" != "${EXPECTED_HEAD_SHA}" ]' in snapshot
     assert "if: steps.snapshot.outputs.is_current == 'true'" in workflow
+
+
+def test_swift_tests_have_a_separate_role_from_the_production_target() -> None:
+    manifest = tomllib.loads((ROOT / "scopes/specificationmetrics.toml").read_text())
+    tests = {p for s in manifest["source_sets"] if s["role"] == "test" for p in s["paths"]}
+    assert {"tests", "tools/swift/SpecGraphKit/Tests"} <= tests
+    package = Path("tools/swift/SpecGraphKit")
+    for production_path in (package / "Package.swift", package / "Sources"):
+        assert not any(production_path.is_relative_to(p) for p in tests)
 
 
 def test_scope_manifest_destination_exists_in_each_source_snapshot() -> None:
@@ -119,6 +133,8 @@ def test_collection_preserves_provenance_and_available_reports_on_failure(tmp_pa
         step for step in report_steps() if step["name"] == "Install pinned SpecificationMetrics CLI"
     )
     assert "--rev " + provenance["analyzer_sha"] in install["run"]
+    for path in ("docs/intent_atoms.md", "Sources/SpecGraph/Documentation.docc/IntentAtoms.md"):
+        assert provenance["analyzer_sha"] in (ROOT / path).read_text(encoding="utf-8")
     assert (evidence / "before.json").is_file()
     assert (evidence / "after.json").is_file() == (not fail_head)
     assert (evidence / "diff.json").is_file() == (not fail_head)
