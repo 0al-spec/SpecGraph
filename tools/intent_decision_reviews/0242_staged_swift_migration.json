@@ -1,0 +1,45 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "bb463ca59e4e8370117312d8f160362993838fb9",
+  "decisions": [
+    {
+      "change_sha256": "79cd5d071fd16351b9fe5adcc1982e5a124bb34759c47bc07cf532c52253f981",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft defines a disposition process. No runtime operation is changed or retired.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "f5596210feadda52ca4d3625ac76e507c81d3dd8ab24011b88f3cd4e62fa30d7",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The component boundaries are design proposals only. No source module or dependency changes.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "345c2066847caf1c7417d5b5c6caf239d6fbdba76067dba033ae863190d7ae4c",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The YAML cases define future comparison criteria. No reader or policy is activated under this draft.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "89b0b1925fb1c6c8cec8cd3fd6b0d17999115a3efdab4fd742440b37bd5609de",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft specifies release and Black Box experiments. It ships no binaries, workflow or empirical migration claim.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "79e6f98b13b8e715b3c0f92fe64b5c58ecb7172ba0f456aeb89dd242bdf13850",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposal bounds future decisions and rollback checks. The current Python authority and Swift read-only policy remain unchanged.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "9498d7bacb587cbae0b7323866c44d93988daa913841e4cf0a8faffad48b62e2",
+  "pr_body_sha256": "b6797824907b3365e9ad74ebcecb33940d066b886d2d0c68f015365b3d5c2913",
+  "schema_version": 1,
+  "source_scope_sha256": "97a22a6e7afd2cf24c05f2381c7b10e6544ea0cc8c2c7c83827f42622bb89722"
+}
