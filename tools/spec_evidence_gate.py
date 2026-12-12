@@ -50,6 +50,11 @@ LOGIC_EXACT_PATHS = (
     "tox.ini",
 )
 LOGIC_SUFFIXES = (".py", ".json", ".yaml", ".yml", ".sh")
+SWIFT_TOOLING_PATH = re.compile(
+    r"tools/swift/[^/]+/(?:Package(?:@swift-[0-9.]+)?\.swift|Package\.resolved|"
+    r"(?:Sources|Plugins)/(?!.*\.docc/).+\.swift)",
+    re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -76,7 +81,7 @@ def is_logic_path(path: str) -> bool:
         return True
     if path.startswith(LOGIC_PATH_PREFIXES) and path.endswith(LOGIC_SUFFIXES):
         return True
-    return False
+    return SWIFT_TOOLING_PATH.fullmatch(path) is not None
 
 
 def _split_field_value(value: str) -> list[str]:
@@ -256,14 +261,19 @@ def run_git(repo_root: Path, args: list[str]) -> str:
         cwd=repo_root,
         check=True,
         text=True,
+        errors="surrogateescape",
         capture_output=True,
     )
     return completed.stdout
 
 
 def changed_files_from_git(repo_root: Path, base_ref: str, head_ref: str) -> list[str]:
-    output = run_git(repo_root, ["diff", "--name-only", f"{base_ref}...{head_ref}"])
-    return [line.strip() for line in output.splitlines() if line.strip()]
+    # A move out of Sources still removes production logic. Preserve both paths
+    # and avoid Git's quoting of non-ASCII names and embedded whitespace.
+    output = run_git(
+        repo_root, ["diff", "--no-renames", "--name-only", "-z", f"{base_ref}...{head_ref}"]
+    )
+    return [path for path in output.split("\0") if path]
 
 
 def commit_messages_from_git(repo_root: Path, base_ref: str, head_ref: str) -> list[str]:

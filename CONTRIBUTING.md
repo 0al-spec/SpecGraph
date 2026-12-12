@@ -217,6 +217,13 @@ trailers:
   --pr-body-file /path/to/prepared-pr-body.md
 ```
 
+For Swift packages under `tools/swift/<package>/`, the evidence gate covers
+`Sources/**/*.swift`, `Plugins/**/*.swift`, `Package.swift` (including
+Swift-version-specific variants) and `Package.resolved`. Moving a source to
+`Tests/` still removes production code. Changes confined to Swift tests or
+DocC examples do not trigger this check. A citation identifies the governing
+spec or proposal. It does not establish that a Swift rule implements an intent.
+
 A trailers-only local run does not validate the PR description. Editing the
 description creates a fresh PR CI event; rerunning an older event retains its
 original body.

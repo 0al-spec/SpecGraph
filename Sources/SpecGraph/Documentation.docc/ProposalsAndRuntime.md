@@ -13,6 +13,13 @@ validate the PR body; reproduce the hosted check with the prepared text:
   --pr-body-file /path/to/prepared-pr-body.md
 ```
 
+For packages under `tools/swift/<package>/`, cite evidence when a PR changes
+`Sources/**/*.swift`, `Plugins/**/*.swift`, `Package.swift` (including
+version-specific manifests) or `Package.resolved`. Moving a source to `Tests/`
+still removes production code. Swift tests and DocC examples alone do not
+trigger the gate. The citation identifies the governing spec or proposal.
+Verifying that a Swift rule implements the intended behavior takes a separate check.
+
 Editing the description creates a fresh PR CI event. Rerunning an older event
 continues to use its original body.
 
