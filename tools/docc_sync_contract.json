@@ -1338,6 +1338,17 @@
       ]
     },
     {
+      "id": "swift-tooling-pr-evidence",
+      "description": "Keep Swift production paths, move handling and test exclusions in the published PR evidence guide.",
+      "docs": ["CONTRIBUTING.md"],
+      "docc": ["Sources/SpecGraph/Documentation.docc/ProposalsAndRuntime.md"],
+      "required_terms": [
+        "tools/spec_evidence_gate.py", "tools/swift/<package>/",
+        "Sources/**/*.swift", "Plugins/**/*.swift", "Package.swift", "Package.resolved",
+        "Moving a source", "Tests/", "DocC examples"
+      ]
+    },
+    {
       "id": "stacked-pr-comparison-freshness",
       "description": "PR readiness requires fresh base/head identities and an exact or verified virtual-base merge snapshot.",
       "docs": ["CONTRIBUTING.md"],

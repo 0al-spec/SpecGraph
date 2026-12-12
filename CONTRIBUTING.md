@@ -218,7 +218,7 @@ trailers:
 ```
 
 For Swift packages under `tools/swift/<package>/`, the evidence gate covers
-`Sources/**/*.swift`, `Plugins/**/*.swift`, package manifests (including
+`Sources/**/*.swift`, `Plugins/**/*.swift`, `Package.swift` (including
 Swift-version-specific variants) and `Package.resolved`. Moving a source to
 `Tests/` still removes production code. Changes confined to Swift tests or
 DocC examples do not trigger this check. A citation identifies the governing
