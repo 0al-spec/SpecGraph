@@ -1,0 +1,20 @@
+id: SG-RFC-0241
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0241_agent_friction_black_box.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0241_agent_friction_black_box.md
+atoms:
+  intents:
+  - id: BB-REPLAY
+    statement: Replay explicitly selected run identities without executing recorded actions and preserve event provenance, distinct retries and observation gaps.
+  - id: BB-ACCESS
+    statement: Distinguish product use from maintenance and separate searches, failed access, confirmed source reads, direct internal invocation and public operations.
+  - id: BB-PRIVACY
+    statement: Constrain local replay to opted-in inputs and allowlisted derived output that excludes private content and cannot grant authority.
+  - id: BB-TRIAL
+    statement: Compare source-visible, isolated and improved interfaces on matched tasks with independently graded first and final attempts, explicit coverage and unknown outcomes.
+  - id: BB-FOLLOWUP
+    statement: Return candidate friction to the owning contract for review and repeat a bounded regression check after a confirmed fix.

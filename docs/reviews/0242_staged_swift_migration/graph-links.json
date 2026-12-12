@@ -1,0 +1,68 @@
+{
+  "artifact_kind": "proposal_registration_observation",
+  "schema_version": 1,
+  "recorded_at": "2026-12-12T17:16:08.067258+00:00",
+  "source_base_revision": "bb463ca59e4e8370117312d8f160362993838fb9",
+  "proposal_id": "0242",
+  "target_spec_id": "SG-SPEC-0003",
+  "specdraft": {
+    "sketch": "agent-friction-swift",
+    "revision": "647de326b5544078814c4c4306f53bca",
+    "nodes": [
+      "delivery",
+      "supervisor",
+      "swift",
+      "authority",
+      "pilot",
+      "pair",
+      "request",
+      "bootstrapping",
+      "branch-question",
+      "freeze-question",
+      "bootstrap-probe",
+      "bootstrap-assent",
+      "observed-policy-change",
+      "policy-evolution"
+    ],
+    "canonical": false,
+    "metadata_sha256": "60b3c4890fadca4175d504a60757d4925adea97818cc887ffeb67ddb1c2f4748"
+  },
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "source_sha256": "ddf3b4c30d6ff3da723afc9ce54972a4eee4c00f47312f08d67aaa906a1f2a60",
+  "proposal_ref": "docs/proposals/0242_staged_swift_migration.md",
+  "proposal_sha256": "87ceaaf9649d56c4361313031e4f5baf324ef8a9148237479d8726dbb797a6c1",
+  "intent_ref": "docs/proposals/0242_staged_swift_migration.intent.yaml",
+  "intent_sha256": "68b0e1e145f9836c732b6a8b91f6d0d0be11bae9d5d484efc7d2fdd73a5c92a9",
+  "operator_request_sha256": "c566de1613acdcee981c070e7e9bdb7e59e6bea77021720e473e6c316298b249",
+  "handles": {
+    "user_intent": "user_intent::0242-staged-swift-migration",
+    "operator_request": "operator_request::0242-staged-swift-migration",
+    "proposal": "proposal::0242-staged-swift-migration"
+  },
+  "paths": {
+    "user_intent": "intent_layer/nodes/user_intent--0242-staged-swift-migration--4081aca9.json",
+    "operator_request": "intent_layer/nodes/operator_request--0242-staged-swift-migration--1ad22bf4.json",
+    "proposal": "proposal_lane/nodes/proposal--0242-staged-swift-migration--de344a84.json"
+  },
+  "registration_method": [
+    "normalize_operator_request_packet",
+    "sync_user_intent_node",
+    "sync_operator_request_node",
+    "sync_tracked_proposal_lane_node"
+  ],
+  "executor_invoked": false,
+  "canonical_mutations_allowed": false,
+  "evidence_admission_allowed": false,
+  "next_action": "Which YAML behaviors and cross-platform checks should the first optional Swift reader preserve?",
+  "related_proposal": "proposal::0241-agent-friction-black-box",
+  "bootstrap_observation": {
+    "observed_workspace_revision": "0f7d6b4f0abf3b348ca49d93ea64a30987da40b6",
+    "engine_revision": "3cd8afea4f207974b67b5f84d048a3c0751f62b1",
+    "report_ref": "docs/reviews/0242_staged_swift_migration/bootstrap-pilot.md",
+    "report_sha256": "8ae98b1fb31bb9b58735adb3c43ae55e434499ef21d958271b8c32c576a856d8",
+    "next_action": "Compare a proposed rule with its predecessor on fixed inputs and show the affected proposals and policy digests to the reviewer.",
+    "policy_evolution": "observed",
+    "policy_adoption": "not_evaluated"
+  },
+  "updated_at": "2026-12-12T17:50:16.096058+00:00"
+}

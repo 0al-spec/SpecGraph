@@ -3102,5 +3102,31 @@
     "normalized_title": "Look up retained evidence for one acceptance criterion",
     "bounded_scope": "Read retained evidence for one exact criterion through declared workspace inputs. Preserve local observation and admission boundaries.",
     "required_provenance_links": ["source_draft_ref"]
+  },
+  {
+    "proposal_id": "0241",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0241_agent_friction_black_box.md"
+    ],
+    "motivating_concern": "An agent may complete a product task by inspecting or invoking internals that are unavailable to ordinary consumers.",
+    "normalized_title": "Black Box for agent friction",
+    "bounded_scope": "Offline observation of selected runs and a controlled interface comparison. No live capture, admission or product changes.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
+  },
+  {
+    "proposal_id": "0242",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0242_staged_swift_migration.md"
+    ],
+    "motivating_concern": "The operator wants to review the runtime directly, simplify distribution and reassess legacy behavior while preserving governance.",
+    "normalized_title": "A staged migration of SpecGraph to Swift",
+    "bounded_scope": "Compare a read-only Swift YAML reader against pinned Python behavior before considering individual replacements. No code or permission changes.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]

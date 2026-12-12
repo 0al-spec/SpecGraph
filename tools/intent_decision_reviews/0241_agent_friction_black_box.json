@@ -1,0 +1,45 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "3cd8afea4f207974b67b5f84d048a3c0751f62b1",
+  "decisions": [
+    {
+      "change_sha256": "73d13fbdc2e7b6e3f06d897de6f6a829413b1da1a318fc84124346fa7f169a15",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft defines replay and correlation acceptance cases. No classifier or journal reader is introduced.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "73a16d7dc4bed4094502abf762147935047fabd1a73bb700af2f7f6962ccb86b",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposal names observations and their interpretation limits. Classification policy remains subject to review.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "7974430b8828f6b5f4f4a1c432562f650fc23e33bc7fddcae50fa1eb401055a0",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft defines the evidence boundary and leak control. No collector, exporter or permission change ships.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "3d135b9073f1645974b43ea5d61ded32192f346d7788de00202697204dd7bc38",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "Only the proposed evaluation design and grading rules change. No experiment is executed or connected to CI.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "a863f26fdf70e93b6b6fd80b8f2d273fb3cf6e0000a62a97063e647dea78b2f9",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "This documents a review handoff. It creates no defects automatically and adds no gate.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "4df32bda5ed1d495ffae9daeb68623edb54e39ebac660c6167c940ff6263b016",
+  "pr_body_sha256": "7d75c36e3fde5173a9ff39b3190300aa396e5eccdb5bf7435fb1dac77a57f860",
+  "schema_version": 1,
+  "source_scope_sha256": "7545618239ba9d049b0c5d46209ff930579fd58ebf131be42575c490480bf95b"
+}

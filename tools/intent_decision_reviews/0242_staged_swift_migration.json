@@ -1,0 +1,59 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "bb463ca59e4e8370117312d8f160362993838fb9",
+  "decisions": [
+    {
+      "change_sha256": "79cd5d071fd16351b9fe5adcc1982e5a124bb34759c47bc07cf532c52253f981",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft defines a disposition process. No runtime operation is changed or retired.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "f5596210feadda52ca4d3625ac76e507c81d3dd8ab24011b88f3cd4e62fa30d7",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The component boundaries are design proposals only. No source module or dependency changes.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "345c2066847caf1c7417d5b5c6caf239d6fbdba76067dba033ae863190d7ae4c",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The YAML cases define future comparison criteria. No reader or policy is activated under this draft.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "89b0b1925fb1c6c8cec8cd3fd6b0d17999115a3efdab4fd742440b37bd5609de",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft specifies release and Black Box experiments. It ships no binaries, workflow or empirical migration claim.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "79e6f98b13b8e715b3c0f92fe64b5c58ecb7172ba0f456aeb89dd242bdf13850",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposal bounds future decisions and rollback checks. The current Python authority and Swift read-only policy remain unchanged.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "ed0df5d6a1f0fb722b3d05ebe47dc2ca083796f2148ba309b07855b845620204",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft calls for comparing evolving rules against a reproducible Python reference. The pilot shows the effect of a workspace rule. No policy loader or approval rule changes here.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "b0d1094fa89388c81564b5848555a5d0f48067f9d1db82a7f0ad5b6c5533bbad",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The staged self-hosting exercise and missing-approval control are future acceptance criteria. This draft changes no execution path or approval authority.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "348a78b56cdd7408a4021ee2532d392da23f48547215aa98054067ca8d1b4a92",
+  "pr_body_sha256": "3beeb9dc37dacab871900f1eb8b013f3d1a952c3b1bd9c454584db1d573b1109",
+  "schema_version": 1,
+  "source_scope_sha256": "e22cd896179ef0bff80c74220c92006aeae3a6e8deeadec75cac687e1fb5a7fc"
+}
