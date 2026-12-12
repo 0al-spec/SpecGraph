@@ -87,7 +87,7 @@ liveness remains counted because `closed_world = false`.
 
 After successful `Python CI`, the PR workflow compares the current base and head
 Git trees using SpecificationMetrics pinned to commit
-`76333f6b7e94bae488f5da2fd3a8f3f931437dd9`. The trusted counter parses source
+`2ed4793af20591a642c40c833b4b4ae01b3e39e6`. The trusted counter parses source
 data and does not execute PR-authored code. One informational comment reports
 S, U, S/U, dead and unknown Specifications, and supplementary Python SLOC,
 Cyclomatic Complexity (CC), Cognitive Complexity (Cog), and clone deltas.
@@ -153,7 +153,8 @@ same SpecGraph revision `4add3afe`, this analyzer change raises S from 127 to
 grammar. Preserve historical v10 results.
 
 Counting rule v12 can identify the construction and direct evaluation of a
-Swift Specification in a conventional SwiftPM target. The evaluator argument
+Swift Specification in a conventional SwiftPM target. The rule must have a synthesized zero-argument
+initializer and no instance storage. The evaluator argument
 must have an explicit matching type. Construction alone or passing a method
 reference to `map` or `filter` leaves usage unknown. An imported overload
 could ignore that method. A resolved call is source evidence. Execution

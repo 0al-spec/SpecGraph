@@ -185,7 +185,7 @@ manifest uses `closed_world = false`.
 After successful `Python CI`, the SpecificationMetrics PR workflow fetches the
 PR's current base and head as Git objects, overlays the same trusted counting
 contract onto both disposable source trees, and runs the CLI pinned to commit
-`76333f6b7e94bae488f5da2fd3a8f3f931437dd9`. It does not run PR-authored code.
+`2ed4793af20591a642c40c833b4b4ae01b3e39e6`. It does not run PR-authored code.
 The comment updates one marker-owned PR comment with S, U, S/U, liveness counts,
 and supplementary Python SLOC, CC, Cog, and cross-language clone deltas from
 Radon 6.0.1, complexipy 8.0.1, and jscpd 5.0.11. The source cohort comes from
@@ -253,7 +253,8 @@ same SpecGraph revision `4add3afe`, this analyzer change raises S from 127 to
 grammar. Preserve historical v10 results.
 
 Counting rule v12 can identify the construction and direct evaluation of a
-Swift Specification in a conventional SwiftPM target. The evaluator argument
+Swift Specification in a conventional SwiftPM target. The rule must have a synthesized zero-argument
+initializer and no instance storage. The evaluator argument
 must have an explicit matching type. Construction alone or passing a method
 reference to `map` or `filter` leaves usage unknown. An imported overload
 could ignore that method. A resolved call is source evidence. Execution
