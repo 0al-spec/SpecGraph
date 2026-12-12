@@ -124,12 +124,16 @@ public enum SpecNodeReader {
         case .some:
             (effective, source) = (nil, .nonString)
         }
-        let vocabulary = CanonicalStatusVocabularySpecification()
         return CanonicalStatusObservation(
             effectiveValue: effective,
             source: source,
-            verdict: effective.map(vocabulary.isSatisfiedBy) == true ? .known : .unknown,
-            rawVerdict: value?.string.map(vocabulary.isSatisfiedBy) == true ? .known : .unknown
+            verdict: effective.map(statusVerdict) ?? .unknown,
+            rawVerdict: value?.string.map(statusVerdict) ?? .unknown
         )
+    }
+
+    private static func statusVerdict(_ status: Swift.String) -> CanonicalStatusObservation.Verdict {
+        let vocabulary = CanonicalStatusVocabularySpecification()
+        return vocabulary.isSatisfiedBy(status) ? .known : .unknown
     }
 }

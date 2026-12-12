@@ -215,8 +215,8 @@ def render_comment(
     lines.extend(
         [
             "",
-            "Scope: files assigned `application` by the manifest; `tests/` is `test`, "
-            "and the comment renderer is `framework`.",
+            "The manifest assigns `tests/` and `tools/swift/SpecGraphKit/Tests/` to `test`, "
+            "and the comment renderer to `framework`. The counts cover `application` files.",
             "Informational only. Counts and metrics do not decide eligibility, correctness, "
             "or merge readiness.",
             f"[Collection run]({run_url})",

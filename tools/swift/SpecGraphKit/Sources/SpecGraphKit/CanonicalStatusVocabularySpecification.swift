@@ -6,7 +6,7 @@ struct CanonicalStatusVocabularySpecification: Specification {
         "idea", "stub", "outlined", "specified", "linked", "reviewed", "frozen",
     ]
 
-    func isSatisfiedBy(_ candidate: String) -> Bool {
+    func isSatisfiedBy(_ candidate: Swift.String) -> Swift.Bool {
         Self.statuses.contains(candidate)
     }
 }

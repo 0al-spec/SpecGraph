@@ -80,13 +80,14 @@ makes the observation provisional. See the
 [SpecificationMetrics counting contract](https://github.com/SoundBlaster/SpecificationMetrics/blob/main/docs/counting-contract.md).
 
 SpecGraph records source roles in `.specificationmetrics.toml` and
-`scopes/specificationmetrics.toml`. Application is the default role, `tests/`
-is `test`, and the report renderer is `framework`. Unknown Specification
+`scopes/specificationmetrics.toml`. Application is the default role.
+`tests/` and `tools/swift/SpecGraphKit/Tests/` have role `test`, and the
+report renderer has role `framework`. Unknown Specification
 liveness remains counted because `closed_world = false`.
 
 After successful `Python CI`, the PR workflow compares the current base and head
 Git trees using SpecificationMetrics pinned to commit
-`19461c7dd4d91db52df2bd6140cd196e2ce7f2cf`. The trusted counter parses source
+`06307480e1ebe8a2ac1c855b77860c6a545c5676`. The trusted counter parses source
 data and does not execute PR-authored code. One informational comment reports
 S, U, S/U, dead and unknown Specifications, and supplementary Python SLOC,
 Cyclomatic Complexity (CC), Cognitive Complexity (Cog), and clone deltas.
@@ -148,9 +149,30 @@ records the source snapshot, supported subset and regression coverage.
 
 Counting rule v10 adds resolved Python `PredicateSpec[T]` factories. On the
 same SpecGraph revision `4add3afe`, this analyzer change raises S from 127 to
-130 with U at 10,676 under both rules. Counting rule v11 updates the Swift grammar; collect both sides with the pinned
-v11 analyzer for each new PR comparison. The grammar update is an analyzer
-change, not an application refactoring. Preserve historical v10 results.
+130 with U at 10,676 under both rules. Counting rule v11 updates the Swift
+grammar. Preserve historical v10 results.
+
+Counting rule v12 can identify the construction and direct evaluation of a
+Swift Specification in a conventional SwiftPM target. The rule must have a synthesized zero-argument
+initializer and no instance storage. The caller passes a plain value of
+the same explicit type and uses the result in a Boolean context. Construction alone or passing a method
+reference to `map` or `filter` leaves usage unknown. An imported overload
+could ignore that method. A resolved call is source evidence. Execution
+still needs a test or runtime observation.
+
+In the [S2 report](https://github.com/0al-spec/SpecGraph/pull/943#issuecomment-7659640761)
+for [RFC 0242](https://github.com/0al-spec/SpecGraph/blob/main/docs/proposals/0242_staged_swift_migration.md),
+v11 had no Swift liveness resolver. On the same snapshot `bb7e2561`, v12
+also leaves one unknown because the caller passes a method reference.
+Both count S = 174 and U = 11,405. Applying the new test scope separately
+removes five guards in `SpecNodeReaderTests.swift` from U, giving 11,400.
+The S2 reader now applies `CanonicalStatusVocabularySpecification` directly
+in `statusVerdict` for both raw and effective strings. Both the helper and the
+evaluator use `Swift.String` so a file-local alias cannot change the meaning
+of the input type. The evaluator returns `Swift.Bool`. This resolves the
+unknown with S and U unchanged under the new scope. The parity suite
+checks that missing, invalid and valid statuses keep their verdicts.
+Recollect both sides under one pinned contract and keep historical results.
 
 ### Verify an analyzer rollout
 
@@ -163,7 +185,7 @@ reruns for merged PRs do not produce a new PR measurement.
 For that verification, download the linked artifact and check all six named
 files above. Bind `provenance.json` to the repository, PR base/head, upstream CI
 run, collection run/attempt, trusted tooling revision and expected analyzer SHA.
-Check counting rule v11 in both collection reports, matching collection contracts,
+Check counting rule v12 in both collection reports, matching collection contracts,
 complete collection/supplementary statuses, and primary diagnostics. Verify that
 the comment describes the same revisions and values as those JSON reports.
 

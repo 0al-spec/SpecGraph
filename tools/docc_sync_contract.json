@@ -726,6 +726,8 @@
         "human authorship",
         "zero-atom",
         "SpecificationMetrics",
+        "Counting rule v12",
+        "tools/swift/SpecGraphKit/Tests/",
         "S/U",
         "Radon 6.0.1",
         "complexipy 8.0.1",

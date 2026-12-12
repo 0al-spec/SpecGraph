@@ -54,6 +54,7 @@ def test_rendered_comment_has_primary_and_supplementary_deltas_without_source_te
     assert "Specifications (S) | 3 | 3 (+0)" in rendered
     assert "Remaining opportunities (U) | 639 | 639 (+0)" in rendered
     assert "cc_sum -2" in rendered
+    assert "tools/swift/SpecGraphKit/Tests/" in rendered
     assert "**Clone pairs / duplicate lines / tokens:** not comparable" in rendered
     assert "malicious PR source text" not in rendered
     assert COMMENT.COMMENT_MARKER in rendered
