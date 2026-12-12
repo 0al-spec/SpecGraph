@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,6 +49,56 @@ def test_gate_fails_logic_change_without_evidence(tmp_path: Path) -> None:
     assert result.passed is False
     assert "without Spec-ID" in result.message
     assert result.logic_files == ("tools/supervisor.py",)
+
+
+def test_swift_tooling_requires_evidence_even_when_changed_alone(tmp_path: Path) -> None:
+    repo = _repo_with_evidence(tmp_path)
+    for path in (
+        "tools/swift/SpecGraphKit/Sources/SpecGraphKit/SpecNodeReader.swift",
+        "tools/swift/SpecGraphKit/Sources/s1-reader/main.swift",
+        "tools/swift/OtherKit/Package.swift",
+        "tools/swift/OtherKit/Package@swift-6.1.swift",
+        "tools/swift/OtherKit/Package.resolved",
+        "tools/swift/OtherKit/Plugins/Generate/Plugin.swift",
+    ):
+        result = spec_evidence_gate.evaluate_gate(repo, [path], [])
+        assert result.logic_files == (path,)
+        assert not result.passed
+        cited = spec_evidence_gate.evaluate_gate(repo, [path], ["Spec-ID: SG-SPEC-0006"])
+        assert cited.passed and cited.logic_files == (path,)
+
+
+def test_swift_tests_and_docs_alone_do_not_require_evidence(tmp_path: Path) -> None:
+    paths = [
+        "tools/swift/SpecGraphKit/Tests/SpecGraphKitTests/SpecNodeReaderTests.swift",
+        "tools/swift/SpecGraphKit/README.md",
+        "tools/swift/SpecGraphKit/Sources/Kit/Guide.docc/Examples/Example.swift",
+        "tools/swift/SpecGraphKit/OtherPackage.resolved",
+        "Sources/SpecGraph/specgraph.swift",
+    ]
+    assert spec_evidence_gate.evaluate_gate(tmp_path, paths, []).logic_files == ()
+
+
+def test_git_keeps_removed_swift_source_when_moved_to_tests(tmp_path: Path) -> None:
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.org")
+    git("config", "commit.gpgSign", "false")
+    git("config", "core.hooksPath", ".git/disabled-hooks")
+    source = "tools/swift/Kit/Sources/Kit/Узел.swift"
+    target = "tools/swift/Kit/Tests/KitTests/Узел.swift"
+    (tmp_path / source).parent.mkdir(parents=True)
+    (tmp_path / source).write_text("struct Node {}\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "add")
+    (tmp_path / target).parent.mkdir(parents=True)
+    git("mv", source, target)
+    git("commit", "-qm", "move")
+    changed = spec_evidence_gate.changed_files_from_git(tmp_path, "HEAD^", "HEAD")
+    assert spec_evidence_gate.evaluate_gate(tmp_path, changed, []).logic_files == (source,)
 
 
 def test_gate_treats_top_level_tooling_configs_as_logic() -> None:
