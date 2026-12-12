@@ -87,7 +87,7 @@ liveness remains counted because `closed_world = false`.
 
 After successful `Python CI`, the PR workflow compares the current base and head
 Git trees using SpecificationMetrics pinned to commit
-`2ed4793af20591a642c40c833b4b4ae01b3e39e6`. The trusted counter parses source
+`06307480e1ebe8a2ac1c855b77860c6a545c5676`. The trusted counter parses source
 data and does not execute PR-authored code. One informational comment reports
 S, U, S/U, dead and unknown Specifications, and supplementary Python SLOC,
 Cyclomatic Complexity (CC), Cognitive Complexity (Cog), and clone deltas.
@@ -154,8 +154,8 @@ grammar. Preserve historical v10 results.
 
 Counting rule v12 can identify the construction and direct evaluation of a
 Swift Specification in a conventional SwiftPM target. The rule must have a synthesized zero-argument
-initializer and no instance storage. The evaluator argument
-must have an explicit matching type. Construction alone or passing a method
+initializer and no instance storage. The caller passes a plain value of
+the same explicit type and uses the result in a Boolean context. Construction alone or passing a method
 reference to `map` or `filter` leaves usage unknown. An imported overload
 could ignore that method. A resolved call is source evidence. Execution
 still needs a test or runtime observation.
@@ -167,7 +167,9 @@ also leaves one unknown because the caller passes a method reference.
 Both count S = 174 and U = 11,405. Applying the new test scope separately
 removes five guards in `SpecNodeReaderTests.swift` from U, giving 11,400.
 The S2 reader now applies `CanonicalStatusVocabularySpecification` directly
-in `statusVerdict` for both raw and effective strings. This resolves the
+in `statusVerdict` for both raw and effective strings. Both the helper and the
+evaluator use `Swift.String` so a file-local alias cannot change the meaning
+of the input type. The evaluator returns `Swift.Bool`. This resolves the
 unknown with S and U unchanged under the new scope. The parity suite
 checks that missing, invalid and valid statuses keep their verdicts.
 Recollect both sides under one pinned contract and keep historical results.

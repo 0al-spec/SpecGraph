@@ -132,7 +132,7 @@ public enum SpecNodeReader {
         )
     }
 
-    private static func statusVerdict(_ status: String) -> CanonicalStatusObservation.Verdict {
+    private static func statusVerdict(_ status: Swift.String) -> CanonicalStatusObservation.Verdict {
         let vocabulary = CanonicalStatusVocabularySpecification()
         return vocabulary.isSatisfiedBy(status) ? .known : .unknown
     }

@@ -185,7 +185,7 @@ manifest uses `closed_world = false`.
 After successful `Python CI`, the SpecificationMetrics PR workflow fetches the
 PR's current base and head as Git objects, overlays the same trusted counting
 contract onto both disposable source trees, and runs the CLI pinned to commit
-`2ed4793af20591a642c40c833b4b4ae01b3e39e6`. It does not run PR-authored code.
+`06307480e1ebe8a2ac1c855b77860c6a545c5676`. It does not run PR-authored code.
 The comment updates one marker-owned PR comment with S, U, S/U, liveness counts,
 and supplementary Python SLOC, CC, Cog, and cross-language clone deltas from
 Radon 6.0.1, complexipy 8.0.1, and jscpd 5.0.11. The source cohort comes from
@@ -254,8 +254,8 @@ grammar. Preserve historical v10 results.
 
 Counting rule v12 can identify the construction and direct evaluation of a
 Swift Specification in a conventional SwiftPM target. The rule must have a synthesized zero-argument
-initializer and no instance storage. The evaluator argument
-must have an explicit matching type. Construction alone or passing a method
+initializer and no instance storage. The caller passes a plain value of
+the same explicit type and uses the result in a Boolean context. Construction alone or passing a method
 reference to `map` or `filter` leaves usage unknown. An imported overload
 could ignore that method. A resolved call is source evidence. Execution
 still needs a test or runtime observation.
@@ -267,7 +267,9 @@ also leaves one unknown because the caller passes a method reference.
 Both count S = 174 and U = 11,405. Applying the new test scope separately
 removes five guards in `SpecNodeReaderTests.swift` from U, giving 11,400.
 The S2 reader now applies `CanonicalStatusVocabularySpecification` directly
-in `statusVerdict` for both raw and effective strings. This resolves the
+in `statusVerdict` for both raw and effective strings. Both the helper and the
+evaluator use `Swift.String` so a file-local alias cannot change the meaning
+of the input type. The evaluator returns `Swift.Bool`. This resolves the
 unknown with S and U unchanged under the new scope. The parity suite
 checks that missing, invalid and valid statuses keep their verdicts.
 Recollect both sides under one pinned contract and keep historical results.
