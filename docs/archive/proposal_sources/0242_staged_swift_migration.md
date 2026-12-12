@@ -12,13 +12,24 @@ authorized writer for each operation. The operator asked for two proposals
 through SpecDraft. The proposed sequence, component boundaries and test
 matrix are agent design choices. Their implementation remains undecided.
 
+The operator then asked how to branch and freeze Python while developing
+SpecGraph through bootstrapping. The agent proposed one mainline, a fixed
+Python reference and successive generations checking the next change.
+The operator agreed to document this process and try a separate installed
+engine on a changing checkout. That assent covers the proposal and local
+experiment. Selecting a release, changing governance and switching writers
+remain separate decisions.
+
 ## Source boundary
 
-Local SpecDraft sketch `agent-friction-swift`, revision
+Local SpecDraft sketch `agent-friction-swift`, initial revision
 `b6a92c84ae514ed39bb9cc88ea172d44`. Nodes `delivery`, `supervisor` and
 `swift` carry the operator's concerns. The agent's `authority` and `pilot`
 notes describe a possible route. The human `request` links to the agent's
-`pair` proposal. This is an attributed, pre-canonical summary. Raw discussion
+`pair` proposal. Revision
+`ae6f7d3db12b4e7198ed2000af1fa36c` adds `bootstrapping`, `branch-question`
+and `freeze-question`. The reply `bootstrap-assent` links to the agent's
+`bootstrap-probe`. This is an attributed, pre-canonical summary. Raw discussion
 and private project data remain local.
 
 ## Engineering observations

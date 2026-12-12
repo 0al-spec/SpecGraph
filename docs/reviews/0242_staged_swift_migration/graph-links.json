@@ -7,7 +7,7 @@
   "target_spec_id": "SG-SPEC-0003",
   "specdraft": {
     "sketch": "agent-friction-swift",
-    "revision": "b6a92c84ae514ed39bb9cc88ea172d44",
+    "revision": "ae6f7d3db12b4e7198ed2000af1fa36c",
     "nodes": [
       "delivery",
       "supervisor",
@@ -15,17 +15,22 @@
       "authority",
       "pilot",
       "pair",
-      "request"
+      "request",
+      "bootstrapping",
+      "branch-question",
+      "freeze-question",
+      "bootstrap-probe",
+      "bootstrap-assent"
     ],
     "canonical": false,
-    "metadata_sha256": "a34984f9162820fc51d3d4f54bf1614e6880a8289c88692a8af333e1e78556f0"
+    "metadata_sha256": "1ce81acce6a6a7de88ea6612daa37d2fe6fb1ccc4595385c47ad71aa099a02cd"
   },
   "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
-  "source_sha256": "1e9624191de5390295f164f91643a13e8e0df656a8d5f6108e0b56df7acf9bf2",
+  "source_sha256": "977fdce58ee4d73b82c16f0a8e8ae7aa77d29177c75c7efa1097907def65f79d",
   "proposal_ref": "docs/proposals/0242_staged_swift_migration.md",
-  "proposal_sha256": "d4e26c162b25405f1713102cc4c7d1003b4c091d835bcec919c4487b0ee01983",
+  "proposal_sha256": "a79edcdf04577ea42e83506e0a8423e4f0e16a1b3ac0550b9284e0332cb89476",
   "intent_ref": "docs/proposals/0242_staged_swift_migration.intent.yaml",
-  "intent_sha256": "1d84a90109bef0535f8100207faf3ebc6e763904c9fab20d1f4ab5f99803792b",
+  "intent_sha256": "8dbcc8dae236aa33d198901528a3a7cbd05d008fe9975aa9b7c64b5f4aa5a229",
   "operator_request_sha256": "c566de1613acdcee981c070e7e9bdb7e59e6bea77021720e473e6c316298b249",
   "handles": {
     "user_intent": "user_intent::0242-staged-swift-migration",
@@ -47,5 +52,14 @@
   "canonical_mutations_allowed": false,
   "evidence_admission_allowed": false,
   "next_action": "Which YAML behaviors and cross-platform checks should the first optional Swift reader preserve?",
-  "related_proposal": "proposal::0241-agent-friction-black-box"
+  "related_proposal": "proposal::0241-agent-friction-black-box",
+  "bootstrap_observation": {
+    "observed_workspace_revision": "0f7d6b4f0abf3b348ca49d93ea64a30987da40b6",
+    "engine_revision": "3cd8afea4f207974b67b5f84d048a3c0751f62b1",
+    "report_ref": "docs/reviews/0242_staged_swift_migration/bootstrap-pilot.md",
+    "report_sha256": "ceaf07d1ad583cbaa7c84e97c95234681b725231220407a10ff0637e3f1c2f9d",
+    "authoritative_policy_isolation": "unresolved",
+    "next_action": "Define and test the governing policy source for bootstrap tracking before relying on that gate."
+  },
+  "updated_at": "2026-12-12T17:37:55.810986+00:00"
 }

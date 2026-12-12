@@ -18,3 +18,7 @@ atoms:
     statement: Exercise packaged operations on clean macOS and Linux consumers and evaluate agent behavior under matched source access and interface conditions.
   - id: SWIFT-AUTHORITY
     statement: Require explicit review for each transfer of authority, one writer per operation and tested recovery before retirement, with unresolved differences blocking promotion.
+  - id: SWIFT-BASELINE
+    statement: Reproduce a versioned Python baseline independently of the evolving graph, bind effective policy origins and inputs to each operation, and stop authoritative use on unverified rules.
+  - id: SWIFT-BOOTSTRAP
+    statement: Use the previously accepted generation to check each successor and demonstrate a complete Swift Supervisor change with human acceptance and a missing-approval control from a clean checkout without Python Supervisor.

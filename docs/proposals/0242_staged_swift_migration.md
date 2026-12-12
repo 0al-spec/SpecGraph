@@ -72,6 +72,72 @@ are optional decisions per adapter, subject to dependency resolution,
 compatibility and distribution checks. SpecPM and SpecSpace remain consumers
 with independent release cycles.
 
+## Bootstrap the next generation
+
+Use one graph and one mainline. Each implementation-ready leaf gets a
+short-lived branch and a reviewed PR into `main`. Ship the existing Python
+route by default until a specific replacement passes its handover checks.
+Keep the two implementations alongside each other during comparison.
+Existing consumer installations keep their own pins.
+
+The [project configuration](../../specgraph.project.yaml) already selects
+`self_hosted_bootstrap`, `repository_main` and proposal-first changes by PR.
+Those settings describe governance. Reproducing an earlier engine against a
+later workspace also requires an explicit engine identity.
+
+### Freeze the engine and keep the graph moving
+
+1. Select a reviewed Python revision after its regression checks pass.
+   Retain a tagged, immutable baseline (P0) with the full source commit,
+   distribution digest, interpreter, resolved dependencies and their hashes,
+   policies, skills and regression fixtures. Restore it in a clean environment
+   and reproduce the checks before calling it a baseline.
+2. Install P0 outside the candidate checkout. For each run, bind the engine
+   manifest, command, workspace commit, graph and other input digests, any
+   local changes and actual policy origins to the results. Start with fresh
+   outputs. Record which files the command may write.
+3. Classify inputs per operation. Specs, proposals and registrations can
+   evolve in the workspace. Code and governing rules come from the previously
+   accepted generation. If an operation reads a governing rule from the
+   workspace, verify the exact bytes against the accepted manifest and keep
+   them fixed throughout the run. A missing, changed or unclassified rule
+   stops authoritative use. Evaluate proposed policies separately.
+4. Limit Python maintenance to critical fixes, migration blockers and reviewed
+   compatibility needs. Record a new baseline (P1 and onward), the reason
+   and the repeated checks. Keep the predecessor available for replay.
+
+The [first isolation experiment](../reviews/0242_staged_swift_migration/bootstrap-pilot.md)
+found that changing a workspace policy can reverse the proposal tracking
+verdict under the same installed Supervisor. **Policy isolation remains open.**
+The experimental installation does not qualify as P0.
+
+### Who verifies the next change?
+
+Apply the [reflective loop](0023_reflective_proposal_runtime_coevolution.md)
+to the migration itself. The previous accepted toolchain selects and checks
+the next change. The candidate can supply comparison evidence. It cannot
+approve its own rules or grant itself authority.
+
+| Stage | Work done on SpecGraph itself | Independent check before advancing |
+|---|---|---|
+| S0 | Python selects a ready leaf and records its expected behavior | Restore P0 and demonstrate input and policy isolation for that operation |
+| S1 | The optional Swift reader reads the spec defining that reader | Compare against reviewed examples and P0 on the same bytes |
+| S2 | Swift evaluates named rules on the next proposed spec change | Compare decisions and diagnostics, including a known rejection |
+| S3 | Swift computes graph queries and proposes the next eligible node | Check the selection, missing inputs and outstanding review gates |
+| S4 | A Swift Supervisor coordinates one approved operation | Rehearse the handover and recovery below. Python can compare without writing |
+| S5 | The accepted Swift Supervisor runs the next change to itself | Replay the whole change from a clean checkout without a Python Supervisor |
+
+These are milestones. S1 stays within 0050. Later stages require separate
+review wherever they extend that policy. Apply the per-operation handover
+rules below before transferring any authority.
+
+For S5, follow one real Supervisor change from captured intent through a
+proposal, refinement, agent work, validation, FeaturePassport-linked evidence
+and human acceptance. Retain the predecessor's decision and the candidate's
+results separately. Require a negative control in which a missing approval
+stops publication. This demonstrates self-hosting for that lifecycle. List
+remaining Python dependencies and unsupported operations separately.
+
 ## First comparison
 
 A product author asks whether a YAML file is ready for refinement.
@@ -146,6 +212,6 @@ Use the [verification workflow](0234_verification_workflow.md) and existing
 [admission boundary](0225_tests_verified_evidence_admission_plan.md) where
 applicable. Local parity and successful packaging confer no trusted receipt.
 
-**Review decision.** Agree on the first operation, the behavior table and the
-limits of optional Swift validation. Keep the choice of YAML implementation,
-the future writer and the schedule for retiring Python open.
+**Review decision.** Review the bootstrap plan, the first operation, the
+behavior table and the limits of optional Swift validation. Keep the choice
+of YAML implementation, the future writer and the retirement schedule open.
