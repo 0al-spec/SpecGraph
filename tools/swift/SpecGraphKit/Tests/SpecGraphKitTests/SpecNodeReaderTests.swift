@@ -21,6 +21,7 @@ final class SpecNodeReaderTests: XCTestCase {
         XCTAssertEqual(status.verdict, .known)
         XCTAssertEqual(status.effectiveValue, "linked")
         XCTAssertEqual(status.source, .trimmed)
+        XCTAssertNil(status.diagnostic)
         XCTAssertTrue(missing.isEmpty)
     }
 
@@ -34,6 +35,7 @@ final class SpecNodeReaderTests: XCTestCase {
         XCTAssertEqual(status.effectiveValue, "stub")
         XCTAssertEqual(status.source, .defaultMissing)
         XCTAssertEqual(status.verdict, .known)
+        XCTAssertNil(status.diagnostic)
     }
 
     func testNullAndOtherNonStringsStayVisibleWithoutDefaulting() throws {
@@ -50,8 +52,25 @@ final class SpecNodeReaderTests: XCTestCase {
             XCTAssertNil(status.effectiveValue)
             XCTAssertEqual(status.source, source)
             XCTAssertEqual(status.verdict, .unknown)
+            XCTAssertEqual(status.diagnostic, .unsupportedCanonicalStatus)
             XCTAssertTrue(missing.isEmpty)
         }
+    }
+
+    func testUnknownCanonicalStatusKeepsItsSourceAndPointsAtStatus() throws {
+        let projection = try read("id: NODE\nkind: spec\nstatus: ' draft '", mode: .canonical).get()
+        guard case let .canonical(status, _) = projection.observation else {
+            return XCTFail("Expected a canonical observation")
+        }
+        XCTAssertEqual(projection.fields[.status], .string(" draft "))
+        XCTAssertEqual(projection.statusLocation?.line, 3)
+        XCTAssertEqual(projection.statusLocation?.column, 9)
+        XCTAssertEqual(status.effectiveValue, "draft")
+        XCTAssertEqual(status.source, .trimmed)
+        XCTAssertEqual(status.rawVerdict, .unknown)
+        XCTAssertEqual(status.verdict, .unknown)
+        XCTAssertEqual(status.diagnostic?.rawValue, "unsupported_canonical_status")
+        XCTAssertEqual(status.diagnostic?.field, .status)
     }
 
     func testDraftIdentityUsesAuthoredFieldsAndAllowsMissingStatuses() throws {

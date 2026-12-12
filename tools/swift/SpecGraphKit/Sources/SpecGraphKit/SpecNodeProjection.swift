@@ -35,10 +35,20 @@ public struct CanonicalStatusObservation: Equatable, Sendable {
         case nonString = "non_string"
     }
 
+    public enum Diagnostic: String, Equatable, Sendable {
+        case unsupportedCanonicalStatus = "unsupported_canonical_status"
+
+        public var field: SpecNodeField { .status }
+    }
+
     public let effectiveValue: String?
     public let source: Source
     public let verdict: Verdict
     public let rawVerdict: Verdict
+
+    public var diagnostic: Diagnostic? {
+        verdict == .unknown ? .unsupportedCanonicalStatus : nil
+    }
 }
 
 public enum SpecNodeObservation: Equatable, Sendable {
