@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "SpecGraphKit", targets: ["SpecGraphKit"]),
         .executable(name: "s1-reader", targets: ["s1-reader"]),
+        .executable(name: "s3-next", targets: ["s3-next"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", exact: "6.2.2"),
@@ -25,6 +26,7 @@ let package = Package(
             ]
         ),
         .executableTarget(name: "s1-reader", dependencies: ["SpecGraphKit"]),
+        .executableTarget(name: "s3-next", dependencies: ["SpecGraphKit"]),
         .testTarget(name: "SpecGraphKitTests", dependencies: ["SpecGraphKit"]),
     ]
 )

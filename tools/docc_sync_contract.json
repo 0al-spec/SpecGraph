@@ -1518,6 +1518,23 @@
       ]
     },
     {
+      "id": "swift-read-only-s3-selection",
+      "description": "Explain the read-only graph query and separate pending reviews and missing inputs.",
+      "docs": [
+        "tools/swift/SpecGraphKit/README.md"
+      ],
+      "docc": [
+        "Sources/SpecGraph/Documentation.docc/ProposalsAndRuntime.md"
+      ],
+      "required_terms": [
+        "specgraphkit_snapshot.py",
+        "s3-next",
+        "pending_gates",
+        "missing_dependencies",
+        "missing_inputs"
+      ]
+    },
+    {
       "id": "tooling-defect-registration",
       "description": "Confirmed false warnings have a graph return path and source-bound prevention evidence.",
       "docs": [
