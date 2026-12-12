@@ -1,0 +1,20 @@
+id: SG-RFC-0242
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0242_staged_swift_migration.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0242_staged_swift_migration.md
+atoms:
+  intents:
+  - id: SWIFT-INVENTORY
+    statement: Map each candidate operation to its consumers, contract and observable effects, and review whether to preserve, change, retire or defer its behavior.
+  - id: SWIFT-CORE
+    statement: Separate typed declarations and named SpecificationCore rules from orchestration, evidence admission and external adapters.
+  - id: SWIFT-PARITY
+    statement: Compare the read-only Swift YAML probe and pinned Python observations on identical inputs, separating lint, draft identity, canonical status and write effects.
+  - id: SWIFT-DELIVERY
+    statement: Exercise packaged operations on clean macOS and Linux consumers and evaluate agent behavior under matched source access and interface conditions.
+  - id: SWIFT-AUTHORITY
+    statement: Require explicit review for each transfer of authority, one writer per operation and tested recovery before retirement, with unresolved differences blocking promotion.

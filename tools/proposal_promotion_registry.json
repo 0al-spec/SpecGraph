@@ -3115,5 +3115,18 @@
     "required_provenance_links": [
       "source_draft_ref"
     ]
+  },
+  {
+    "proposal_id": "0242",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0242_staged_swift_migration.md"
+    ],
+    "motivating_concern": "The operator wants to review the runtime directly, simplify distribution and reassess legacy behavior while preserving governance.",
+    "normalized_title": "A staged migration of SpecGraph to Swift",
+    "bounded_scope": "Compare a read-only Swift YAML reader against pinned Python behavior before considering individual replacements. No code or permission changes.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]
