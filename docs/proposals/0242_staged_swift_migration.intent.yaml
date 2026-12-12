@@ -19,6 +19,6 @@ atoms:
   - id: SWIFT-AUTHORITY
     statement: Require explicit review for each transfer of authority, one writer per operation and tested recovery before retirement, with unresolved differences blocking promotion.
   - id: SWIFT-BASELINE
-    statement: Reproduce a versioned Python baseline independently of the evolving graph, bind effective policy origins and inputs to each operation, and stop authoritative use on unverified rules.
+    statement: Preserve the Python baseline for replay and let successors change their own checks. Compare both rule sets on the same inputs, identify effective rules, and present changed decisions for human review.
   - id: SWIFT-BOOTSTRAP
     statement: Use the previously accepted generation to check each successor and demonstrate a complete Swift Supervisor change with human acceptance and a missing-approval control from a clean checkout without Python Supervisor.

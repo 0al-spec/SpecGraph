@@ -20,6 +20,11 @@ engine on a changing checkout. That assent covers the proposal and local
 experiment. Selecting a release, changing governance and switching writers
 remain separate decisions.
 
+After the trial, the agent initially described the change in verdict as
+an isolation defect. The operator clarified that a successor's ability to
+change its own checks is a goal of the rewrite. The comparison procedure
+in RFC 0242 is an agent proposal. The synthetic policy was never proposed for use.
+
 ## Source boundary
 
 Local SpecDraft sketch `agent-friction-swift`, initial revision
@@ -29,8 +34,10 @@ notes describe a possible route. The human `request` links to the agent's
 `pair` proposal. Revision
 `ae6f7d3db12b4e7198ed2000af1fa36c` adds `bootstrapping`, `branch-question`
 and `freeze-question`. The reply `bootstrap-assent` links to the agent's
-`bootstrap-probe`. This is an attributed, pre-canonical summary. Raw discussion
-and private project data remain local.
+`bootstrap-probe`. In revision `647de326b5544078814c4c4306f53bca`,
+`policy-evolution` clarifies the agent's `observed-policy-change` observation.
+This is an attributed, pre-canonical summary. Raw discussion and private
+project data remain local.
 
 ## Engineering observations
 

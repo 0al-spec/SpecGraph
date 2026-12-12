@@ -96,31 +96,41 @@ later workspace also requires an explicit engine identity.
    manifest, command, workspace commit, graph and other input digests, any
    local changes and actual policy origins to the results. Start with fresh
    outputs. Record which files the command may write.
-3. Classify inputs per operation. Specs, proposals and registrations can
-   evolve in the workspace. Code and governing rules come from the previously
-   accepted generation. If an operation reads a governing rule from the
-   workspace, verify the exact bytes against the accepted manifest and keep
-   them fixed throughout the run. A missing, changed or unclassified rule
-   stops authoritative use. Evaluate proposed policies separately.
+3. Let a successor change its own checks. Keep the original rules with P0
+   for replay. To review a change, hold the graph and engine fixed where
+   possible and run both rule sets. Identify the source and digest of each
+   effective rule, including rules read from the workspace. Show which
+   decisions changed and why. If the new rule needs a different engine,
+   record both versions and disclose that the effects are coupled.
 4. Limit Python maintenance to critical fixes, migration blockers and reviewed
    compatibility needs. Record a new baseline (P1 and onward), the reason
    and the repeated checks. Keep the predecessor available for replay.
 
-The [first isolation experiment](../reviews/0242_staged_swift_migration/bootstrap-pilot.md)
-found that changing a workspace policy can reverse the proposal tracking
-verdict under the same installed Supervisor. **Policy isolation remains open.**
-The experimental installation does not qualify as P0.
+In the [bootstrap experiment](../reviews/0242_staged_swift_migration/bootstrap-pilot.md),
+the same Python Supervisor evaluated the same 241 proposals under two
+policies. The original rule blocked none. The experimental rule blocked
+all 241. Restoring the original reproduced the first result. This is the
+capability we want to preserve. The experimental rule is a test input.
+
+A difference is a reviewable outcome. For example, a stricter rule may
+correctly reject something its predecessor accepted. Explain that change
+against the intended behavior and retain both results. If the effective
+rule is unknown, mark the comparison incomplete. Under the
+[constitution](../../CONSTITUTION.md), a person decides whether to adopt
+the policy. After adoption, use the new rule for subsequent checks and keep
+the old one available to reproduce earlier decisions.
 
 ### Who verifies the next change?
 
 Apply the [reflective loop](0023_reflective_proposal_runtime_coevolution.md)
-to the migration itself. The previous accepted toolchain selects and checks
-the next change. The candidate can supply comparison evidence. It cannot
-approve its own rules or grant itself authority.
+to the migration itself. The previously accepted toolchain coordinates the
+next change and supplies a reference result. The candidate evaluates its own
+proposed rules. Review the intended difference through the existing approval
+process. The candidate cannot grant itself new authority.
 
 | Stage | Work done on SpecGraph itself | Independent check before advancing |
 |---|---|---|
-| S0 | Python selects a ready leaf and records its expected behavior | Restore P0 and demonstrate input and policy isolation for that operation |
+| S0 | Python selects a ready leaf and records its expected behavior | Restore P0 and reproduce both verdicts for a deliberate rule change on fixed inputs |
 | S1 | The optional Swift reader reads the spec defining that reader | Compare against reviewed examples and P0 on the same bytes |
 | S2 | Swift evaluates named rules on the next proposed spec change | Compare decisions and diagnostics, including a known rejection |
 | S3 | Swift computes graph queries and proposes the next eligible node | Check the selection, missing inputs and outstanding review gates |

@@ -1,9 +1,10 @@
 # Can a fixed Python Supervisor check a changing SpecGraph checkout?
 
 Local observation for [RFC 0242](../../proposals/0242_staged_swift_migration.md),
-12 December 2026. **The installed engine followed the workspace graph.
-One governing rule also followed the workspace.** The run supports further
-read-only comparison. It does not establish an isolated approval path.
+12 December 2026. **The installed Supervisor applied a new tracking rule
+to the same proposals and reproduced its earlier verdict when the rule was
+restored.** This demonstrates that a successor can change how it checks
+itself. The trial did not exercise adoption of a new policy.
 
 ## Inputs
 
@@ -95,17 +96,18 @@ and tracking gate showed installed tool modules and no workspace paths.
 This observation covers those two invocations only. Imports alone cannot
 detect a policy loaded as data.
 
-## Open gap before using this gate for bootstrap decisions
+## What the experiment establishes
 
 The [Supervisor](../../../tools/supervisor.py) resolves
 `project_environment_policy_path` and `proposal_lane_policy_path` through
 `TOOLS_DIR`. In contrast, `load_proposal_tracking_policy` reads from `ROOT`,
 the workspace. The workspace also supplies proposal registrations, as needed
 for the changing graph. The tracking verdict is sensitive to **both** data
-and rules. This may be intentional for project-local configuration.
+and rules.
 
-For bootstrap review, require an explicit origin and accepted digest for the
-effective tracking rule. Replay step 2 and expect a policy mismatch before
-using that verdict for approval. A changed registration with the accepted
-rule must remain observable. No such guard was exercised here. No agent
-executor, canonical write, approval, Swift implementation or release was tested.
+The operator identified the ability to evolve these checks as a goal of
+the migration. Keep the observed behavior available. A reviewer should be
+able to see which policy produced each verdict and what changed for the
+affected proposals. This pilot recorded the rule change manually. It did
+not test automatic attribution, human adoption, an agent executor, canonical
+writes, a Swift implementation or a release.
