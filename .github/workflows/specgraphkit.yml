@@ -1,0 +1,49 @@
+name: SpecGraphKit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/specgraphkit.yml'
+      - 'tools/swift/SpecGraphKit/**'
+      - 'tests/specgraphkit_parity.py'
+      - 'tests/test_product_workspace_next_moves.py'
+      - 'tools/spec_yaml*.py'
+      - 'tools/product_workspace_candidate_check.py'
+      - 'tools/product_workspace_next_moves*.py'
+      - 'tools/swift_typed_tooling_policy.json'
+      - 'specs/nodes/SG-SPEC-0001.yaml'
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PACKAGE: tools/swift/SpecGraphKit
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install the Python reference
+        run: python -m pip install -e '.[dev]'
+      - name: Test the pinned Swift reader
+        run: |
+          swift --version
+          swift test --package-path "$PACKAGE" --force-resolved-versions
+          swift build --package-path "$PACKAGE" --force-resolved-versions --product s1-reader
+      - name: Compare Python and Swift on the same files
+        run: |
+          bin="$(swift build --package-path "$PACKAGE" --show-bin-path --force-resolved-versions)"
+          export SPECGRAPH_KIT_READER="$bin/s1-reader"
+          git rev-parse HEAD
+          sha256sum "$SPECGRAPH_KIT_READER"
+          python -m pytest -q -s tests/specgraphkit_parity.py
