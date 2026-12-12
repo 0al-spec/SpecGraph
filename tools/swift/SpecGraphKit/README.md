@@ -7,8 +7,10 @@ Python retains all Supervisor, lint, workspace and publication decisions.
 
 ## Try the reader
 
-Run from the repository root with SwiftPM. Dependency resolution may need
-network access on the first build. The tests use local files.
+Run from the repository root with Swift 6.1 or later. This package uses
+SpecificationCore 2.1.0 with tracing disabled. The initial SwiftPM build
+may fetch dependencies and compile SwiftSyntax for its macros. The tests
+use local files.
 
 ```sh
 package=tools/swift/SpecGraphKit
@@ -36,6 +38,31 @@ lists `status`, the raw verdict is `unknown`, and Python's fallback yields
 A draft can use the string `draft` even though the canonical vocabulary
 does not contain that status.
 
+## S2 · Check a canonical status
+
+[CanonicalStatusVocabularySpecification](Sources/SpecGraphKit/CanonicalStatusVocabularySpecification.swift)
+answers one question. Does the supplied string exactly match one of the seven
+names in `SG-SPEC-0001`? The reader applies the same rule to the authored and
+effective strings. Trimming and the missing-key fallback belong to the reader.
+
+| Authored YAML | Effective value | Raw verdict | Canonical verdict |
+| --- | --- | --- | --- |
+| `status: reviewed` | `reviewed` | known | known |
+| `status: ' linked '` | `linked` | unknown | known |
+| Key omitted | `stub` | unknown | known |
+| `status: draft` | `draft` | unknown | unknown |
+| `status: null` | no string | unknown | unknown |
+
+Only an unknown effective canonical status adds this field to the JSON report.
+
+```json
+{"status_diagnostic": {"code": "unsupported_canonical_status", "field": "status"}}
+```
+
+Use `fields.id`, `fields.status` and `status_location` to locate the input.
+Draft mode and parse failures leave the canonical check unrequested. The check
+does not decide whether a transition to a known status is allowed.
+
 Exit 0 means the reader produced a projection. A draft identity failure
 or an unknown status is a result in that projection. Exit 2 indicates an
 invocation, input or parse error. Both decisions then stay `not_requested`.
@@ -55,7 +82,12 @@ python -m pytest -q -s tests/specgraphkit_parity.py
 The [comparison](../../../tests/specgraphkit_parity.py) runs explicitly.
 It checks [RFC 0242](../../../docs/proposals/0242_staged_swift_migration.md)
 examples against expected results and separate Python lint and next-move
-observations. It also compares four fields on temporary copies of the
+observations. The S2 cases change only the top-level status on copies of
+the seed. They check the selected ID on success and the Python rejection
+message, Swift diagnostic, value source and location on failure. Python
+renders null as `None` and true as `True` in its message. Swift preserves
+the distinction between null and other non-string inputs.
+The suite also compares four fields on temporary copies of the
 checkout's spec nodes. The log identifies each example by digest and
 reports the graph manifest digest. Controls exercise missing and changed
 inputs and a simulated write. A before/after comparison detects persistent

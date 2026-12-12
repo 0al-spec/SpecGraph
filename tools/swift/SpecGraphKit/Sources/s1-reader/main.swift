@@ -54,6 +54,9 @@ private func inspect(_ arguments: [String]) -> (json: [String: Any], exitCode: I
             json["effective_status"] = status.effectiveValue as Any? ?? NSNull()
             json["effective_status_source"] = status.source.rawValue
             json["missing_required_fields"] = missingFields.map(\.rawValue)
+            if let diagnostic = status.diagnostic {
+                json["status_diagnostic"] = ["code": diagnostic.rawValue, "field": diagnostic.field.rawValue]
+            }
         case .draft(let failedFields):
             json["draft_identity"] = failedFields.isEmpty ? "pass" : "fail"
             if !failedFields.isEmpty { json["draft_identity_fields"] = failedFields.map(\.rawValue) }

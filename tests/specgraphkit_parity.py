@@ -1,10 +1,11 @@
-"""Optional S1 comparison. Run explicitly with the built reader and one Python engine."""
+"""Optional S1/S2 comparison. Run explicitly with the built reader and one Python engine."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -117,6 +118,13 @@ def inspect(root: Path, mode: str, path: Path, raw: bytes | None) -> dict:
     assert result.returncode in (0, 2), result.stderr
     report = json.loads(result.stdout)
     assert (result.returncode == 0) == (report["parse"] == "ok")
+    if report["canonical_status"] == "unknown":
+        assert report["status_diagnostic"] == {
+            "code": "unsupported_canonical_status",
+            "field": "status",
+        }
+    else:
+        assert "status_diagnostic" not in report
     return report
 
 
@@ -177,6 +185,52 @@ def test_comparison(case: str, tmp_path: Path) -> None:
         else:
             assert move.returncode == 1 and move.stderr.startswith(b"unsupported canonical status")
     assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize(
+    "literal, effective, source, rejection",
+    [
+        ("reviewed", "reviewed", "authored", None),
+        ("' linked '", "linked", "trimmed", None),
+        ("draft", "draft", "authored", "draft"),
+        ("' draft '", "draft", "trimmed", "draft"),
+        ("Linked", "Linked", "authored", "Linked"),
+        ("''", "", "authored", ""),
+        ("null", None, "null", "None"),
+        ("true", None, "non_string", "True"),
+    ],
+)
+def test_seed_status_edit(
+    tmp_path: Path, literal: str, effective: str | None, source: str, rejection: str | None
+) -> None:
+    """Edit only the seed's top-level status. Its lifecycle table stays intact."""
+    text = SEED.read_text(encoding="utf-8")
+    (field,) = re.finditer(r"^status: .*$", text, re.MULTILINE)
+    raw = (text[: field.start()] + "status: " + literal + text[field.end() :]).encode()
+    write_workspace(tmp_path)
+    path = tmp_path / "specs/nodes" / SEED.name
+    path.write_bytes(raw)
+    print("seed edit", literal, hashlib.sha256(raw).hexdigest())
+    move = python_cli(tmp_path, "next-move", "--target-spec", SEED.stem)
+    swift = inspect(tmp_path, "canonical", path, raw)
+    assert swift["parse"] == "ok" and swift["draft_identity"] == "not_requested"
+    assert swift["fields"]["id"] == SEED.stem
+    assert swift["effective_status"] == effective
+    assert swift["effective_status_source"] == source
+    assert swift["status_location"] == {
+        "line": text.count("\n", 0, field.start()) + 1,
+        "column": len("status: ") + 1,
+    }
+    if rejection is None:
+        assert move.returncode == 0, move.stderr
+        assert json.loads(move.stdout)["scope"]["selected_spec_ids"] == [SEED.stem]
+        assert swift["canonical_status"] == "known"
+    else:
+        assert move.returncode == 1
+        assert move.stderr.decode().rstrip("\n") == (
+            f"unsupported canonical status for {SEED.stem}: {rejection}"
+        )
+        assert swift["canonical_status"] == "unknown"
 
 
 def test_graph_projection(tmp_path: Path) -> None:

@@ -1,19 +1,28 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.1
 import PackageDescription
 
 let package = Package(
     name: "SpecGraphKit",
+    platforms: [.macOS(.v10_15)],
     products: [
         .library(name: "SpecGraphKit", targets: ["SpecGraphKit"]),
         .executable(name: "s1-reader", targets: ["s1-reader"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", exact: "6.2.2"),
+        .package(
+            url: "https://github.com/SoundBlaster/SpecificationCore.git",
+            exact: "2.1.0",
+            traits: []
+        ),
     ],
     targets: [
         .target(
             name: "SpecGraphKit",
-            dependencies: [.product(name: "Yams", package: "Yams")]
+            dependencies: [
+                .product(name: "Yams", package: "Yams"),
+                .product(name: "SpecificationCore", package: "SpecificationCore"),
+            ]
         ),
         .executableTarget(name: "s1-reader", dependencies: ["SpecGraphKit"]),
         .testTarget(name: "SpecGraphKitTests", dependencies: ["SpecGraphKit"]),

@@ -1,5 +1,24 @@
 {
+  "originHash" : "3ff218f42c61d664670b5259597efa133334ad6c9bf6f57bb16c32f7bf0ae09a",
   "pins" : [
+    {
+      "identity" : "specificationcore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SoundBlaster/SpecificationCore.git",
+      "state" : {
+        "revision" : "9b5fc40c16677e868856d0b24b70019cd5ea4687",
+        "version" : "2.1.0"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "f99ae8aa18f0cf0d53481901f88a0991dc3bd4a2",
+        "version" : "601.0.1"
+      }
+    },
     {
       "identity" : "yams",
       "kind" : "remoteSourceControl",
@@ -10,5 +29,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

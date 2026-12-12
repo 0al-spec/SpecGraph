@@ -103,11 +103,6 @@ public enum SpecNodeReader {
         return .collection(tag: tag.rawValue)
     }
 
-    // SG-SPEC-0001 specification.lifecycle.statuses defines this vocabulary.
-    private static let canonicalStatuses: Set<String> = [
-        "idea", "stub", "outlined", "specified", "linked", "reviewed", "frozen",
-    ]
-
     // Python str.strip() whitespace, including ASCII information separators.
     private static let pythonWhitespace = CharacterSet(charactersIn:
         "\u{0009}\u{000A}\u{000B}\u{000C}\u{000D}\u{001C}\u{001D}\u{001E}\u{001F}\u{0020}" +
@@ -129,11 +124,12 @@ public enum SpecNodeReader {
         case .some:
             (effective, source) = (nil, .nonString)
         }
+        let vocabulary = CanonicalStatusVocabularySpecification()
         return CanonicalStatusObservation(
             effectiveValue: effective,
             source: source,
-            verdict: effective.map(canonicalStatuses.contains) == true ? .known : .unknown,
-            rawVerdict: value?.string.map(canonicalStatuses.contains) == true ? .known : .unknown
+            verdict: effective.map(vocabulary.isSatisfiedBy) == true ? .known : .unknown,
+            rawVerdict: value?.string.map(vocabulary.isSatisfiedBy) == true ? .known : .unknown
         )
     }
 }
