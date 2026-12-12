@@ -36,10 +36,24 @@
       "implementation_refs": [],
       "rationale": "The proposal bounds future decisions and rollback checks. The current Python authority and Swift read-only policy remain unchanged.",
       "specification_refs": []
+    },
+    {
+      "change_sha256": "f32990b990a89a73b2fe7b1e8271d08f6f095ab4d9782ead9b26cddb0c636857",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The isolation experiment identifies a workspace policy input. This draft proposes a baseline and checks without freezing a release or changing the policy loader.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "b0d1094fa89388c81564b5848555a5d0f48067f9d1db82a7f0ad5b6c5533bbad",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The staged self-hosting exercise and missing-approval control are future acceptance criteria. This draft changes no execution path or approval authority.",
+      "specification_refs": []
     }
   ],
-  "intent_delta_sha256": "9498d7bacb587cbae0b7323866c44d93988daa913841e4cf0a8faffad48b62e2",
-  "pr_body_sha256": "b6797824907b3365e9ad74ebcecb33940d066b886d2d0c68f015365b3d5c2913",
+  "intent_delta_sha256": "9bf2ded1b81f1ae7de9d6a23162551c7f8bf08a6d408ccddf289c4b0099f1dfb",
+  "pr_body_sha256": "0102234b8ee63f2c0067bc5b37030a17cfbd91daeb7af16fe3bc016f15bb8a47",
   "schema_version": 1,
-  "source_scope_sha256": "97a22a6e7afd2cf24c05f2381c7b10e6544ea0cc8c2c7c83827f42622bb89722"
+  "source_scope_sha256": "55d510dbb279cb9dda40b945188046a6f1bc76560b401fa1dfbe7c0e396bb130"
 }
