@@ -7,12 +7,16 @@ on:
       - '.github/workflows/specgraphkit.yml'
       - 'tools/swift/SpecGraphKit/**'
       - 'tests/specgraphkit_parity.py'
+      - 'tests/specgraphkit_selection.py'
+      - 'tools/specgraphkit_snapshot.py'
+      - 'tools/supervisor.py'
+      - 'tools/supervisor_policy.json'
       - 'tests/test_product_workspace_next_moves.py'
       - 'tools/spec_yaml*.py'
       - 'tools/product_workspace_candidate_check.py'
       - 'tools/product_workspace_next_moves*.py'
       - 'tools/swift_typed_tooling_policy.json'
-      - 'specs/nodes/SG-SPEC-0001.yaml'
+      - 'specs/nodes/*.yaml'
 
 permissions:
   contents: read
@@ -40,10 +44,12 @@ jobs:
           swift --version
           swift test --package-path "$PACKAGE" --force-resolved-versions
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s1-reader
+          swift build --package-path "$PACKAGE" --force-resolved-versions --product s3-next
       - name: Compare Python and Swift on the same files
         run: |
           bin="$(swift build --package-path "$PACKAGE" --show-bin-path --force-resolved-versions)"
           export SPECGRAPH_KIT_READER="$bin/s1-reader"
           git rev-parse HEAD
-          sha256sum "$SPECGRAPH_KIT_READER"
-          python -m pytest -q -s tests/specgraphkit_parity.py
+          export SPECGRAPH_KIT_NEXT="$bin/s3-next"
+          sha256sum "$SPECGRAPH_KIT_READER" "$SPECGRAPH_KIT_NEXT"
+          python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py

@@ -23,6 +23,17 @@ Verifying that a Swift rule implements the intended behavior takes a separate ch
 Editing the description creates a fresh PR CI event. Rerunning an older event
 continues to use its original body.
 
+## Read-only Swift selection pilot
+
+For the S3 comparison in RFC 0242, run `python tools/specgraphkit_snapshot.py`
+from a clean SpecGraph checkout and pipe its JSON to `s3-next` from SpecGraphKit.
+The exporter requires absent or empty proposal and refactor queues. Swift
+suggests one node or returns a null selection. It exposes `pending_gates`,
+`missing_dependencies` and `missing_inputs` separately. A missing input
+file alone does not change the recommendation. Python retains control of
+execution, approvals and writes. See `tools/swift/SpecGraphKit/README.md`
+for the build and comparison commands.
+
 ## Tooling defects and false warnings
 
 Confirmed false warnings are source-bound defect observations, with graph links

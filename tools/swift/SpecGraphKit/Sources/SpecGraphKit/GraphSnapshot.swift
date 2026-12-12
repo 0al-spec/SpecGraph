@@ -1,0 +1,125 @@
+public struct GraphSnapshot: Decodable, Sendable {
+    public enum ValidationError: String, Error {
+        case unsupportedVersion = "unsupported_schema_version"
+        case nonemptyQueue = "nonempty_queue"
+        case emptyGraph = "empty_graph"
+        case duplicateNodeID = "duplicate_node_id"
+    }
+
+    let nodes: [GraphNode]
+    let availableInputs: Set<String>
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version"
+        case refactorQueue = "refactor_queue"
+        case proposalQueue = "proposal_queue"
+        case availableInputs = "available_inputs"
+        case nodes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.snapshotContainer(keyedBy: CodingKeys.self)
+        guard try container.decode(Int.self, forKey: .schemaVersion) == 1 else {
+            throw ValidationError.unsupportedVersion
+        }
+        let refactorQueue = try container.nestedUnkeyedContainer(forKey: .refactorQueue)
+        let proposalQueue = try container.nestedUnkeyedContainer(forKey: .proposalQueue)
+        guard refactorQueue.isAtEnd, proposalQueue.isAtEnd else { throw ValidationError.nonemptyQueue }
+
+        availableInputs = Set(try container.decode([String].self, forKey: .availableInputs))
+        nodes = try container.decode([GraphNode].self, forKey: .nodes)
+        guard !nodes.isEmpty else { throw ValidationError.emptyGraph }
+        guard Set(nodes.map(\.id)).count == nodes.count else { throw ValidationError.duplicateNodeID }
+    }
+}
+
+struct GraphNode: Decodable, Sendable {
+    enum Status: String, Sendable {
+        case outlined, specified, linked, reviewed, frozen, otherCanonical
+
+        var isReadyDependency: Bool { self == .reviewed || self == .frozen }
+    }
+
+    let id: String
+    let status: Status
+    let gateState: GraphGateState
+    let maturity: Double
+    let dependsOn: [String]
+    let inputs: [String]
+    let lastOutcome: String
+    let lastGateDecision: String
+    let lastGateAt: Int64?
+    let lastRunAt: Int64?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, status, maturity, inputs
+        case gateState = "gate_state"
+        case dependsOn = "depends_on"
+        case lastOutcome = "last_outcome"
+        case lastGateDecision = "last_gate_decision"
+        case lastGateAt = "last_gate_at_us"
+        case lastRunAt = "last_run_at_us"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.snapshotContainer(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        guard !id.isEmpty else {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: container, debugDescription: "Empty node ID")
+        }
+        let statusName = try container.decode(String.self, forKey: .status)
+        guard CanonicalStatusVocabularySpecification().isSatisfiedBy(statusName) else {
+            throw DecodingError.dataCorruptedError(forKey: .status, in: container, debugDescription: "Unknown status")
+        }
+        status = Status(rawValue: statusName) ?? .otherCanonical
+        gateState = try container.decode(GraphGateState.self, forKey: .gateState)
+        maturity = try container.decode(Double.self, forKey: .maturity)
+        guard maturity.isFinite else {
+            throw DecodingError.dataCorruptedError(forKey: .maturity, in: container, debugDescription: "Nonfinite maturity")
+        }
+        dependsOn = try container.decode([String].self, forKey: .dependsOn)
+        inputs = try container.decode([String].self, forKey: .inputs)
+        lastOutcome = try container.decode(String.self, forKey: .lastOutcome)
+        lastGateDecision = try container.decode(String.self, forKey: .lastGateDecision)
+        lastGateAt = try container.decodeIfPresent(Int64.self, forKey: .lastGateAt)
+        lastRunAt = try container.decodeIfPresent(Int64.self, forKey: .lastRunAt)
+    }
+}
+
+public enum GraphGateState: String, Codable, Sendable {
+    case none, blocked, redirected, escalated
+    case retryPending = "retry_pending"
+    case reviewPending = "review_pending"
+    case splitRequired = "split_required"
+
+    // tools/supervisor_policy.json selection_priorities.gate_action_priority
+    var pendingPriority: Int? {
+        switch self {
+        case .reviewPending: return 0
+        case .splitRequired: return 1
+        case .blocked: return 2
+        case .redirected: return 3
+        case .escalated: return 4
+        case .none, .retryPending: return nil
+        }
+    }
+}
+
+// A typed keyed container alone hides unknown fields.
+private struct SnapshotKey: CodingKey {
+    let stringValue: String
+    var intValue: Int? { nil }
+
+    init(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { return nil }
+}
+
+private extension Decoder {
+    func snapshotContainer<Key: CodingKey>(keyedBy keys: Key.Type) throws -> KeyedDecodingContainer<Key> {
+        let untyped = try container(keyedBy: SnapshotKey.self)
+        for key in untyped.allKeys where Key(stringValue: key.stringValue) == nil {
+            throw DecodingError.dataCorruptedError(forKey: key, in: untyped, debugDescription: "Unknown snapshot key")
+        }
+        return try container(keyedBy: keys)
+    }
+}
