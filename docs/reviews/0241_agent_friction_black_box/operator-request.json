@@ -1,0 +1,25 @@
+{
+  "artifact_kind": "operator_request_packet",
+  "schema_version": 1,
+  "user_intent": {
+    "intent_handle": "user_intent::0241-agent-friction-black-box",
+    "source_kind": "chat_instruction",
+    "source_summary": "Prepare a proposal on detecting where agents need implementation details or missing guidance to use public tools. See docs/archive/proposal_sources/0241_agent_friction_black_box.md.",
+    "selected_node_ref": "SG-SPEC-0021",
+    "unresolved_questions": [
+      "What observation coverage and privacy controls are needed before the first offline replay?"
+    ]
+  },
+  "operator_request": {
+    "request_handle": "operator_request::0241-agent-friction-black-box",
+    "target_spec_id": "SG-SPEC-0021",
+    "run_mode": "targeted_refine",
+    "operator_note": "Register the offline Black Box proposal for review only. Do not start collection, invoke a model or mutate canonical nodes.",
+    "mutation_budget": [],
+    "run_authority": [],
+    "execution_profile": "standard",
+    "stop_conditions": [
+      "review_boundary_reached"
+    ]
+  }
+}
