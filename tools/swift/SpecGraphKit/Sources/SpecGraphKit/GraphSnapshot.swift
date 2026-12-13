@@ -8,23 +8,45 @@ public struct GraphSnapshot: Decodable, Sendable {
 
     let nodes: [GraphNode]
     let availableInputs: Set<String>
+    let queue: GraphWorkQueue?
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion = "schema_version"
         case refactorQueue = "refactor_queue"
         case proposalQueue = "proposal_queue"
+        case queuePolicy = "queue_policy"
         case availableInputs = "available_inputs"
         case nodes
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.snapshotContainer(keyedBy: CodingKeys.self)
-        guard try container.decode(Int.self, forKey: .schemaVersion) == 1 else {
+        switch try container.decode(Int.self, forKey: .schemaVersion) {
+        case 1:
+            guard !container.contains(.queuePolicy) else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .queuePolicy, in: container, debugDescription: "Unknown snapshot key"
+                )
+            }
+            let refactors = try container.nestedUnkeyedContainer(forKey: .refactorQueue)
+            let proposals = try container.nestedUnkeyedContainer(forKey: .proposalQueue)
+            guard refactors.isAtEnd, proposals.isAtEnd else { throw ValidationError.nonemptyQueue }
+            queue = nil
+        case 2:
+            let refactors = try container.decode([GraphRefactorItem].self, forKey: .refactorQueue)
+            guard Set(refactors.map({ Array($0.id.utf8) })).count == refactors.count else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .refactorQueue, in: container, debugDescription: "Duplicate refactor ID"
+                )
+            }
+            queue = try GraphWorkQueue(
+                refactors: refactors,
+                proposals: container.decode([GraphQueueSignal].self, forKey: .proposalQueue),
+                policy: container.decode(GraphQueuePolicy.self, forKey: .queuePolicy)
+            )
+        default:
             throw ValidationError.unsupportedVersion
         }
-        let refactorQueue = try container.nestedUnkeyedContainer(forKey: .refactorQueue)
-        let proposalQueue = try container.nestedUnkeyedContainer(forKey: .proposalQueue)
-        guard refactorQueue.isAtEnd, proposalQueue.isAtEnd else { throw ValidationError.nonemptyQueue }
 
         availableInputs = Set(try container.decode([String].self, forKey: .availableInputs))
         nodes = try container.decode([GraphNode].self, forKey: .nodes)
@@ -114,7 +136,7 @@ private struct SnapshotKey: CodingKey {
     init?(intValue: Int) { return nil }
 }
 
-private extension Decoder {
+extension Decoder {
     func snapshotContainer<Key: CodingKey>(keyedBy keys: Key.Type) throws -> KeyedDecodingContainer<Key> {
         let untyped = try container(keyedBy: SnapshotKey.self)
         for key in untyped.allKeys where Key(stringValue: key.stringValue) == nil {
