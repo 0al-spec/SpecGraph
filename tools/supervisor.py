@@ -129,7 +129,7 @@ from dataclasses import asdict, dataclass
 from functools import wraps
 from pathlib import Path, PurePosixPath
 from types import ModuleType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from decision_nodes import DecisionIndex
@@ -55633,6 +55633,65 @@ def _run_graph_health_observation(
     return 0
 
 
+@dataclass(frozen=True)
+class _OperatorRequestSteering:
+    context: dict[str, Any]
+    target_spec: str
+    operator_note: str
+    mutation_budget: tuple[str, ...]
+    run_authority: tuple[str, ...]
+    execution_profile: str | None
+    split_proposal: bool
+
+
+def _prepare_operator_request_steering(
+    packet_path: str,
+    *,
+    specs: list[SpecNode],
+    incompatible_modes: tuple[object, ...],
+    explicit_steering: tuple[object, ...],
+    dry_run: bool,
+) -> _OperatorRequestSteering | None:
+    """Validate the packet and record live intent before downstream authorization."""
+    if any(incompatible_modes):
+        print(
+            "--operator-request-packet cannot be combined with gate, loop, observation, "
+            "or runtime-cleanup modes",
+            file=sys.stderr,
+        )
+        return None
+    if any(explicit_steering):
+        print(
+            "--operator-request-packet must be the sole steering surface for the run",
+            file=sys.stderr,
+        )
+        return None
+
+    normalized_context, request_errors = normalize_operator_request_packet(
+        Path(packet_path),
+        specs=specs,
+    )
+    if request_errors:
+        for error in request_errors:
+            print(error, file=sys.stderr)
+        return None
+
+    context = cast(dict[str, Any], normalized_context)
+    if not dry_run:
+        bridge_record = sync_intent_layer_from_operator_request(context)
+        context = {**context, **bridge_record}
+    request = context["operator_request"]
+    return _OperatorRequestSteering(
+        context=context,
+        target_spec=str(request.get("target_spec_id", "")).strip(),
+        operator_note=str(request.get("operator_note", "")).strip(),
+        mutation_budget=tuple(request.get("mutation_budget", ())),
+        run_authority=tuple(request.get("run_authority", ())),
+        execution_profile=request.get("execution_profile"),
+        split_proposal=str(request.get("run_mode", "")).strip() == "split_proposal",
+    )
+
+
 @with_structural_limits
 def main(
     *,
@@ -58577,8 +58636,10 @@ def main(
 
     operator_request_context: dict[str, Any] | None = None
     if operator_request_packet_path:
-        if any(
-            (
+        packet_steering = _prepare_operator_request_steering(
+            operator_request_packet_path,
+            specs=specs,
+            incompatible_modes=(
                 resolve_gate,
                 decision,
                 apply_split_proposal,
@@ -58586,47 +58647,26 @@ def main(
                 observe_graph_health_mode,
                 list_stale_runtime,
                 clean_stale_runtime,
-            )
-        ):
-            print(
-                "--operator-request-packet cannot be combined with gate, loop, observation, "
-                "or runtime-cleanup modes",
-                file=sys.stderr,
-            )
-            return 1
-        if any(
-            (
+            ),
+            explicit_steering=(
                 target_spec,
                 split_proposal,
                 operator_note,
                 mutation_budget,
                 run_authority,
                 execution_profile,
-            )
-        ):
-            print(
-                "--operator-request-packet must be the sole steering surface for the run",
-                file=sys.stderr,
-            )
-            return 1
-        operator_request_context, request_errors = normalize_operator_request_packet(
-            Path(operator_request_packet_path),
-            specs=specs,
+            ),
+            dry_run=dry_run,
         )
-        if request_errors:
-            for error in request_errors:
-                print(error, file=sys.stderr)
+        if packet_steering is None:
             return 1
-        if not dry_run:
-            bridge_record = sync_intent_layer_from_operator_request(operator_request_context)
-            operator_request_context = {**operator_request_context, **bridge_record}
-        request = operator_request_context["operator_request"]
-        target_spec = str(request.get("target_spec_id", "")).strip()
-        operator_note = str(request.get("operator_note", "")).strip()
-        mutation_budget = tuple(request.get("mutation_budget", ()))
-        run_authority = tuple(request.get("run_authority", ()))
-        execution_profile = request.get("execution_profile")
-        split_proposal = str(request.get("run_mode", "")).strip() == "split_proposal"
+        operator_request_context = packet_steering.context
+        target_spec = packet_steering.target_spec
+        operator_note = packet_steering.operator_note
+        mutation_budget = packet_steering.mutation_budget
+        run_authority = packet_steering.run_authority
+        execution_profile = packet_steering.execution_profile
+        split_proposal = packet_steering.split_proposal
 
     if observe_graph_health_mode:
         return _run_graph_health_observation(

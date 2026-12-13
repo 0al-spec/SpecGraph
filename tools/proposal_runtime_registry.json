@@ -133,7 +133,7 @@
     "observation_markers": [
       {
         "path": "tools/supervisor.py",
-        "pattern": "sync_intent_layer_from_operator_request(operator_request_context)"
+        "pattern": "sync_intent_layer_from_operator_request(context)"
       },
       {
         "path": "tools/supervisor.py",
