@@ -72,9 +72,9 @@ nothing about timestamps, formatting, lifecycle transitions or approval.
 
 ## S3 · Suggest the next node
 
-Run from a clean SpecGraph checkout with the development Python environment
-and Swift 6.1 or later. This pilot covers ordinary, untargeted selection with
-absent or empty refactor and proposal queues. It never starts an executor.
+Run from a stable SpecGraph checkout with the development Python environment
+and Swift 6.1 or later. This pilot covers untargeted selection, including
+queued work. It never starts an executor.
 
 ```sh
 package=tools/swift/SpecGraphKit
@@ -86,13 +86,36 @@ python tools/specgraphkit_snapshot.py | "$SPECGRAPH_KIT_NEXT"
 
 The [exporter](../../specgraphkit_snapshot.py) reads the workspace's
 `specs/nodes/*.yaml` and checks declared input paths. Pass `--workspace DIR`
-to inspect another trusted checkout. Its version 1 JSON contains normalized
-node facts, UTC timestamps in microseconds, two empty queues and available
-input paths. It contains no recommendation. Supply the generated JSON with
-unique object keys to Swift on stdin. The query never follows input paths.
+to inspect another trusted checkout. Keep the graph and both queue files
+stable during export. The tool reads several files without locking them.
+Supply the generated JSON with unique keys to Swift on stdin. The query
+never follows input paths.
 
-The [query](Sources/SpecGraphKit/GraphNextQuery.swift) tries ancestor
-reconciliation, ordinary refinement, then linked continuation. It ranks
+The exporter keeps the version 1 format when both queues are absent or
+empty. A populated queue selects version 2. Both versions carry node facts,
+UTC timestamps in microseconds, available input paths and two arrays.
+Version 2 adds `queue_policy` with signal priorities and signal sets from
+the exporting engine's Supervisor policy. Only selection fields from
+`runs/refactor_queue.json` and `runs/proposal_queue.json` cross the boundary.
+Each row needs a nonblank `spec_id` and `signal`. An omitted `status` defaults
+to `proposed`. Refactor rows also need a unique nonblank `id` and
+`work_item_type`. The optional `refactor_kind` defaults to an empty string.
+The exporter omits cached `execution_policy`, free text and payloads.
+
+The [query](Sources/SpecGraphKit/GraphNextQuery.swift) first considers
+`graph_refactor` items in `proposed` or `retry_pending` state with a known,
+ungated target. Retrospective and subtree shape signals take the proposal
+route. An active proposal (`proposed`, `review_pending` or `pending_review`)
+defers a direct update only for the same node and signal. Proposals never
+run automatically. Eligible items sort by signal priority (default 9),
+transitive dependency count, maturity, node ID and finally work-item ID.
+As in Python, matching trims surrounding whitespace from the signal,
+while the priority lookup uses the exact spelling from the queue.
+
+When no direct item qualifies, Swift tries ancestor reconciliation,
+ordinary refinement, then linked continuation. An active subtree shape or
+lower boundary handoff signal in either queue suppresses linked continuation
+for that node. Other nodes remain eligible. Swift ranks
 ancestors and continuations by transitive dependency count and ordinary
 candidates by incoming dependency count. Lower maturity and then ID break
 ties. A blocking gate excludes its own node and remains in `pending_gates`.
@@ -100,13 +123,15 @@ ties. A blocking gate excludes its own node and remains in `pending_gates`.
 | Observation | How to read it |
 | --- | --- |
 | `selected_id`, `selection_mode` | Both are null when no candidate qualifies. A suggestion grants no execution or write authority. |
+| `selected_work_item_id` | Present only when a refactor wins. Its mode is `graph_refactor` or `split_refactor_proposal`. |
 | `missing_dependencies` | Absent `depends_on` targets. A specified ancestor needs all direct targets present. Ordinary refinement requires ready dependencies. Weak linkage can prompt continuation. |
 | `missing_inputs` | Declared files absent from the inventory. This warning alone does not veto the Python selector's choice. Check the inputs before acting. |
 
 The query exits 0 for a report, including a null selection. It exits 2 with
-a JSON error for an invalid snapshot or a nonempty queue. The exporter also
-exits 2 on unsupported inputs and reports details on stderr. For queued work,
-explicit targets, gate decisions and actual execution, use the Python Supervisor.
+a JSON error for an invalid snapshot, including populated version 1 queues.
+The exporter exits 2 on malformed queues and unsupported inputs, reports
+details on stderr and emits no snapshot. Use the Python Supervisor for
+explicit targets, gate decisions and actual execution.
 
 ## Compare with Python
 
@@ -120,7 +145,9 @@ python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection
 Set both executable variables as shown above. The [S3 comparison](../../../tests/specgraphkit_selection.py)
 checks the current checkout and small graphs against Python's `pick_next_work_item`
 and `pending_gate_actions`. It checks missing files directly against the
-workspace. An empty queue is a precondition for this slice of
+workspace and compares both queues before and after the query. Synthetic
+cases exercise priority and deferral independently of local queue contents.
+See the S3 milestone in
 [RFC 0242](../../../docs/proposals/0242_staged_swift_migration.md).
 
 The [comparison](../../../tests/specgraphkit_parity.py) runs explicitly.

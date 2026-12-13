@@ -26,9 +26,13 @@ continues to use its original body.
 ## Read-only Swift selection pilot
 
 For the S3 comparison in RFC 0242, run `python tools/specgraphkit_snapshot.py`
-from a clean SpecGraph checkout and pipe its JSON to `s3-next` from SpecGraphKit.
-The exporter requires absent or empty proposal and refactor queues. Swift
-suggests one node or returns a null selection. It exposes `pending_gates`,
+from a stable SpecGraph checkout and pipe its JSON to `s3-next` from SpecGraphKit.
+The exporter keeps version 1 for absent or empty queues. Populated queues
+use version 2 with `queue_policy` from the exporting engine. Malformed queues
+stop the comparison. Swift suggests one node or returns a null selection.
+An eligible direct refactor takes priority and includes `selected_work_item_id`.
+An active proposal for the same node and signal defers that direct update.
+Proposals never run automatically. The query exposes `pending_gates`,
 `missing_dependencies` and `missing_inputs` separately. A missing input
 file alone does not change the recommendation. Python retains control of
 execution, approvals and writes. See `tools/swift/SpecGraphKit/README.md`

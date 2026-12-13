@@ -98,6 +98,7 @@ final class GraphNextQueryTests: XCTestCase {
         let output = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
         XCTAssertTrue(output["selected_id"] is NSNull)
         XCTAssertTrue(output["selection_mode"] is NSNull)
+        XCTAssertNil(output["selected_work_item_id"])
         XCTAssertEqual(output["pending_gates"] as? [String], [])
         XCTAssertEqual(output["missing_dependencies"] as? [String: [String]], [:])
         XCTAssertEqual(output["missing_inputs"] as? [String: [String]], [:])
@@ -106,7 +107,7 @@ final class GraphNextQueryTests: XCTestCase {
     func testInvalidSchemaGraphAndQueuesAreRejected() {
         let valid = node("candidate", "specified")
         let cases: [(String, Any, GraphSnapshot.ValidationError)] = [
-            ("schema_version", 2, .unsupportedVersion),
+            ("schema_version", 3, .unsupportedVersion),
             ("nodes", [[String: Any]](), .emptyGraph),
             ("nodes", [valid, valid], .duplicateNodeID),
             ("refactor_queue", [1], .nonemptyQueue),
@@ -139,6 +140,126 @@ final class GraphNextQueryTests: XCTestCase {
             invalid[key] = value
             XCTAssertThrowsError(try observe([invalid]), key)
         }
+    }
+
+    func testDirectRefactorsRankBeforeOrdinarySelectionAndEncodeOpaqueWinner() throws {
+        let nodes = [
+            node("ordinary", "outlined"), node("A", "frozen", maturity: 0.2),
+            node("B", "stub", maturity: 0.2), node("C", "stub", maturity: 0.3),
+            node("deep", "stub", maturity: 0, dependencies: ["B", "missing"], inputs: ["absent"]),
+            node("gated", "stub", gate: "blocked", maturity: 0),
+            node("unranked", "stub", maturity: 0),
+        ]
+        var document = queueSnapshot(nodes, refactors: [
+            refactor("B", "B", signal: "ranked"),
+            refactor("C", "C", signal: "ranked"),
+            refactor("deep", "deep", signal: "ranked"),
+            refactor("gated", "gated", signal: "urgent"),
+            refactor("unranked", "unranked", signal: "unknown"),
+            refactor("z-later", "A", signal: "ranked"),
+            refactor("  winner  ", "A", signal: "ranked", status: "retry_pending", kind: "split_oversized_spec"),
+        ])
+        document["queue_policy"] = [
+            "refactor_signal_priority": ["ranked": 5, "urgent": 0],
+            "subtree_shape_signals": [String](),
+            "lower_boundary_handoff_signals": ["ranked"],
+        ]
+        let result = GraphNextQuery.observe(try decode(document))
+        XCTAssertEqual(result.selectedID, "A")
+        XCTAssertEqual(result.selectionMode, .splitRefactorProposal)
+        XCTAssertEqual(result.selectedWorkItemID, "  winner  ")
+        XCTAssertEqual(result.pendingGates.map(\.specID), ["gated"])
+        XCTAssertEqual(result.missingDependencies, ["deep": ["missing"]])
+        XCTAssertEqual(result.missingInputs, ["deep": ["absent"]])
+        let output = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(result)) as? [String: Any])
+        XCTAssertEqual(output["selected_work_item_id"] as? String, "  winner  ")
+    }
+
+    func testDirectRefactorsDeferForPolicyAndMatchingActiveProposals() throws {
+        let candidates = ["shape", "retro", "proposal", "inactive", "governance", "wrong-signal"]
+        let nodes = candidates.map { node($0, "stub", maturity: 0) } + [node("direct", "stub", maturity: 1)]
+        let result = GraphNextQuery.observe(try decode(queueSnapshot(nodes, refactors: [
+            refactor("shape", "shape", signal: "shape"),
+            refactor("retro", "retro", signal: "retrospective_refactor_candidate"),
+            refactor("paired", "proposal", signal: "ordinary"),
+            refactor("inactive", "inactive", signal: "ordinary", status: "review_pending"),
+            refactor("governance", "governance", signal: "ordinary", type: "governance_proposal"),
+            refactor("missing-node", "missing", signal: "ordinary"),
+            refactor("wrong-signal", "wrong-signal", signal: "other", status: "completed"),
+            refactor("direct", "direct", signal: "ordinary"),
+        ], proposals: [
+            ["spec_id": "proposal", "signal": "ordinary", "status": "pending_review"],
+            ["spec_id": "direct", "signal": "other", "status": "review_pending"],
+            ["spec_id": "direct", "signal": "ordinary", "status": "applied"],
+        ])))
+        XCTAssertEqual(result.selectedID, "direct")
+        XCTAssertEqual(result.selectionMode, .graphRefactor)
+        XCTAssertEqual(result.selectedWorkItemID, "direct")
+    }
+
+    func testOnlyActiveHandoffSignalsSuppressContinuation() throws {
+        let result = GraphNextQuery.observe(try decode(queueSnapshot([
+            node("refactor", "linked", maturity: 0, outcome: "retry"),
+            node("proposal", "linked", maturity: 0, outcome: "retry"),
+            node("remaining", "linked", maturity: 1, outcome: "retry"),
+        ], refactors: [
+            refactor("shape", "refactor", signal: "shape", status: "retry_pending", type: "anything"),
+            refactor("closed", "remaining", signal: "shape", status: "completed"),
+        ], proposals: [
+            ["spec_id": "proposal", "signal": "handoff", "status": "review_pending"],
+            ["spec_id": "remaining", "signal": "handoff", "status": "applied"],
+            ["spec_id": "remaining", "signal": "ordinary", "status": "proposed"],
+        ])))
+        XCTAssertEqual(result.selectedID, "remaining")
+        XCTAssertEqual(result.selectionMode, .linkedContinuation)
+        XCTAssertNil(result.selectedWorkItemID)
+    }
+
+    func testQueueSnapshotRejectsMalformedFieldsAndDuplicateIDs() {
+        let valid = refactor("id", "node", signal: "signal")
+        let invalidValues: [(String, Any?)] = [
+            ("queue_policy", nil),
+            ("queue_policy", ["refactor_signal_priority": ["signal": true],
+                              "subtree_shape_signals": [], "lower_boundary_handoff_signals": []]),
+            ("queue_policy", ["refactor_signal_priority": [:], "subtree_shape_signals": [],
+                              "lower_boundary_handoff_signals": [], "unknown": "invalid"]),
+            ("refactor_queue", [valid, valid]),
+            ("refactor_queue", [valid.merging(["id": " \t"]) { _, new in new }]),
+            ("refactor_queue", [valid.merging(["execution_policy": "direct_graph_update"]) { _, new in new }]),
+            ("refactor_queue", [valid.filter { $0.key != "refactor_kind" }]),
+            ("proposal_queue", [["spec_id": "node", "signal": "ordinary"]]),
+            ("proposal_queue", [["spec_id": "node", "signal": "ordinary", "status": "proposed", "id": "extra"]]),
+            ("schema_version", 1),
+            ("unexpected", true),
+        ]
+        for (key, value) in invalidValues {
+            var document = queueSnapshot([node("node", "outlined")])
+            document[key] = value
+            XCTAssertThrowsError(try decode(document), key)
+        }
+    }
+
+    private func refactor(
+        _ id: String, _ specID: String, signal: String, status: String = "proposed",
+        type: String = "graph_refactor", kind: String = ""
+    ) -> [String: String] {
+        ["id": id, "spec_id": specID, "signal": signal, "status": status,
+         "work_item_type": type, "refactor_kind": kind]
+    }
+
+    private func queueSnapshot(
+        _ nodes: [[String: Any]], refactors: [[String: String]] = [], proposals: [[String: String]] = []
+    ) -> [String: Any] {
+        var document = snapshot(nodes)
+        document["schema_version"] = 2
+        document["refactor_queue"] = refactors
+        document["proposal_queue"] = proposals
+        document["queue_policy"] = [
+            "refactor_signal_priority": [String: Int](),
+            "subtree_shape_signals": ["shape"],
+            "lower_boundary_handoff_signals": ["handoff"],
+        ]
+        return document
     }
 
     private func snapshot(_ nodes: [[String: Any]], available: [String] = []) -> [String: Any] {
