@@ -133,16 +133,52 @@ The exporter exits 2 on malformed queues and unsupported inputs, reports
 details on stderr and emits no snapshot. Use the Python Supervisor for
 explicit targets, gate decisions and actual execution.
 
+## S4 · Preview selection only after checking dependencies
+
+Use `s4-preflight` to ask whether the Supervisor can reach the selection
+step on this snapshot. Keep using `s3-next` to inspect even a cyclic graph.
+Both commands read the same JSON from stdin. The optional preview leaves
+the installed Python Supervisor in control of `--dry-run`, prompt creation,
+execution and approvals.
+
+```sh
+package=tools/swift/SpecGraphKit
+swift build --package-path "$package" --force-resolved-versions --product s4-preflight
+bin="$(swift build --package-path "$package" --show-bin-path)"
+export SPECGRAPH_KIT_PREFLIGHT="$bin/s4-preflight"
+python tools/specgraphkit_snapshot.py | "$SPECGRAPH_KIT_PREFLIGHT"
+```
+
+The [preflight](Sources/SpecGraphKit/GraphSelectionPreflight.swift) checks
+every component for `depends_on` cycles before looking at queue priorities.
+It follows the snapshot's node and dependency order. A queue entry for an
+unrelated node cannot override a cycle. Shared dependencies are valid.
+Unresolved dependencies still appear under `missing_dependencies`.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Same observation as S3. A null selection means no eligible work. |
+| 1 | `{"error":"dependency_cycle","cycles":[["A","B","A"]]}` lists the actual closed paths. No selection is attempted. |
+| 2 | Invocation or input failed. Discard the result. |
+
+Check the exporter exit as well. Discard interrupted or incomplete output
+and verify the graph, queues and exporting policy before retrying. The
+comparison assumes a stable trusted workspace and distinct SpecGraph IDs.
+It covers the selection step in [RFC 0243](../../../docs/proposals/0243_swift_selection_preflight.md).
+It cannot determine whether an executor may run.
+
 ## Compare with Python
 
 Use the project's development Python environment and the executable above.
 
 ```sh
 swift test --package-path "$package" --force-resolved-versions
-python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py
+python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py tests/specgraphkit_preflight.py
 ```
 
-Set both executable variables as shown above. The [S3 comparison](../../../tests/specgraphkit_selection.py)
+Set all three executable variables as shown above. The [S4 comparison](../../../tests/specgraphkit_preflight.py)
+checks the refusal paths against Python Supervisor dry-runs and compares
+the two Swift commands on the same exported bytes. The [S3 comparison](../../../tests/specgraphkit_selection.py)
 checks the current checkout and small graphs against Python's `pick_next_work_item`
 and `pending_gate_actions`. It checks missing files directly against the
 workspace and compares both queues before and after the query. Synthetic

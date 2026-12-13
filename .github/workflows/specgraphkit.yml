@@ -8,6 +8,7 @@ on:
       - 'tools/swift/SpecGraphKit/**'
       - 'tests/specgraphkit_parity.py'
       - 'tests/specgraphkit_selection.py'
+      - 'tests/specgraphkit_preflight.py'
       - 'tools/specgraphkit_snapshot.py'
       - 'tools/supervisor.py'
       - 'tools/supervisor_policy.json'
@@ -45,11 +46,13 @@ jobs:
           swift test --package-path "$PACKAGE" --force-resolved-versions
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s1-reader
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s3-next
+          swift build --package-path "$PACKAGE" --force-resolved-versions --product s4-preflight
       - name: Compare Python and Swift on the same files
         run: |
           bin="$(swift build --package-path "$PACKAGE" --show-bin-path --force-resolved-versions)"
           export SPECGRAPH_KIT_READER="$bin/s1-reader"
           git rev-parse HEAD
           export SPECGRAPH_KIT_NEXT="$bin/s3-next"
-          sha256sum "$SPECGRAPH_KIT_READER" "$SPECGRAPH_KIT_NEXT"
-          python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py
+          export SPECGRAPH_KIT_PREFLIGHT="$bin/s4-preflight"
+          sha256sum "$SPECGRAPH_KIT_READER" "$SPECGRAPH_KIT_NEXT" "$SPECGRAPH_KIT_PREFLIGHT"
+          python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py tests/specgraphkit_preflight.py

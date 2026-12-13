@@ -1,0 +1,4 @@
+import GraphQueryCLI
+import SpecGraphKit
+
+runGraphQuery(GraphSelectionPreflight.observe)

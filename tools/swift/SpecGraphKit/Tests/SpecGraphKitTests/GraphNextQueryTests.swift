@@ -29,6 +29,72 @@ final class GraphNextQueryTests: XCTestCase {
         XCTAssertEqual(result.selectionMode, .ancestorReconcile)
     }
 
+    func testPreflightKeepsAcyclicObservationsForBothSnapshotVersions() throws {
+        let nodes = [
+            node("candidate", "outlined", dependencies: ["left", "right"], inputs: ["unavailable"]),
+            node("left", "reviewed", dependencies: ["shared"]),
+            node("right", "reviewed", dependencies: ["shared"]),
+            node("shared", "frozen", dependencies: ["missing"]),
+            node("blocked", "outlined", gate: "blocked"),
+        ]
+        let documents = [
+            snapshot(nodes),
+            queueSnapshot(nodes, refactors: [
+                refactor("complete", "candidate", signal: "ordinary", status: "completed"),
+                refactor("blocked", "blocked", signal: "ordinary"),
+                refactor("ready", "left", signal: "ordinary"),
+            ]),
+        ]
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        for (document, expected) in zip(documents, ["candidate", "left"]) {
+            let snapshot = try decode(document)
+            let preview = try GraphSelectionPreflight.observe(snapshot)
+            XCTAssertEqual(preview.selectedID, expected)
+            XCTAssertEqual(preview.pendingGates.map(\.specID), ["blocked"])
+            XCTAssertEqual(preview.missingDependencies, ["shared": ["missing"]])
+            XCTAssertEqual(preview.missingInputs, ["candidate": ["unavailable"]])
+            XCTAssertEqual(try encoder.encode(preview), try encoder.encode(GraphNextQuery.observe(snapshot)))
+        }
+    }
+
+    func testPreflightReportsDisconnectedCyclePathsInTraversalOrderBeforeQueueSelection() throws {
+        let snapshot = try decode(queueSnapshot([
+            node("ready", "frozen"),
+            node("B", "stub", dependencies: ["missing", "C", "B"]),
+            node("C", "stub", dependencies: ["B", "C"]),
+            node("A", "stub", dependencies: ["A", "C"]),
+        ], refactors: [refactor("ready", "ready", signal: "ordinary")]))
+
+        XCTAssertEqual(GraphNextQuery.observe(snapshot).selectedWorkItemID, "ready")
+        XCTAssertThrowsError(try GraphSelectionPreflight.observe(snapshot)) { error in
+            let failure = error as? GraphSelectionPreflight.DependencyCycle
+            XCTAssertEqual(failure?.cycles, [["B", "C", "B"], ["C", "C"], ["B", "B"], ["A", "A"]])
+        }
+    }
+
+    func testPreflightMatchesDependencyIDsByExactSpelling() throws {
+        let snapshot = try decode(snapshot([
+            node("\u{00e9}", "outlined", dependencies: ["e\u{0301}"]),
+        ]))
+
+        XCTAssertNoThrow(try GraphSelectionPreflight.observe(snapshot))
+    }
+
+    func testPreflightHandlesDeepTraversal() throws {
+        let depth = 12_000
+        let nodes = (0..<depth).map { index in
+            node(String(index), "stub", dependencies: [String(min(index + 1, depth - 1))])
+        }
+        let snapshot = try decode(snapshot(nodes))
+
+        XCTAssertThrowsError(try GraphSelectionPreflight.observe(snapshot)) { error in
+            let failure = error as? GraphSelectionPreflight.DependencyCycle
+            let lastID = String(depth - 1)
+            XCTAssertEqual(failure?.cycles, [[lastID, lastID]])
+        }
+    }
+
     func testDefaultUsesReverseDependentsAndReadyStatuses() throws {
         let result = try observe([
             node("A", "outlined", maturity: 0.1),

@@ -38,6 +38,14 @@ file alone does not change the recommendation. Python retains control of
 execution, approvals and writes. See `tools/swift/SpecGraphKit/README.md`
 for the build and comparison commands.
 
+For the optional RFC 0243 comparison, send the same snapshot to
+`s4-preflight`. It checks all `depends_on` paths before queue selection.
+On a cycle, it reports `dependency_cycle` and the closed paths, exits 1 and
+omits the candidate. The raw `s3-next` query still supports inspection.
+On an acyclic graph the observation matches S3. An invalid input exits 2.
+Discard partial output. The installed Python Supervisor continues to own
+`--dry-run` and the decision to proceed.
+
 ## Tooling defects and false warnings
 
 Confirmed false warnings are source-bound defect observations, with graph links

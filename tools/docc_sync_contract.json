@@ -1529,6 +1529,8 @@
       "required_terms": [
         "specgraphkit_snapshot.py",
         "s3-next",
+        "s4-preflight",
+        "dependency_cycle",
         "queue_policy",
         "selected_work_item_id",
         "pending_gates",
