@@ -1,0 +1,25 @@
+{
+  "artifact_kind": "operator_request_packet",
+  "schema_version": 1,
+  "user_intent": {
+    "intent_handle": "user_intent::0243-swift-selection-preflight",
+    "source_kind": "chat_instruction",
+    "source_summary": "Continue the staged migration by comparing an optional selection preflight with the existing Supervisor. See docs/archive/proposal_sources/0243_swift_selection_preflight.md.",
+    "selected_node_ref": "SG-SPEC-0003",
+    "unresolved_questions": [
+      "Should Swift eventually supply the selection preview after independent consumer and recovery checks?"
+    ]
+  },
+  "operator_request": {
+    "request_handle": "operator_request::0243-swift-selection-preflight",
+    "target_spec_id": "SG-SPEC-0003",
+    "run_mode": "targeted_refine",
+    "operator_note": "Register the comparison proposal for review. Preserve 0050, the current Python route and all write permissions. Do not invoke an executor.",
+    "mutation_budget": [],
+    "run_authority": [],
+    "execution_profile": "standard",
+    "stop_conditions": [
+      "review_boundary_reached"
+    ]
+  }
+}

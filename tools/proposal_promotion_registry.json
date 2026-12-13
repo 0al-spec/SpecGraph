@@ -3128,5 +3128,18 @@
     "required_provenance_links": [
       "source_draft_ref"
     ]
+  },
+  {
+    "proposal_id": "0243",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0243_swift_selection_preflight.md"
+    ],
+    "motivating_concern": "A cycle can prevent a Python dry-run even when the optional graph query can inspect the workspace and recommend a node.",
+    "normalized_title": "Check the graph before previewing a selection in Swift",
+    "bounded_scope": "Compare graph and queue preflight for an untargeted selection preview while retaining the Python route and all existing permissions.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]
