@@ -41268,6 +41268,36 @@ def test_resolve_gate_approve_clears_review_when_proposed_status_already_current
     assert updated["last_gate_decision"] == "approve"
 
 
+@pytest.mark.parametrize("decision", ["approve", "retry", "split", "block", "redirect", "escalate"])
+def test_main_dry_run_rejects_gate_resolution_without_writes(
+    supervisor_module: object,
+    repo_fixture: Path,
+    capsys: pytest.CaptureFixture[str],
+    decision: str,
+) -> None:
+    target = "SG-SPEC-0001"
+    node_path = repo_fixture / "specs" / "nodes" / f"{target}.yaml"
+    data = json.loads(node_path.read_text(encoding="utf-8"))
+    data.update(gate_state="review_pending", proposed_status="specified")
+    node_path.write_text(json.dumps(data), encoding="utf-8")
+
+    def snapshot() -> dict[Path, bytes]:
+        return {
+            path: path.read_bytes()
+            for root in ("specs", "runs")
+            for path in (repo_fixture / root).rglob("*")
+            if path.is_file()
+        }
+
+    before = snapshot()
+    exit_code = supervisor_module.main(dry_run=True, resolve_gate=target, decision=decision)
+    assert snapshot() == before
+    assert exit_code == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "--resolve-gate cannot be combined with --dry-run\n"
+
+
 def test_resolve_gate_retry_sets_retry_pending(
     supervisor_module: object,
     repo_fixture: Path,

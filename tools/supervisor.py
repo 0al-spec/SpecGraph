@@ -55837,6 +55837,9 @@ def main(
     if dry_run and apply_split_proposal:
         print("--apply-split-proposal cannot be combined with --dry-run", file=sys.stderr)
         return 1
+    if dry_run and resolve_gate:
+        print("--resolve-gate cannot be combined with --dry-run", file=sys.stderr)
+        return 1
 
     if executor is None:
         executor = run_codex
@@ -59604,7 +59607,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Print the next deterministic proposal id from proposal docs, registries, and claims",
     )
-    parser.add_argument("--resolve-gate", metavar="SPEC_ID", help="Resolve gate for a spec id")
+    parser.add_argument(
+        "--resolve-gate",
+        metavar="SPEC_ID",
+        help="Resolve gate for a spec id (incompatible with --dry-run)",
+    )
     parser.add_argument(
         "--decision",
         choices=["approve", "retry", "split", "block", "redirect", "escalate"],
