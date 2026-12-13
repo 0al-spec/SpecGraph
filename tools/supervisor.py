@@ -55469,6 +55469,10 @@ def main(
     - autonomous loop mode
     - default single-pass mode
     """
+    if dry_run and apply_split_proposal:
+        print("--apply-split-proposal cannot be combined with --dry-run", file=sys.stderr)
+        return 1
+
     if executor is None:
         executor = run_codex
 
@@ -60820,7 +60824,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--apply-split-proposal",
         action="store_true",
-        help="Apply an approved split_oversized_spec proposal for --target-spec",
+        help="Apply an approved split for --target-spec (incompatible with --dry-run)",
     )
     args = parser.parse_args()
     if ontology_mode:

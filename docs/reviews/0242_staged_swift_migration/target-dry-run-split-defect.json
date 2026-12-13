@@ -1,0 +1,40 @@
+{
+  "artifact_kind": "supervisor_target_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SUPERVISOR-DRY-RUN-SPLIT-APPLY",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "tools/supervisor.py --dry-run (Show selection and prompt only)",
+  "spec_refs": [
+    "SG-SPEC-0003",
+    "SG-SPEC-0004",
+    "SG-SPEC-0009#/acceptance/3"
+  ],
+  "baseline": {
+    "base_revision": "8713221e1bc4f3c3cd09981aeb826a5b824194ce",
+    "source_sha256": "46ea4fa7806f51cbd9c6a020dbf3fd36a1596dca5aa977f309d1732bfcadecd5",
+    "reproduction": "In the isolated fixture of test_main_apply_split_proposal_materializes_parent_and_children, also pass dry_run=True to main. Retain the existing postconditions.",
+    "observed": "The positive application test still passed. The parent changed, two child files were created, and both proposal and queue entry became applied."
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "The explicit split application route dispatched a writer even when preview was requested.",
+  "fix": {
+    "implementation_refs": [
+      "tools/supervisor.py::main"
+    ],
+    "scope": "Reject --apply-split-proposal combined with --dry-run before dispatch. Other combinations and live split eligibility keep their existing rules."
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "result": "The negative test reached worktree creation on the predecessor. With the guard it returns 1, emits the conflict on stderr and preserves the specs and runs trees. The positive application still succeeds.",
+    "test_refs": [
+      "tests/test_supervisor.py::test_main_dry_run_cannot_apply_split_proposal",
+      "tests/test_supervisor.py::test_main_apply_split_proposal_materializes_parent_and_children"
+    ]
+  },
+  "admission": "not_evaluated"
+}
