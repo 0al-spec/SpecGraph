@@ -9,6 +9,7 @@ on:
       - 'tests/specgraphkit_parity.py'
       - 'tests/specgraphkit_selection.py'
       - 'tests/specgraphkit_preflight.py'
+      - 'tests/specgraphkit_graph_health_snapshot.py'
       - 'tools/specgraphkit_snapshot.py'
       - 'tools/selection_preview*.py'
       - 'tests/test_selection_preview.py'
@@ -45,6 +46,8 @@ jobs:
       - name: Test the pinned Swift reader
         run: |
           swift --version
+          export SPECGRAPH_KIT_GRAPH_HEALTH_SNAPSHOT="$RUNNER_TEMP/specgraphkit-graph-health.json"
+          PYTHONPATH=tools python tests/specgraphkit_graph_health_snapshot.py > "$SPECGRAPH_KIT_GRAPH_HEALTH_SNAPSHOT"
           swift test --package-path "$PACKAGE" --force-resolved-versions
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s1-reader
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s3-next
