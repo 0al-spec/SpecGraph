@@ -1,0 +1,51 @@
+{
+  "artifact_kind": "specificationmetrics_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SWIFT-LIVENESS-TEST-TARGET-RESOURCES",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "SpecificationMetrics SwiftPM application liveness, counting rule v12",
+  "baseline": {
+    "report": "https://github.com/0al-spec/SpecGraph/pull/962#issuecomment-7674610335",
+    "source_revision": "116aafba09fae03cbcf3a2141c976609c82e6b3c",
+    "analyzer_revision": "06307480e1ebe8a2ac1c855b77860c6a545c5676",
+    "reproduction": "Scan this SpecGraph revision with scopes/specificationmetrics.toml. The SpecGraphKit test target declares resources: [.copy(\"Fixtures\")]. Its application source declares and evaluates six Swift Specification rules.",
+    "result": {
+      "swift_live": 0,
+      "swift_unknown": 6,
+      "primary_provisional": true
+    }
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "The conventional SwiftPM target parser rejects the resources label before excluding test targets from application liveness.",
+  "fix": {
+    "upstream_pr": "https://github.com/SoundBlaster/SpecificationMetrics/pull/119",
+    "rule": "Allow resources on testTarget declarations while retaining application layout checks and excluding test use sites.",
+    "regression": "liveness::swift::tests::swift_direct_liveness_requires_resolved_application_evidence",
+    "reviewed_head": "f2b01fb0d7626d58bdcf73877fe4114d8c23a8ab",
+    "merged_analyzer_revision": "df46bf944826b9468d2e00a5a0c10700f3387315",
+    "pin_ref": ".github/workflows/specificationmetrics-pr-comment.yml"
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "swift_live": 6,
+    "swift_unknown": 0,
+    "parse_issues": 0,
+    "application_rules": [
+      "AncestorReconciliationSpecification",
+      "CanonicalStatusVocabularySpecification",
+      "DefaultRefinementSpecification",
+      "DirectGraphRefactorSpecification",
+      "GraphSelectionPreviewEligibilitySpecification",
+      "LinkedContinuationSpecification"
+    ],
+    "primary_state": "complete",
+    "specification_definitions": 180,
+    "remaining_opportunities": 11489
+  },
+  "admission": "not_evaluated"
+}
