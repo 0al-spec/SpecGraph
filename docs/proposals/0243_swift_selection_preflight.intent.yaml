@@ -1,0 +1,16 @@
+id: SG-RFC-0243
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0243_swift_selection_preflight.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0243_swift_selection_preflight.md
+atoms:
+  intents:
+  - id: PREVIEW-CYCLES
+    statement: Check the complete dependency graph before applying selection priorities and report closed cycle paths without recommending work.
+  - id: PREVIEW-SELECTION
+    statement: Compare candidate, mode, queued work, gates and missing references with Python on the same pinned facts while retaining the raw S3 inspection query.
+  - id: PREVIEW-AUTHORITY
+    statement: Keep the comparison local and read-only, discard incomplete output, verify recovery and require a separate owner decision before changing the route.

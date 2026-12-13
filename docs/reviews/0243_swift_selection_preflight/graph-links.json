@@ -1,0 +1,50 @@
+{
+  "artifact_kind": "proposal_registration_observation",
+  "schema_version": 1,
+  "recorded_at": "2026-12-13T07:44:39.276777+00:00",
+  "source_base_revision": "dd4302ab2b993d7f5d40b65c9794ff07b6e9f661",
+  "proposal_id": "0243",
+  "target_spec_id": "SG-SPEC-0003",
+  "specdraft": {
+    "sketch": "agent-friction-swift",
+    "revision": "4b9ca33c57e24d52840d806f37894158",
+    "nodes": [
+      "s31-outcome",
+      "s4-candidate",
+      "s4-cycles",
+      "s4-recovery",
+      "s4-offer",
+      "s4-continue"
+    ],
+    "canonical": false,
+    "metadata_sha256": "bd9a7c578f5d68a72a5506a4fb98d7b91f5b38f1bd280bc577d2060a389e7fca"
+  },
+  "source_ref": "docs/archive/proposal_sources/0243_swift_selection_preflight.md",
+  "source_sha256": "c7c2fbc0d99c5ff9bae2644d9c7cbfde7cdb029dcf86a13a4379683143c8a91a",
+  "proposal_ref": "docs/proposals/0243_swift_selection_preflight.md",
+  "proposal_sha256": "78ec07101153cbce53b5bfafabdf4b6ff94816b476987754070180b4f0d598e1",
+  "intent_ref": "docs/proposals/0243_swift_selection_preflight.intent.yaml",
+  "intent_sha256": "b74ad2b36e913c18649f6376ae0b2d3508fb7d1133f565d16d89a370bde05336",
+  "operator_request_sha256": "f640ed78fd5af70a3f4796d1740dbd21fc5976125163a83dc195be7e5560fe60",
+  "handles": {
+    "user_intent": "user_intent::0243-swift-selection-preflight",
+    "operator_request": "operator_request::0243-swift-selection-preflight",
+    "proposal": "proposal::0243-swift-selection-preflight"
+  },
+  "paths": {
+    "user_intent": "intent_layer/nodes/user_intent--0243-swift-selection-preflight--80fd8564.json",
+    "operator_request": "intent_layer/nodes/operator_request--0243-swift-selection-preflight--e957a35a.json",
+    "proposal": "proposal_lane/nodes/proposal--0243-swift-selection-preflight--0a4dfce2.json"
+  },
+  "registration_method": [
+    "normalize_operator_request_packet",
+    "sync_user_intent_node",
+    "sync_operator_request_node",
+    "sync_tracked_proposal_lane_node"
+  ],
+  "executor_invoked": false,
+  "canonical_mutations_allowed": false,
+  "evidence_admission_allowed": false,
+  "next_action": "Should Swift eventually supply the selection preview after independent consumer and recovery checks?",
+  "related_proposal": "proposal::0242-staged-swift-migration"
+}
