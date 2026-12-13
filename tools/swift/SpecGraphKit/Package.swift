@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "SpecGraphKit",
-    platforms: [.macOS(.v10_15)],
+    platforms: [.macOS("10.15.4")],
     products: [
         .library(name: "SpecGraphKit", targets: ["SpecGraphKit"]),
         .executable(name: "s1-reader", targets: ["s1-reader"]),

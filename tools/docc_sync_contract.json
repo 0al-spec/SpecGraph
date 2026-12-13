@@ -1530,6 +1530,7 @@
         "specgraphkit_snapshot.py",
         "s3-next",
         "s4-preflight",
+        "specgraphkit-consumer.yml",
         "dependency_cycle",
         "queue_policy",
         "selected_work_item_id",

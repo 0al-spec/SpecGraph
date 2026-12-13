@@ -7,7 +7,9 @@ Python retains all Supervisor, lint, workspace and publication decisions.
 
 ## Try the reader
 
-Run from the repository root with Swift 6.1 or later. This package uses
+Run from the repository root with Swift 6.1 or later. The package targets
+macOS 10.15.4 or later for the throwing `FileHandle` APIs in the query CLI.
+The consumer trial covers macOS 15 and Ubuntu 24.04. This package uses
 SpecificationCore 2.1.0 with tracing disabled. The initial SwiftPM build
 may fetch dependencies and compile SwiftSyntax for its macros. The tests
 use local files.
@@ -169,6 +171,49 @@ rejects two declared node IDs that compare equal as Swift strings because
 the public diagnostics use string keys.
 It covers the selection step in [RFC 0243](../../../docs/proposals/0243_swift_selection_preflight.md).
 It cannot determine whether an executor may run.
+
+### Try the archive on a fresh runner
+
+Run [specgraphkit-consumer.yml](../../../.github/workflows/specgraphkit-consumer.yml)
+on demand or change the package sources, manifest, lockfile or consumer
+workflow in a pull request. Each platform builds the pinned release product
+at the tested Git revision. A second job with no checkout takes only the
+producer's artifact ID, checks the revision and both SHA-256 digests, then
+installs the sole member. The archive expires after one day. The digests
+detect a transfer error within the run. They provide no publisher identity.
+
+The consumer invokes `./s4-preflight < snapshot.json` with an empty
+environment except for an unusable PATH. See the
+[platform workflow](../../../.github/workflows/specgraphkit-consumer-platform.yml)
+for the isolation commands, inputs and expected output. Read both consumer
+logs for library dependencies, checksums, JSON and exits. Require a v1
+selection, a v2 priority override, refusal of a disconnected cycle, refusal
+of truncated input and a clean replay. An uploaded archive alone proves none
+of these outcomes.
+
+| Consumer | Dependency boundary |
+| --- | --- |
+| macOS 15 arm64 | Uses system Foundation and Swift libraries. The hosted image includes developer tools. A sandbox denies other executables and developer directories. A Mac without installed tools remains a separate check. |
+| Ubuntu 24.04 x86_64 | Links the Swift standard library statically. Runs in a fresh offline container with OS libraries including libxml2, libcurl, libatomic and libstdc++. No Python or Swift commands are installed in that image. |
+
+### Rehearse the proposed handover
+
+1. Record the engine, policy, exporter and binary revisions, platform and
+   hashes. Save the v1 or v2 snapshot digest and the pinned Python result
+   on a disposable copy. Compare the proposed node, mode and work item,
+   or the closed cycle paths. Treat a null selection and a cycle as valid
+   decisions. Neither justifies trying another engine to find work.
+2. Keep Python in charge until the owner reviews the evidence and approves
+   a specific build, platform and operation under RFC 0243. The proposed
+   change covers only selection in one untargeted `--dry-run`. Python
+   still exports the graph and supplies the prompt, diagnostics, execution
+   profile and all writes. Only one engine may supply the preview.
+3. On a mismatch, interruption or invalid input, discard the preview and
+   stop. Confirm the graph, both queues and policy are unchanged. Resolve
+   any uncertain effects first. Restore the pinned Python route on the
+   same state and reproduce the recorded decision. For changed inputs,
+   export a fresh snapshot and start a new comparison. A future writer
+   requires its own interrupted-write test.
 
 ## Compare with Python
 
