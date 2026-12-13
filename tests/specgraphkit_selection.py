@@ -46,7 +46,7 @@ def queue_bytes(root: Path) -> dict[str, bytes]:
     }
 
 
-def compare(root: Path, supervisor, monkeypatch) -> dict:
+def compare(root: Path, supervisor, monkeypatch, *, reader=query) -> dict:
     """Read exactly the same graph and raw queues with both implementations."""
     before = graph_digest(root)
     queues = queue_bytes(root)
@@ -78,7 +78,7 @@ def compare(root: Path, supervisor, monkeypatch) -> dict:
     }
     if queued:
         reference["selected_work_item_id"] = queued["id"]
-    result = query(exported.stdout)
+    result = reader(exported.stdout)
     assert result.returncode == 0, result.stderr
     observation = json.loads(result.stdout)
     assert observation == reference

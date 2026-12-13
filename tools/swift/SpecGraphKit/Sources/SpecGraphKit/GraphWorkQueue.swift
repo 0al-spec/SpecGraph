@@ -3,11 +3,12 @@ struct GraphWorkQueue: Sendable {
     let proposals: [GraphQueueSignal]
     let policy: GraphQueuePolicy
 
-    var activeHandoffs: Set<String> {
+    var activeHandoffs: Set<ExactGraphKey> {
         let signals = policy.subtreeShapeSignals.union(policy.lowerBoundaryHandoffSignals)
         let activeRefactors = refactors.map(\.queueSignal).filter(\.isActiveRefactor)
         let activeProposals = proposals.filter(\.isActiveProposal)
-        return Set((activeRefactors + activeProposals).filter { signals.contains($0.signal) }.map(\.specID))
+        let handoffs = (activeRefactors + activeProposals).filter { signals.contains($0.signal) }
+        return Set(handoffs.map { ExactGraphKey($0.specID) })
     }
 }
 
