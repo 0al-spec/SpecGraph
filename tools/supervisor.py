@@ -58519,12 +58519,16 @@ def main(
         return 0
 
     if build_proposal_work_claim_report_mode:
+        if dry_run:
+            return _standalone_command_error("--build-proposal-work-claim-report")
         report = build_proposal_work_claim_report()
         write_proposal_work_claim_report(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if check_proposal_work_claim_gate_mode:
+        if dry_run:
+            return _standalone_command_error("--check-proposal-work-claim-gate")
         report = build_proposal_work_claim_report()
         write_proposal_work_claim_report(report)
         gate = build_proposal_work_claim_gate(report)

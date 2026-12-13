@@ -1,0 +1,101 @@
+{
+  "artifact_kind": "supervisor_target_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SUPERVISOR-DRY-RUN-PROPOSAL-WORK-CLAIM-REPORT",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "tools/supervisor.py --dry-run (Show selection and prompt only)",
+  "spec_refs": [
+    "SG-SPEC-0003"
+  ],
+  "proposal_refs": [
+    "0063",
+    "0242"
+  ],
+  "baseline": {
+    "base_revision": "8c13822e8fa9727ac06f6e66147f044b8d39b3b0",
+    "source_sha256": "7d04a4c37ee446563bce3e65bdb36cefedc2513d2078b8ab27b95ce8346ccc0e",
+    "reproduction": "On an isolated workspace with a valid spec node and an empty tools/proposal_work_claims.json, run each command with --dry-run and inspect runs/proposal_work_claim_report.json.",
+    "observed": "Both commands returned 0 and created the report. The claim registry itself was unchanged."
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "Both proposal work-claim commands lacked the dry-run conflict guard used by adjacent standalone commands.",
+  "fix": {
+    "implementation_refs": [
+      "tools/supervisor.py::main"
+    ],
+    "scope": "Reject --dry-run on the work-claim report and its gate before creating the report. Keep normal invocation behavior."
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "result": "Both parameterized regression rows failed before the guard and passed with it. Independent CLI runs with the same fixture confirmed the new exit code and empty stdout. Normal invocations still created the report.",
+    "test_refs": [
+      "tests/test_supervisor.py::test_main_proposal_work_claim_commands_refuse_dry_run_before_writing",
+      "tests/test_supervisor.py::test_main_proposal_work_claim_gate_passes_empty_registry"
+    ],
+    "dry_run_matrix": {
+      "entry_point": "tools/supervisor.py CLI",
+      "scope": "All 85 standalone modes declared by main at the baseline, plus 13 operational and Python preview cases",
+      "fixture": "Two synthetic nodes, one pending gate and oversized node, an empty proposal claims registry and a valid operator request packet",
+      "detection": "Python audit hook prevented file mutation, external processes and network access. Only git worktree list --porcelain was allowed for stale-runtime inspection. Real effects on the two changed cases were tested separately in temporary directories.",
+      "comparison": "Exit status, last stderr line and whether stdout was present. The fixture had identical contents before and after the guarded run.",
+      "matched_cases": 96,
+      "compared_cases": 98,
+      "outcomes_before": {
+        "0": 9,
+        "1": 86,
+        "2": 1,
+        "97": 2
+      },
+      "outcomes_after": {
+        "0": 9,
+        "1": 88,
+        "2": 1
+      },
+      "audit_interceptor_exit_code": 97,
+      "changed_cases": {
+        "--build-proposal-work-claim-report": {
+          "before": {
+            "diagnostic": "AUDIT_BLOCKED os.mkdir",
+            "exit": 97,
+            "stdout": false
+          },
+          "after": {
+            "diagnostic": "--build-proposal-work-claim-report must be used as a standalone command",
+            "exit": 1,
+            "stdout": false
+          }
+        },
+        "--check-proposal-work-claim-gate": {
+          "before": {
+            "diagnostic": "AUDIT_BLOCKED os.mkdir",
+            "exit": 97,
+            "stdout": false
+          },
+          "after": {
+            "diagnostic": "--check-proposal-work-claim-gate must be used as a standalone command",
+            "exit": 1,
+            "stdout": false
+          }
+        }
+      },
+      "read_only_cases": [
+        "--allocate-proposal-id",
+        "list_stale",
+        "operator_packet_preview",
+        "ordinary_preview",
+        "preview_auto_approve",
+        "selection_engine_python",
+        "selection_preview",
+        "split_preview",
+        "target_preview"
+      ],
+      "not_exercised": "Opt-in Swift binary subprocess, real external executor, and authorized writes outside the synthetic workspace."
+    }
+  },
+  "admission": "not_evaluated"
+}
