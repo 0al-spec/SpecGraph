@@ -1,6 +1,6 @@
 public enum GraphNextQuery {
     public static func observe(_ snapshot: GraphSnapshot) -> GraphObservation {
-        let index = Dictionary(uniqueKeysWithValues: snapshot.nodes.map { ($0.id, $0) })
+        let index = Dictionary(uniqueKeysWithValues: snapshot.nodes.map { (ExactGraphKey($0.id), $0) })
         let refactor = snapshot.queue.flatMap { selectRefactor(from: $0, index: index) }
         let selected = refactor.map { (id: $0.queueSignal.specID, mode: $0.selectionMode) }
             ?? select(from: snapshot.nodes, index: index, activeHandoffs: snapshot.queue?.activeHandoffs ?? [])
@@ -13,10 +13,10 @@ public enum GraphNextQuery {
         var missingDependencies: [String: [String]] = [:]
         var missingInputs: [String: [String]] = [:]
         for node in snapshot.nodes {
-            let unresolved = Set(node.dependsOn.filter { index[$0] == nil })
-            let unavailable = Set(node.inputs).subtracting(snapshot.availableInputs)
-            if !unresolved.isEmpty { missingDependencies[node.id] = unresolved.sorted(by: idPrecedes) }
-            if !unavailable.isEmpty { missingInputs[node.id] = unavailable.sorted(by: idPrecedes) }
+            let unresolved = Set(node.dependsOn.map(ExactGraphKey.init).filter { index[$0] == nil })
+            let unavailable = Set(node.inputs.map(ExactGraphKey.init)).subtracting(snapshot.availableInputs)
+            if !unresolved.isEmpty { missingDependencies[node.id] = unresolved.map(\.value).sorted(by: idPrecedes) }
+            if !unavailable.isEmpty { missingInputs[node.id] = unavailable.map(\.value).sorted(by: idPrecedes) }
         }
         return GraphObservation(
             selectedID: selected?.id,
@@ -28,17 +28,18 @@ public enum GraphNextQuery {
         )
     }
 
-    private static func selectRefactor(from queue: GraphWorkQueue, index: [String: GraphNode]) -> GraphRefactorItem? {
+    private static func selectRefactor(from queue: GraphWorkQueue, index: [ExactGraphKey: GraphNode]) -> GraphRefactorItem? {
         // Python compares exact code points, including for canonically equivalent signals.
-        let activeProposals = Dictionary(grouping: queue.proposals.filter(\.isActiveProposal), by: \.specID)
-            .mapValues { Set($0.map { Array($0.signal.utf8) }) }
+        let activeProposals = Dictionary(grouping: queue.proposals.filter(\.isActiveProposal)) { ExactGraphKey($0.specID) }
+            .mapValues { Set($0.map { ExactGraphKey($0.signal) }) }
         let candidates = queue.refactors.compactMap { item -> (GraphRefactorItem, GraphNode, Int, Int)? in
             let signal = item.queueSignal
-            guard let node = index[signal.specID] else { return nil }
+            let target = ExactGraphKey(signal.specID)
+            guard let node = index[target] else { return nil }
             let context = GraphRefactorSelectionContext(
                 item: item,
                 node: node,
-                hasMatchingActiveProposal: activeProposals[node.id]?.contains(Array(signal.signal.utf8)) == true,
+                hasMatchingActiveProposal: activeProposals[target]?.contains(ExactGraphKey(signal.signal)) == true,
                 subtreeShapeSignals: queue.policy.subtreeShapeSignals
             )
             guard isDirectRefactor(context) else { return nil }
@@ -49,7 +50,7 @@ public enum GraphNextQuery {
             let (leftItem, leftNode, leftPriority, leftDepth) = left
             let (rightItem, rightNode, rightPriority, rightDepth) = right
             if leftPriority != rightPriority { return leftPriority < rightPriority }
-            if leftNode.id != rightNode.id { return precedes(leftNode, rank: leftDepth, rightNode, rank: rightDepth) }
+            if !leftNode.id.utf8.elementsEqual(rightNode.id.utf8) { return precedes(leftNode, rank: leftDepth, rightNode, rank: rightDepth) }
             return idPrecedes(leftItem.id, rightItem.id)
         }?.0
     }
@@ -60,18 +61,18 @@ public enum GraphNextQuery {
     }
 
     private static func select(
-        from nodes: [GraphNode], index: [String: GraphNode], activeHandoffs: Set<String>
+        from nodes: [GraphNode], index: [ExactGraphKey: GraphNode], activeHandoffs: Set<ExactGraphKey>
     ) -> (id: String, mode: GraphObservation.SelectionMode)? {
         var candidates: [GraphObservation.SelectionMode: [GraphNode]] = [:]
-        var counts: [String: Int] = [:]
+        var counts: [ExactGraphKey: Int] = [:]
         for node in nodes {
             for dependencyID in node.dependsOn {
-                counts[dependencyID, default: 0] += 1
+                counts[ExactGraphKey(dependencyID), default: 0] += 1
             }
             let context = GraphSelectionContext(
                 node: node,
-                dependencyStatuses: node.dependsOn.map { index[$0]?.status },
-                hasActiveHandoff: activeHandoffs.contains(node.id)
+                dependencyStatuses: node.dependsOn.map { index[ExactGraphKey($0)]?.status },
+                hasActiveHandoff: activeHandoffs.contains(ExactGraphKey(node.id))
             )
             if let mode = selectionMode(for: context) {
                 candidates[mode, default: []].append(node)
@@ -82,7 +83,7 @@ public enum GraphNextQuery {
         if let node = first(candidates[.ancestorReconcile] ?? [], rankedBy: dependencyCount) {
             return (node.id, .ancestorReconcile)
         }
-        if let node = first(candidates[.defaultRefine] ?? [], rankedBy: { counts[$0.id, default: 0] }) {
+        if let node = first(candidates[.defaultRefine] ?? [], rankedBy: { counts[ExactGraphKey($0.id), default: 0] }) {
             return (node.id, .defaultRefine)
         }
         return first(candidates[.linkedContinuation] ?? [], rankedBy: dependencyCount)
@@ -113,10 +114,11 @@ public enum GraphNextQuery {
         left.utf8.lexicographicallyPrecedes(right.utf8)
     }
 
-    private static func transitiveDependencyCount(_ node: GraphNode, index: [String: GraphNode]) -> Int {
+    private static func transitiveDependencyCount(_ node: GraphNode, index: [ExactGraphKey: GraphNode]) -> Int {
         var pending = node.dependsOn
-        var visited: Set<String> = []
-        while let id = pending.popLast() {
+        var visited: Set<ExactGraphKey> = []
+        while let dependencyID = pending.popLast() {
+            let id = ExactGraphKey(dependencyID)
             if visited.insert(id).inserted, let dependency = index[id] {
                 pending.append(contentsOf: dependency.dependsOn)
             }

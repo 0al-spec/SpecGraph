@@ -7,7 +7,7 @@ public struct GraphSnapshot: Decodable, Sendable {
     }
 
     let nodes: [GraphNode]
-    let availableInputs: Set<String>
+    let availableInputs: Set<ExactGraphKey>
     let queue: GraphWorkQueue?
 
     private enum CodingKeys: String, CodingKey {
@@ -34,7 +34,7 @@ public struct GraphSnapshot: Decodable, Sendable {
             queue = nil
         case 2:
             let refactors = try container.decode([GraphRefactorItem].self, forKey: .refactorQueue)
-            guard Set(refactors.map({ Array($0.id.utf8) })).count == refactors.count else {
+            guard Set(refactors.map({ ExactGraphKey($0.id) })).count == refactors.count else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .refactorQueue, in: container, debugDescription: "Duplicate refactor ID"
                 )
@@ -48,9 +48,11 @@ public struct GraphSnapshot: Decodable, Sendable {
             throw ValidationError.unsupportedVersion
         }
 
-        availableInputs = Set(try container.decode([String].self, forKey: .availableInputs))
+        let inputs = try container.decode([String].self, forKey: .availableInputs)
+        availableInputs = Set(inputs.map(ExactGraphKey.init))
         nodes = try container.decode([GraphNode].self, forKey: .nodes)
         guard !nodes.isEmpty else { throw ValidationError.emptyGraph }
+        // The public report uses String keys. Reject ambiguous declarations before indexing.
         guard Set(nodes.map(\.id)).count == nodes.count else { throw ValidationError.duplicateNodeID }
     }
 }

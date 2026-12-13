@@ -1442,5 +1442,22 @@
     "residual_risk": "Term checks detect missing guidance but do not establish semantic equivalence.",
     "recorded_at": "2026-12-12T21:14:18+00:00",
     "prevention_path": "tools/docc_sync_contract.json checks swift-tooling-pr-evidence with make docc-sync."
+  },
+  {
+    "feedback_id": "pr-949-exact-dependency-ids",
+    "source_pr": 949,
+    "source_thread_url": "https://github.com/0al-spec/SpecGraph/pull/949#discussion_r4903056921",
+    "reviewer": "Astra 6.3 High (independent agent review relayed by SoundBlaster)",
+    "review_comment_summary": "Swift String equality in the selector could resolve an absent dependency or queue target after the cycle check correctly distinguished its UTF-8 spelling.",
+    "fix_summary": "Use exact spelling for graph and queue lookups, visited keys and missing reference sets. Preserve the decoder rejection of ambiguous declared node keys.",
+    "root_cause_class": "artifact_contract_validation_gap",
+    "prevention_action": "regression_test_added",
+    "verification": [
+      "targeted_test",
+      "lint_or_format_check"
+    ],
+    "residual_risk": "The string-keyed observation cannot represent two declared nodes with Swift-equivalent keys. Ambiguous declarations remain invalid.",
+    "recorded_at": "2026-12-13T08:03:30.352163+00:00",
+    "prevention_path": "tests/specgraphkit_preflight.py compares exact Unicode references against Python for selection, dependency gaps, missing inputs, refactor targets, handoffs and matching proposals."
   }
 ]

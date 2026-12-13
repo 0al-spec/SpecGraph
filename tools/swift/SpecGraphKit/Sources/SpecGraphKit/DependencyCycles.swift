@@ -6,7 +6,7 @@ enum DependencyCycles {
 
     static func find(in nodes: [GraphNode]) -> [[String]] {
         // Python matches node IDs by exact spelling. Swift Strings compare by canonical equivalence.
-        let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { (Array($0.element.id.utf8), $0.offset) })
+        let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { (ExactGraphKey($0.element.id), $0.offset) })
         var visited = Array(repeating: false, count: nodes.count)
         var pathPositions = Array<Int?>(repeating: nil, count: nodes.count)
         var path: [Frame] = []
@@ -26,7 +26,7 @@ enum DependencyCycles {
                 }
                 path[path.count - 1].nextDependency += 1
                 let dependencyID = node.dependsOn[frame.nextDependency]
-                guard let dependency = index[Array(dependencyID.utf8)] else { continue }
+                guard let dependency = index[ExactGraphKey(dependencyID)] else { continue }
 
                 if let start = pathPositions[dependency] {
                     cycles.append(path[start...].map { nodes[$0.nodeIndex].id } + [dependencyID])

@@ -51,6 +51,16 @@ def test_preflight_checkout(supervisor_module, monkeypatch):
     "rows,refactors,proposals,winner",
     [
         ([{"id": A, "depends_on": [B]}], [], [], None),
+        ([{"id": "é", "status": "specified", "depends_on": ["e\u0301"]}], [], [], None),
+        ([{"id": "é", "status": "reviewed"}], [refactor("repair", "e\u0301")], [], None),
+        ([{"id": "é"}], [refactor("repair", "é")], [proposal("e\u0301")], "é"),
+        (
+            [{"id": "é", "status": "linked", "last_outcome": "retry"}],
+            [],
+            [proposal("e\u0301", "techspec_handoff_candidate")],
+            "é",
+        ),
+        ([{"id": A, "depends_on": ["é", "e\u0301"], "inputs": ["é", "e\u0301"]}], [], [], None),
         ([{"id": A, "gate_state": "review_pending"}], [], [], None),
         ([{"id": A}, {"id": B}], [refactor("repair")], [], B),
         ([{"id": A}, {"id": B}], [refactor("repair")], [proposal()], A),

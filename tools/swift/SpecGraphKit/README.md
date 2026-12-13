@@ -163,7 +163,10 @@ Unresolved dependencies still appear under `missing_dependencies`.
 
 Check the exporter exit as well. Discard interrupted or incomplete output
 and verify the graph, queues and exporting policy before retrying. The
-comparison assumes a stable trusted workspace and distinct SpecGraph IDs.
+comparison assumes a stable trusted workspace. Dependency, work-item target
+and input lookups use exact UTF-8 spelling, matching Python. The decoder
+rejects two declared node IDs that compare equal as Swift strings because
+the public diagnostics use string keys.
 It covers the selection step in [RFC 0243](../../../docs/proposals/0243_swift_selection_preflight.md).
 It cannot determine whether an executor may run.
 

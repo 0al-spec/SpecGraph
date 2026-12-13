@@ -75,10 +75,13 @@ final class GraphNextQueryTests: XCTestCase {
 
     func testPreflightMatchesDependencyIDsByExactSpelling() throws {
         let snapshot = try decode(snapshot([
-            node("\u{00e9}", "outlined", dependencies: ["e\u{0301}"]),
+            node("\u{00e9}", "specified", dependencies: ["e\u{0301}"]),
         ]))
 
-        XCTAssertNoThrow(try GraphSelectionPreflight.observe(snapshot))
+        let report = try GraphSelectionPreflight.observe(snapshot)
+        XCTAssertNil(report.selectedID)
+        XCTAssertNil(report.selectionMode)
+        XCTAssertEqual(report.missingDependencies["\u{00e9}"], ["e\u{0301}"])
     }
 
     func testPreflightHandlesDeepTraversal() throws {
