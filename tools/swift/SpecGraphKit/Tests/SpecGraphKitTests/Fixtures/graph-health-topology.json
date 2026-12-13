@@ -1,0 +1,180 @@
+{
+  "nodes": [
+    {
+      "id": "SG-SPEC-0001",
+      "title": " Срез графа ",
+      "kind": "spec",
+      "supersedes": [
+        "SG-SPEC-0004"
+      ],
+      "gate_state": "blocked",
+      "last_outcome": " split_required "
+    },
+    {
+      "id": "SG-SPEC-0002",
+      "title": "First",
+      "kind": "spec",
+      "refines": [
+        " SG-SPEC-0001 ",
+        "SG-SPEC-0001"
+      ],
+      "gate_state": "blocked"
+    },
+    {
+      "id": "SG-SPEC-0003",
+      "title": "Historical",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0001"
+      ],
+      "presence_state": " Historical ",
+      "gate_state": "retry_pending"
+    },
+    {
+      "id": "SG-SPEC-0004",
+      "title": "Superseded",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0001"
+      ],
+      "presence_state": "active"
+    },
+    {
+      "id": "SG-SPEC-0005",
+      "title": "Shared",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0002",
+        "SG-SPEC-0003"
+      ],
+      "gate_state": "split_required"
+    },
+    {
+      "id": "SG-SPEC-0006",
+      "title": "Descendant of a historical node",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0003"
+      ]
+    },
+    {
+      "id": "SG-SPEC-0007",
+      "title": "Active override",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0001"
+      ],
+      "superseded_by": [
+        "SG-SPEC-0001"
+      ],
+      "presence_state": "active"
+    },
+    {
+      "id": "SG-SPEC-0008",
+      "title": "Legacy supersession",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0001"
+      ],
+      "superseded_by": [
+        "SG-SPEC-0001"
+      ]
+    },
+    {
+      "id": "SG-SPEC-0009",
+      "title": "Note",
+      "kind": "note"
+    },
+    {
+      "id": "SG-SPEC-0010",
+      "title": "Historical lineage",
+      "kind": "spec",
+      "refines": [
+        "SG-SPEC-0001"
+      ],
+      "presence_state": "historical_lineage_only"
+    }
+  ],
+  "cases": [
+    {
+      "target": " SG-SPEC-0001 ",
+      "expected": {
+        "source_spec_id": "SG-SPEC-0001",
+        "source_title": "Срез графа",
+        "diagnostic_outcome": "split_required",
+        "subtree_spec_ids": [
+          "SG-SPEC-0001",
+          "SG-SPEC-0002",
+          "SG-SPEC-0005",
+          "SG-SPEC-0007"
+        ],
+        "historical_descendant_ids": [
+          "SG-SPEC-0003",
+          "SG-SPEC-0006",
+          "SG-SPEC-0004",
+          "SG-SPEC-0008",
+          "SG-SPEC-0010"
+        ]
+      }
+    },
+    {
+      "target": "SG-SPEC-0002",
+      "expected": {
+        "source_spec_id": "SG-SPEC-0002",
+        "source_title": "First",
+        "diagnostic_outcome": "blocked",
+        "subtree_spec_ids": [
+          "SG-SPEC-0002",
+          "SG-SPEC-0005"
+        ],
+        "historical_descendant_ids": []
+      }
+    },
+    {
+      "target": "SG-SPEC-0003",
+      "expected": {
+        "source_spec_id": "SG-SPEC-0003",
+        "source_title": "Historical",
+        "diagnostic_outcome": "retry",
+        "subtree_spec_ids": [
+          "SG-SPEC-0003",
+          "SG-SPEC-0005",
+          "SG-SPEC-0006"
+        ],
+        "historical_descendant_ids": []
+      }
+    },
+    {
+      "target": "SG-SPEC-0005",
+      "expected": {
+        "source_spec_id": "SG-SPEC-0005",
+        "source_title": "Shared",
+        "diagnostic_outcome": "split_required",
+        "subtree_spec_ids": [
+          "SG-SPEC-0005"
+        ],
+        "historical_descendant_ids": []
+      }
+    },
+    {
+      "target": "SG-SPEC-0007",
+      "expected": {
+        "source_spec_id": "SG-SPEC-0007",
+        "source_title": "Active override",
+        "diagnostic_outcome": "done",
+        "subtree_spec_ids": [
+          "SG-SPEC-0007"
+        ],
+        "historical_descendant_ids": []
+      }
+    },
+    {
+      "target": "SG-SPEC-0009",
+      "error": "target_not_spec"
+    },
+    {
+      "target": "SG-SPEC-9999",
+      "error": "missing_target"
+    }
+  ]
+}

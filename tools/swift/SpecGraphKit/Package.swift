@@ -30,6 +30,9 @@ let package = Package(
         .target(name: "GraphQueryCLI", dependencies: ["SpecGraphKit"]),
         .executableTarget(name: "s3-next", dependencies: ["GraphQueryCLI", "SpecGraphKit"]),
         .executableTarget(name: "s4-preflight", dependencies: ["GraphQueryCLI", "SpecGraphKit"]),
-        .testTarget(name: "SpecGraphKitTests", dependencies: ["SpecGraphKit"]),
+        .testTarget(
+            name: "SpecGraphKitTests", dependencies: ["SpecGraphKit"],
+            resources: [.copy("Fixtures")]
+        ),
     ]
 )
