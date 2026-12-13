@@ -1,0 +1,38 @@
+{
+  "artifact_kind": "supervisor_target_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SUPERVISOR-DRY-RUN-GATE-RESOLUTION",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "tools/supervisor.py --dry-run (Show selection and prompt only)",
+  "spec_refs": [
+    "SG-SPEC-0003"
+  ],
+  "baseline": {
+    "base_revision": "7b5eb5e41b571f4ebf2e300df3b2a07548d9328f",
+    "source_sha256": "482e5765afdfb20d9c4fbfc0c0cbed69f604c91bad9b423ec2fcff5955d75b7c",
+    "reproduction": "On a temporary copy of a spec with gate_state review_pending, call main(dry_run=True, resolve_gate=target, decision='retry'). Compare specs and runs before and after.",
+    "observed": "The command returned 0, set the gate to retry_pending and wrote a run artifact."
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "The manual gate resolution route did not check preview mode before dispatching the writer.",
+  "fix": {
+    "implementation_refs": [
+      "tools/supervisor.py::main"
+    ],
+    "scope": "Reject --resolve-gate combined with --dry-run at command entry. Preserve live gate decisions."
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "result": "The retry regression failed on the predecessor because the spec and run tree changed. With the guard, all six gate decisions return 1 and preserve both trees. Ordinary retry still changes the gate to retry_pending in its isolated positive test.",
+    "test_refs": [
+      "tests/test_supervisor.py::test_main_dry_run_rejects_gate_resolution_without_writes",
+      "tests/test_supervisor.py::test_resolve_gate_retry_sets_retry_pending"
+    ]
+  },
+  "admission": "not_evaluated"
+}
