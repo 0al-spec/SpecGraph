@@ -1,0 +1,23 @@
+name: SpecGraphKit consumer checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/specgraphkit-consumer*.yml'
+      - 'tools/swift/SpecGraphKit/Package.swift'
+      - 'tools/swift/SpecGraphKit/Package.resolved'
+      - 'tools/swift/SpecGraphKit/Sources/**'
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04]
+    uses: ./.github/workflows/specgraphkit-consumer-platform.yml
+    with:
+      runner: ${{ matrix.runner }}

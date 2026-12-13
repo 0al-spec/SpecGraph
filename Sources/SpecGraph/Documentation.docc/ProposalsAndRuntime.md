@@ -46,6 +46,19 @@ On an acyclic graph the observation matches S3. An invalid input exits 2.
 Discard partial output. The installed Python Supervisor continues to own
 `--dry-run` and the decision to proceed.
 
+The `specgraphkit-consumer.yml` workflow exercises one-day release archives
+in separate jobs without a checkout. Verify the tested revision, both
+SHA-256 digests, dependencies and consumer logs for macOS 15 arm64 and
+Ubuntu 24.04 x86_64. The macOS sandbox restricts installed tools. Linux
+uses a container without Python or a Swift toolchain. Each consumer checks
+v1 selection, v2 queue priority, cycle refusal, truncated input and replay.
+
+Handover of untargeted selection requires owner approval. Python still
+exports the snapshot and owns the operating route. On interruption or
+disagreement, discard the preview, verify the graph, queues and policy,
+then reproduce the pinned Python decision on the same state. Re-export
+changed inputs. A valid empty choice or cycle ends the preview.
+
 ## Tooling defects and false warnings
 
 Confirmed false warnings are source-bound defect observations, with graph links

@@ -1,0 +1,152 @@
+name: Check one preflight archive
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    outputs:
+      archive: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.build.outputs.sha256 }}
+      binary: ${{ steps.build.outputs.binary }}
+      revision: ${{ steps.build.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the pinned release executable
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          swift --version
+          args=(--package-path tools/swift/SpecGraphKit -c release --force-resolved-versions)
+          case "$(uname -sm)" in
+            'Linux x86_64') args+=(--static-swift-stdlib) ;;
+            'Darwin arm64') ;;
+            *) exit 1 ;;
+          esac
+          swift build "${args[@]}" --product s4-preflight
+          bin="$(swift build "${args[@]}" --show-bin-path)"
+          test -x "$bin/s4-preflight"
+          export COPYFILE_DISABLE=1
+          tar -czf "$RUNNER_TEMP/preflight.tar.gz" -C "$bin" s4-preflight
+          {
+            echo "revision=$GITHUB_SHA"
+            echo "sha256=$(shasum -a 256 "$RUNNER_TEMP/preflight.tar.gz" | cut -d' ' -f1)"
+            echo "binary=$(shasum -a 256 "$bin/s4-preflight" | cut -d' ' -f1)"
+          } | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          name: preflight-${{ inputs.runner }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/preflight.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  consume:
+    needs: package
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 8
+    steps:
+      # No checkout or shared build cache. Refuse a missing ID before download.
+      - name: Check producer identity
+        env:
+          ARCHIVE_ID: ${{ needs.package.outputs.archive }}
+          REVISION: ${{ needs.package.outputs.revision }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARCHIVE_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          test "$REVISION" = "$GITHUB_SHA"
+          test ! -e .git
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.archive }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/delivery
+      - name: Verify the archive before installing its only member
+        env:
+          ARCHIVE_SHA: ${{ needs.package.outputs.sha256 }}
+          BINARY_SHA: ${{ needs.package.outputs.binary }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/delivery"
+          matches() {
+            [[ "$2" =~ ^[0-9a-f]{64}$ ]] && [[ "$(shasum -a 256 "$1" | cut -d' ' -f1)" = "$2" ]]
+          }
+          matches preflight.tar.gz "$ARCHIVE_SHA" || exit 1
+          cp preflight.tar.gz changed.tar.gz
+          printf x >> changed.tar.gz
+          if matches changed.tar.gz "$ARCHIVE_SHA"; then exit 1; fi
+          test "$(tar -tzf preflight.tar.gz)" = s4-preflight
+          mkdir "$RUNNER_TEMP/consumer"
+          target="$RUNNER_TEMP/consumer/s4-preflight"
+          tar -xOzf preflight.tar.gz s4-preflight > "$target"
+          matches "$target" "$BINARY_SHA" || exit 1
+          chmod 0555 "$target"
+          echo "Verified $GITHUB_SHA archive=$ARCHIVE_SHA binary=$BINARY_SHA"
+      - name: Isolate the consumer and check the selection contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/consumer"
+          binary="$(pwd -P)/s4-preflight"
+          uname -sm
+          case "$(uname -sm)" in
+            'Linux x86_64')
+              readelf -d "$binary" | grep NEEDED
+              docker build --tag preflight-consumer - <<'DOCKER'
+          FROM ubuntu:24.04
+          RUN apt-get update && apt-get install -y --no-install-recommends libxml2 libcurl4t64 libatomic1 libstdc++6 \
+              && ! command -v python3 && ! command -v python && ! command -v swift && ! command -v swiftc
+          DOCKER
+              run=(docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges
+                --user 65534:65534 --mount "type=bind,src=$binary,dst=/s4-preflight,readonly"
+                -i preflight-consumer /usr/bin/env -i PATH=/unavailable /s4-preflight)
+              ;;
+            'Darwin arm64')
+              otool -L "$binary"
+              profile="(version 1)(allow default)(deny network*)(deny file-write*)
+                (deny process-exec)(allow process-exec (literal \"$binary\"))
+                (deny file-read* (subpath \"/Applications\") (subpath \"/Library/Developer\")
+                  (subpath \"/opt\") (subpath \"/usr/local\") (subpath \"$GITHUB_WORKSPACE\"))"
+              run=(/usr/bin/env -i PATH=/unavailable /usr/bin/sandbox-exec -p "$profile")
+              if "${run[@]}" /bin/echo probe >/dev/null 2>&1; then exit 1; fi
+              run+=("$binary")
+              ;;
+            *) exit 1 ;;
+          esac
+          check() {
+            local code=0
+            "${run[@]}" < "$1" > actual.json || code=$?
+            printf '%s exit=%s\n' "$1" "$code"
+            cat actual.json
+            test "$code" = "$2"
+            printf '%s\n' "$3" | cmp - actual.json
+          }
+          # Fixed public inputs and expectations, independent of the build job.
+          a='{"id":"A","status":"outlined","gate_state":"none","maturity":0,"depends_on":[],"inputs":[],"last_outcome":"","last_gate_decision":""}'
+          b='{"id":"B","status":"reviewed","gate_state":"none","maturity":1,"depends_on":[],"inputs":[],"last_outcome":"","last_gate_decision":""}'
+          v2='{"schema_version":2,"available_inputs":[],"queue_policy":{"refactor_signal_priority":{},"subtree_shape_signals":[],"lower_boundary_handoff_signals":[]},"refactor_queue":[{"id":"repair","spec_id":"A","status":"proposed","signal":"repair","work_item_type":"graph_refactor","refactor_kind":""}],"proposal_queue":[]'
+          printf '{"schema_version":1,"available_inputs":[],"refactor_queue":[],"proposal_queue":[],"nodes":[%s]}\n' "$a" > plain
+          printf '%s,"nodes":[%s,%s]}\n' "$v2" "$a" "$b" > queued
+          sed 's/"id":"B"\(.*\)"depends_on":\[\]/"id":"B"\1"depends_on":["B"]/' queued > cycle
+          printf '{"nodes":' > partial
+          expected='{"missing_dependencies":{},"missing_inputs":{},"pending_gates":[],"selected_id":"A","selection_mode":"default_refine"}'
+          check plain 0 "$expected"
+          check queued 0 '{"missing_dependencies":{},"missing_inputs":{},"pending_gates":[],"selected_id":"A","selected_work_item_id":"repair","selection_mode":"graph_refactor"}'
+          check cycle 1 '{"cycles":[["B","B"]],"error":"dependency_cycle"}'
+          check partial 2 '{"error":"invalid_snapshot"}'
+          check plain 0 "$expected"
