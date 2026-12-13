@@ -217,6 +217,33 @@ This inspection route accepts no execution, target, loop or approval flags.
 Ordinary `--dry-run` still uses the original Python route and prints the
 prompt. There is no persistent preference or permission to run a candidate.
 
+### Preview the full Supervisor prompt
+
+For an untargeted prompt on the same state, keep the variables from the
+JSON example above. Choose one engine for this invocation only.
+
+```bash
+python3 "$supervisor" --dry-run --selection-engine swift \
+  --preview-binary "$SPECGRAPH_KIT_PREFLIGHT" --preview-sha256 "$pin" \
+  --preview-state "$state"
+python3 "$supervisor" --dry-run --selection-engine python --preview-state "$state"
+```
+
+The selected engine supplies the verified node and optional work-item IDs.
+The Supervisor binds them to its own node and eligible queue entry, then
+computes the profile, context and prompt in Python without ranking the
+whole graph again. The same cycle and no-work diagnostics apply. Output
+is buffered until the graph, queues, selection policy and exported facts
+are checked again after rendering. The state token covers selection inputs
+only. It does not certify prompt templates or freeze the filesystem.
+
+Use `--selection-engine` only with an untargeted `--dry-run`. Keep
+`--selection-preview` and `--preview-engine` for JSON. A comparison failure
+exits 2 with a diagnostic on stderr and no prompt. Inspect changed inputs
+before retrying. Switch back explicitly to Python. Plain `--dry-run` retains
+its existing Python behavior without the extra checks. Neither route starts
+an executor or authorizes a write.
+
 ### Try the archive on a fresh runner
 
 Run [specgraphkit-consumer.yml](../../../.github/workflows/specgraphkit-consumer.yml)

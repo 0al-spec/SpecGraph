@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
 import stat
 import subprocess
 import sys
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -139,6 +141,15 @@ def swift_observation(binary: Path, pin: str, payload: bytes) -> tuple[int, dict
     return run.returncode, value
 
 
+def require_fresh(state: str, expected: str | None = None) -> None:
+    try:
+        end = capture()
+    except INPUT_ERRORS as exc:
+        raise PreviewError("stale_preview") from exc
+    if not PREVIEW_FRESH_SPEC.is_satisfied_by(PreviewFreshness(state, end.state, expected)):
+        raise PreviewError("stale_preview")
+
+
 def preview(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     start = capture()
     if args.preview_state is not None and args.preview_state != start.state:
@@ -148,14 +159,7 @@ def preview(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     result = reference
     if args.preview_engine == "swift":
         result = swift_observation(args.preview_binary, args.preview_sha256, start.snapshot)
-    try:
-        end = capture()
-    except INPUT_ERRORS as exc:
-        raise PreviewError("stale_preview") from exc
-    if not PREVIEW_FRESH_SPEC.is_satisfied_by(
-        PreviewFreshness(start.state, end.state, args.preview_state)
-    ):
-        raise PreviewError("stale_preview")
+    require_fresh(start.state, args.preview_state)
     if result != reference:
         raise PreviewError("preview_mismatch")
     code, observation = result
@@ -169,18 +173,62 @@ def preview(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     }
 
 
+def dry_run_choice(
+    specs: list[sg.SpecNode], observation: dict[str, Any]
+) -> tuple[sg.SpecNode | None, dict[str, Any] | None]:
+    """Rebind only the verified IDs. Prompt metadata always comes from Python."""
+    if "selected_id" not in observation:
+        # The Supervisor handles cycles before reaching single-pass selection.
+        raise PreviewError("preview_mismatch")
+    selected = observation["selected_id"]
+    if selected is None:
+        return None, None
+    node = sg.index_specs(specs).get(selected)
+    if node is None:
+        raise PreviewError("stale_preview")
+    item_id = observation.get("selected_work_item_id")
+    if item_id is None:
+        return node, None
+    items = [row for row in sg.load_refactor_queue() if row.get("id") == item_id]
+    if len(items) != 1:
+        raise PreviewError("stale_preview")
+    bound = sg.pick_next_refactor_work_item(specs, queue_items=items)
+    if bound is None or bound[0].id != selected:
+        raise PreviewError("preview_mismatch")
+    return bound
+
+
+def full_dry_run(response: dict[str, Any]) -> int:
+    # Buffer even the early selection line and cycle diagnostics until the final check.
+    output, errors = io.StringIO(), io.StringIO()
+    with redirect_stdout(output), redirect_stderr(errors):
+        code = sg.main(
+            dry_run=True,
+            dry_run_selector=lambda specs: dry_run_choice(specs, response["observation"]),
+        )
+    require_fresh(response["state_sha256"])
+    sys.stdout.write(output.getvalue())
+    sys.stderr.write(errors.getvalue())
+    return code
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Inspect one untargeted selection without executing or writing a run.",
         allow_abbrev=False,
     )
     parser.add_argument("--dry-run", action="store_true", required=True)
-    parser.add_argument("--selection-preview", action="store_true", required=True)
-    parser.add_argument("--preview-engine", choices=("python", "swift"), default="python")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--selection-preview", action="store_true", help="JSON observation only")
+    mode.add_argument("--selection-engine", choices=("python", "swift"), help="Full dry-run prompt")
+    parser.add_argument("--preview-engine", choices=("python", "swift"), help="JSON mode only")
     parser.add_argument("--preview-binary", type=Path, help="Absolute path to trusted s4-preflight")
     parser.add_argument("--preview-sha256", help="Expected SHA-256 of the Swift executable")
     parser.add_argument("--preview-state", help="Require state_sha256 from an earlier preview")
     args = parser.parse_args()
+    if args.selection_engine and args.preview_engine:
+        parser.error("--preview-engine requires --selection-preview")
+    args.preview_engine = args.selection_engine or args.preview_engine or "python"
     if args.preview_state is not None and not re.fullmatch("[0-9a-f]{64}", args.preview_state):
         parser.error("--preview-state requires a lowercase SHA-256")
     if args.preview_engine == "swift":
@@ -194,6 +242,8 @@ def main() -> int:
         parser.error("Swift binary options require --preview-engine swift")
     try:
         code, response = preview(args)
+        if args.selection_engine:
+            return full_dry_run(response)
     except PreviewError as error:
         code, response = 2, {"error": str(error)}
     except subprocess.TimeoutExpired:
@@ -201,5 +251,8 @@ def main() -> int:
     except INPUT_ERRORS as error:
         print(f"Cannot preview selection: {error}", file=sys.stderr)
         code, response = 2, {"error": "invalid_preview_input"}
-    print(json.dumps(response, sort_keys=True, allow_nan=False))
+    if args.selection_engine:
+        print(f"Dry-run selection failed: {response['error']}", file=sys.stderr)
+    else:
+        print(json.dumps(response, sort_keys=True, allow_nan=False))
     return code
