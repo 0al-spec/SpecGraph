@@ -54064,6 +54064,21 @@ def _process_split_refactor_proposal(
     return (0 if success else 1), outcome
 
 
+def _ordinary_selection_context(selection_mode: str, dependents_count: int) -> dict[str, Any]:
+    return {
+        "status_filter": sorted(WORKABLE_STATUSES),
+        "dependency_required_statuses": sorted(READY_DEP_STATUSES),
+        "selection_mode": selection_mode,
+        "sort_order": policy_lookup("selection_priorities.ordinary_sort_order"),
+        "dependents_count": dependents_count,
+    }
+
+
+def _refactor_selection_fields(item: dict[str, Any]) -> dict[str, str]:
+    fields = ("id", "work_item_type", "signal", "recommended_action", "source_run_id")
+    return {field: str(item.get(field, "")) for field in fields}
+
+
 def _process_one_spec(
     *,
     node: SpecNode,
@@ -54111,13 +54126,7 @@ def _process_one_spec(
         operator_target=operator_target,
         run_authority=run_authority,
     )
-    selected_by_rule = {
-        "status_filter": sorted(WORKABLE_STATUSES),
-        "dependency_required_statuses": sorted(READY_DEP_STATUSES),
-        "selection_mode": selection_mode,
-        "sort_order": policy_lookup("selection_priorities.ordinary_sort_order"),
-        "dependents_count": dependents.get(node.id, 0),
-    }
+    selected_by_rule = _ordinary_selection_context(selection_mode, dependents.get(node.id, 0))
     if operator_target:
         selected_by_rule["operator_target"] = node.id
         selected_by_rule["sort_order"] = policy_lookup(
@@ -54141,13 +54150,7 @@ def _process_one_spec(
         selected_by_rule["run_authority"] = list(run_authority)
     selected_by_rule["execution_profile"] = effective_execution_profile
     if refactor_work_item is not None:
-        selected_by_rule["refactor_work_item"] = {
-            "id": str(refactor_work_item.get("id", "")),
-            "work_item_type": str(refactor_work_item.get("work_item_type", "")),
-            "signal": str(refactor_work_item.get("signal", "")),
-            "recommended_action": str(refactor_work_item.get("recommended_action", "")),
-            "source_run_id": str(refactor_work_item.get("source_run_id", "")),
-        }
+        selected_by_rule["refactor_work_item"] = _refactor_selection_fields(refactor_work_item)
     prompt_overlay_provenance = supervisor_prompt_overlay_provenance(supervisor_prompt_overlay)
     if prompt_overlay_provenance is not None:
         selected_by_rule["prompt_overlay_provenance"] = prompt_overlay_provenance
@@ -55127,7 +55130,7 @@ def _process_one_spec_with_recoverable_retry(
     process_kwargs: dict[str, Any],
     *,
     max_retries: int = AUTO_RETRY_RECOVERABLE_VALIDATION_LIMIT,
-) -> tuple[int, str, str, str] | int:
+) -> tuple[int, str, str, str]:
     """Run one spec and immediately retry once for known recoverable validator misses."""
     try:
         process_result = _process_one_spec(**process_kwargs)
@@ -55175,6 +55178,153 @@ def _process_one_spec_with_recoverable_retry(
         )
 
     return exit_code, outcome, completion_status, gate_state
+
+
+def _operator_selection_fields(
+    operator_note: str,
+    operator_request_context: dict[str, Any] | None,
+    mutation_budget: tuple[str, ...],
+    run_authority: tuple[str, ...],
+) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    if operator_note.strip():
+        fields["operator_note"] = operator_note.strip()
+    if operator_request_context:
+        fields["user_intent_handle"] = str(
+            operator_request_context.get("user_intent_handle", "")
+        ).strip()
+        fields["operator_request_handle"] = str(
+            operator_request_context.get("operator_request_handle", "")
+        ).strip()
+    if mutation_budget:
+        fields["mutation_budget"] = list(mutation_budget)
+    if run_authority:
+        fields["run_authority"] = list(run_authority)
+    return fields
+
+
+def _print_dry_run_header(node: SpecNode, selected_by_rule: dict[str, Any]) -> None:
+    print("\n=== dry-run mode ===")
+    print(f"Would execute prompt for: {node.id}")
+    print(f"Status: {node.status} | Maturity: {node.maturity:.2f} | Gate: {node.gate_state}")
+    print(f"Selection context: {json.dumps(selected_by_rule, ensure_ascii=False)}")
+
+
+def _preview_refinement(
+    node: SpecNode,
+    selected_by_rule: dict[str, Any],
+    render_prompt: Callable[[], str],
+) -> int:
+    _print_dry_run_header(node, selected_by_rule)
+    try:
+        prompt = render_prompt()
+    except RuntimeError as exc:
+        if not is_spec_id_allocation_error(exc):
+            raise
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(f"\n{prompt}")
+    return 0
+
+
+def _ordinary_preview_context(
+    node: SpecNode,
+    specs: list[SpecNode],
+    refactor_work_item: dict[str, Any] | None,
+    execution_profile: str,
+) -> dict[str, Any]:
+    mode = selection_mode_for_node(node, specs, refactor_work_item=refactor_work_item)
+    context = _ordinary_selection_context(mode, reverse_dependents_count(specs).get(node.id, 0))
+    if mode == "linked_continuation":
+        context["status_filter"] = sorted(WORKABLE_STATUSES | CONTINUATION_STATUSES)
+        context["continuation_reasons"] = linked_continuation_reasons(node, index_specs(specs))
+    if refactor_work_item is not None:
+        context["refactor_work_item"] = _refactor_selection_fields(refactor_work_item)
+    context["execution_profile"] = execution_profile
+    return context
+
+
+@dataclass(frozen=True)
+class _OrdinaryPass:
+    """Execution settings shared by single-pass and loop runs without an explicit target."""
+
+    executor: Callable[[SpecNode, Path], subprocess.CompletedProcess[str]]
+    auto_approve: bool
+    execution_profile: str | None
+    child_model: str | None
+    child_timeout_seconds: int | None
+    supervisor_prompt_overlay: dict[str, Any] | None
+    verbose: bool
+
+    def execute(
+        self,
+        node: SpecNode,
+        specs: list[SpecNode],
+        refactor_work_item: dict[str, Any] | None,
+    ) -> tuple[int, str, str, str]:
+        process_kwargs = {
+            "node": node,
+            "specs": specs,
+            "executor": self.executor,
+            "auto_approve": self.auto_approve,
+            "refactor_work_item": refactor_work_item,
+            "execution_profile": self.execution_profile,
+            "child_model": self.child_model,
+            "child_timeout_seconds": self.child_timeout_seconds,
+        }
+        if callable_supports_keyword(_process_one_spec, "supervisor_prompt_overlay"):
+            process_kwargs["supervisor_prompt_overlay"] = self.supervisor_prompt_overlay
+        if callable_supports_keyword(_process_one_spec, "verbose"):
+            process_kwargs["verbose"] = self.verbose
+        return _process_one_spec_with_recoverable_retry(process_kwargs)
+
+    def run_once(
+        self,
+        specs: list[SpecNode],
+        *,
+        dry_run: bool,
+        dry_run_selector: Callable[[list[SpecNode]], tuple[SpecNode | None, dict[str, Any] | None]]
+        | None,
+    ) -> int:
+        select = (
+            dry_run_selector if dry_run and dry_run_selector is not None else pick_next_work_item
+        )
+        node, refactor_work_item = select(specs)
+        if node is None:
+            print(format_pending_gate_actions(pending_gate_actions(specs)))
+            return 0
+
+        # Validate allocation before announcing the choice, even on the live path.
+        # A retry must infer its own effective profile from the reloaded graph.
+        try:
+            profile = infer_ordinary_execution_profile_name(
+                node=node,
+                specs=specs,
+                requested_profile=self.execution_profile,
+                operator_target=False,
+                run_authority=(),
+            )
+        except RuntimeError as exc:
+            if not is_spec_id_allocation_error(exc):
+                raise
+            print(str(exc), file=sys.stderr)
+            return 1
+
+        print(f"Selected spec node: {node.id} — {node.title}")
+
+        if dry_run:
+            return _preview_refinement(
+                node,
+                _ordinary_preview_context(node, specs, refactor_work_item, profile),
+                lambda: build_prompt(
+                    node,
+                    refactor_work_item,
+                    supervisor_prompt_overlay=self.supervisor_prompt_overlay,
+                ),
+            )
+
+        exit_code, _, _, _ = self.execute(node, specs, refactor_work_item)
+        return exit_code
 
 
 @with_structural_limits
@@ -59522,19 +59672,11 @@ def main(
                 ),
             },
         }
-        if operator_note.strip():
-            selected_by_rule["operator_note"] = operator_note.strip()
-        if operator_request_context:
-            selected_by_rule["user_intent_handle"] = str(
-                operator_request_context.get("user_intent_handle", "")
-            ).strip()
-            selected_by_rule["operator_request_handle"] = str(
-                operator_request_context.get("operator_request_handle", "")
-            ).strip()
-        if mutation_budget:
-            selected_by_rule["mutation_budget"] = list(mutation_budget)
-        if run_authority:
-            selected_by_rule["run_authority"] = list(run_authority)
+        selected_by_rule.update(
+            _operator_selection_fields(
+                operator_note, operator_request_context, mutation_budget, run_authority
+            )
+        )
         selected_by_rule["execution_profile"] = resolve_execution_profile_name(
             requested_profile=execution_profile,
             run_authority=(),
@@ -59544,12 +59686,7 @@ def main(
         print(f"Selected spec node: {node.id} — {node.title}")
 
         if dry_run:
-            print("\n=== dry-run mode ===")
-            print(f"Would execute prompt for: {node.id}")
-            print(
-                f"Status: {node.status} | Maturity: {node.maturity:.2f} | Gate: {node.gate_state}"
-            )
-            print(f"Selection context: {json.dumps(selected_by_rule, ensure_ascii=False)}")
+            _print_dry_run_header(node, selected_by_rule)
             prompt = build_prompt(
                 node,
                 refactor_work_item,
@@ -59624,19 +59761,11 @@ def main(
             "status_filter": sorted(WORKABLE_STATUSES),
             "dependency_required_statuses": sorted(READY_DEP_STATUSES),
         }
-        if operator_note.strip():
-            selected_by_rule["operator_note"] = operator_note.strip()
-        if operator_request_context:
-            selected_by_rule["user_intent_handle"] = str(
-                operator_request_context.get("user_intent_handle", "")
-            ).strip()
-            selected_by_rule["operator_request_handle"] = str(
-                operator_request_context.get("operator_request_handle", "")
-            ).strip()
-        if mutation_budget:
-            selected_by_rule["mutation_budget"] = list(mutation_budget)
-        if run_authority:
-            selected_by_rule["run_authority"] = list(run_authority)
+        selected_by_rule.update(
+            _operator_selection_fields(
+                operator_note, operator_request_context, mutation_budget, run_authority
+            )
+        )
         selected_by_rule["execution_profile"] = resolve_execution_profile_name(
             requested_profile=execution_profile,
             run_authority=run_authority,
@@ -59662,28 +59791,18 @@ def main(
             return 1
 
         if dry_run:
-            print("\n=== dry-run mode ===")
-            print(f"Would execute prompt for: {node.id}")
-            print(
-                f"Status: {node.status} | Maturity: {node.maturity:.2f} | Gate: {node.gate_state}"
-            )
-            print(f"Selection context: {json.dumps(selected_by_rule, ensure_ascii=False)}")
-            try:
-                prompt = build_prompt(
+            return _preview_refinement(
+                node,
+                selected_by_rule,
+                lambda: build_prompt(
                     node,
                     operator_target=True,
                     operator_note=operator_note,
                     mutation_budget=mutation_budget,
                     run_authority=run_authority,
                     supervisor_prompt_overlay=supervisor_prompt_overlay,
-                )
-            except RuntimeError as exc:
-                if not is_spec_id_allocation_error(exc):
-                    raise
-                print(str(exc), file=sys.stderr)
-                return 1
-            print(f"\n{prompt}")
-            return 0
+                ),
+            )
 
         target_timeout = child_timeout_seconds
         if target_timeout is None and is_seed_like_spec(node.data):
@@ -59714,6 +59833,15 @@ def main(
             return exit_code
         return int(process_result)
 
+    ordinary = _OrdinaryPass(
+        executor=executor,
+        auto_approve=auto_approve,
+        execution_profile=execution_profile,
+        child_model=child_model,
+        child_timeout_seconds=child_timeout_seconds,
+        supervisor_prompt_overlay=supervisor_prompt_overlay,
+        verbose=verbose,
+    )
     if loop:
         print(f"Starting autonomous loop mode (max_iterations={max_iterations})")
         succeeded = 0
@@ -59748,22 +59876,8 @@ def main(
             )
             print(f"{'=' * 60}")
 
-            process_kwargs = {
-                "node": node,
-                "specs": specs,
-                "executor": executor,
-                "auto_approve": auto_approve,
-                "refactor_work_item": refactor_work_item,
-                "execution_profile": execution_profile,
-                "child_model": child_model,
-                "child_timeout_seconds": child_timeout_seconds,
-            }
-            if callable_supports_keyword(_process_one_spec, "supervisor_prompt_overlay"):
-                process_kwargs["supervisor_prompt_overlay"] = supervisor_prompt_overlay
-            if callable_supports_keyword(_process_one_spec, "verbose"):
-                process_kwargs["verbose"] = verbose
-            exit_code, outcome, completion_status, gate_state = (
-                _process_one_spec_with_recoverable_retry(process_kwargs)
+            exit_code, outcome, completion_status, gate_state = ordinary.execute(
+                node, specs, refactor_work_item
             )
 
             if completion_status == COMPLETION_STATUS_OK:
@@ -59787,91 +59901,7 @@ def main(
         print(f"\nLoop summary: {succeeded} succeeded, {progressed} progressed, {failed} failed")
         return 0
 
-    # --- single-pass mode (original behaviour) ---
-    if dry_run and dry_run_selector is not None:
-        node, refactor_work_item = dry_run_selector(specs)
-    else:
-        node, refactor_work_item = pick_next_work_item(specs)
-    if node is None:
-        print(format_pending_gate_actions(pending_gate_actions(specs)))
-        return 0
-
-    dependents = reverse_dependents_count(specs)
-    selection_mode = selection_mode_for_node(node, specs, refactor_work_item=refactor_work_item)
-    continuation_reasons = linked_continuation_reasons(node, index_specs(specs))
-    selected_by_rule = {
-        "status_filter": sorted(
-            WORKABLE_STATUSES
-            | (CONTINUATION_STATUSES if selection_mode == "linked_continuation" else set())
-        ),
-        "dependency_required_statuses": sorted(READY_DEP_STATUSES),
-        "selection_mode": selection_mode,
-        "sort_order": policy_lookup("selection_priorities.ordinary_sort_order"),
-        "dependents_count": dependents.get(node.id, 0),
-    }
-    if selection_mode == "linked_continuation":
-        selected_by_rule["continuation_reasons"] = continuation_reasons
-    if refactor_work_item is not None:
-        selected_by_rule["refactor_work_item"] = {
-            "id": str(refactor_work_item.get("id", "")),
-            "work_item_type": str(refactor_work_item.get("work_item_type", "")),
-            "signal": str(refactor_work_item.get("signal", "")),
-            "recommended_action": str(refactor_work_item.get("recommended_action", "")),
-            "source_run_id": str(refactor_work_item.get("source_run_id", "")),
-        }
-    try:
-        selected_by_rule["execution_profile"] = infer_ordinary_execution_profile_name(
-            node=node,
-            specs=specs,
-            requested_profile=execution_profile,
-            operator_target=False,
-            run_authority=(),
-        )
-    except RuntimeError as exc:
-        if not is_spec_id_allocation_error(exc):
-            raise
-        print(str(exc), file=sys.stderr)
-        return 1
-
-    print(f"Selected spec node: {node.id} — {node.title}")
-
-    if dry_run:
-        print("\n=== dry-run mode ===")
-        print(f"Would execute prompt for: {node.id}")
-        print(f"Status: {node.status} | Maturity: {node.maturity:.2f} | Gate: {node.gate_state}")
-        print(f"Selection context: {json.dumps(selected_by_rule, ensure_ascii=False)}")
-        try:
-            prompt = build_prompt(
-                node,
-                refactor_work_item,
-                supervisor_prompt_overlay=supervisor_prompt_overlay,
-            )
-        except RuntimeError as exc:
-            if not is_spec_id_allocation_error(exc):
-                raise
-            print(str(exc), file=sys.stderr)
-            return 1
-        print(f"\n{prompt}")
-        return 0
-
-    process_kwargs = {
-        "node": node,
-        "specs": specs,
-        "executor": executor,
-        "auto_approve": auto_approve,
-        "refactor_work_item": refactor_work_item,
-        "execution_profile": execution_profile,
-        "child_model": child_model,
-        "child_timeout_seconds": child_timeout_seconds,
-    }
-    if callable_supports_keyword(_process_one_spec, "supervisor_prompt_overlay"):
-        process_kwargs["supervisor_prompt_overlay"] = supervisor_prompt_overlay
-    if callable_supports_keyword(_process_one_spec, "verbose"):
-        process_kwargs["verbose"] = verbose
-    exit_code, _outcome, _completion_status, _gate_state = _process_one_spec_with_recoverable_retry(
-        process_kwargs
-    )
-    return exit_code
+    return ordinary.run_once(specs, dry_run=dry_run, dry_run_selector=dry_run_selector)
 
 
 if __name__ == "__main__":
