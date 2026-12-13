@@ -1552,6 +1552,10 @@ test:
 test-supervisor:
 	@$(PYTEST) -q tests/test_supervisor.py
 
+.PHONY: test-supervisor-dry-run
+test-supervisor-dry-run:
+	@$(PYTEST) -q -s tests/test_supervisor_dry_run_matrix.py
+
 
 .PHONY: evidence-claim-gate test-evidence-claim-gate
 
