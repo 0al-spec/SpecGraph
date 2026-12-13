@@ -1,0 +1,31 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "dd4302ab2b993d7f5d40b65c9794ff07b6e9f661",
+  "decisions": [
+    {
+      "change_sha256": "29c1720bcb44e68681a3a17a350ddc4f89a6806f28713db26b7b7119c7e099f0",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "This draft specifies the refusal and diagnostic examples for INV-003. It does not introduce a cycle checker.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "f0ccdd7f48e23f2a038326e1e52ee297278c3fdf69ebff454353066c5857158f",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposed comparison covers selection and reporting. No selector, snapshot reader or CI step is changed here.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "6208773185a6ae3071f3861323cd7e0cf9609f09cbb373c9a424238018e41c9f",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposal describes owner review and recovery criteria. This registration grants no route, run or write permissions.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "c0482b5854c887a1d955cf37237f1d31aea8351ae64cf0dcfcd0187a7c0fd360",
+  "pr_body_sha256": "f0ea777d75f01be32ee5f001299c70d63bf17b6674b6a322985ce345b279d65d",
+  "schema_version": 1,
+  "source_scope_sha256": "9b33334851b824b532111561d0ef984504badc574c64de037c715be5529473c1"
+}
