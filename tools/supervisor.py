@@ -55594,6 +55594,45 @@ def _standalone_command_error(command: str) -> int:
     return 1
 
 
+def _run_graph_health_observation(
+    specs: list[SpecNode],
+    *,
+    target_spec: str | None,
+    incompatible_options: tuple[object, ...],
+    output_mode: str,
+) -> int:
+    if not target_spec:
+        print("--observe-graph-health requires --target-spec", file=sys.stderr)
+        return 1
+    if any(incompatible_options):
+        print(
+            "--observe-graph-health must be used only with --target-spec",
+            file=sys.stderr,
+        )
+        return 1
+    index = index_specs(specs)
+    node = index.get(str(target_spec).strip())
+    if node is None:
+        print(f"Spec not found: {target_spec}", file=sys.stderr)
+        return 1
+    if str(node.data.get("kind", "")).strip() != "spec":
+        print(f"Explicit target is not a spec node: {target_spec}", file=sys.stderr)
+        return 1
+
+    snapshot = inspect_canonical_graph_health(node=node, specs=specs)
+    print(f"Selected spec node: {node.id} — {node.title}")
+    print("\n=== graph-health observation mode ===")
+    print(f"Diagnostic outcome basis: {snapshot['diagnostic_outcome']}")
+    print("Subtree nodes: " + ", ".join(str(spec_id) for spec_id in snapshot["subtree_spec_ids"]))
+    if snapshot["historical_descendant_ids"]:
+        print(
+            "Historical descendants excluded: "
+            + ", ".join(str(spec_id) for spec_id in snapshot["historical_descendant_ids"])
+        )
+    emit_supervisor_json(snapshot, output_mode=output_mode)
+    return 0
+
+
 @with_structural_limits
 def main(
     *,
@@ -58590,11 +58629,10 @@ def main(
         split_proposal = str(request.get("run_mode", "")).strip() == "split_proposal"
 
     if observe_graph_health_mode:
-        if not target_spec:
-            print("--observe-graph-health requires --target-spec", file=sys.stderr)
-            return 1
-        if any(
-            (
+        return _run_graph_health_observation(
+            specs,
+            target_spec=target_spec,
+            incompatible_options=(
                 resolve_gate,
                 decision,
                 split_proposal,
@@ -58605,36 +58643,9 @@ def main(
                 operator_note,
                 mutation_budget,
                 run_authority,
-            )
-        ):
-            print(
-                "--observe-graph-health must be used only with --target-spec",
-                file=sys.stderr,
-            )
-            return 1
-        index = index_specs(specs)
-        node = index.get(str(target_spec).strip())
-        if node is None:
-            print(f"Spec not found: {target_spec}", file=sys.stderr)
-            return 1
-        if str(node.data.get("kind", "")).strip() != "spec":
-            print(f"Explicit target is not a spec node: {target_spec}", file=sys.stderr)
-            return 1
-
-        snapshot = inspect_canonical_graph_health(node=node, specs=specs)
-        print(f"Selected spec node: {node.id} — {node.title}")
-        print("\n=== graph-health observation mode ===")
-        print(f"Diagnostic outcome basis: {snapshot['diagnostic_outcome']}")
-        print(
-            "Subtree nodes: " + ", ".join(str(spec_id) for spec_id in snapshot["subtree_spec_ids"])
+            ),
+            output_mode=normalized_output_mode,
         )
-        if snapshot["historical_descendant_ids"]:
-            print(
-                "Historical descendants excluded: "
-                + ", ".join(str(spec_id) for spec_id in snapshot["historical_descendant_ids"])
-            )
-        emit_supervisor_json(snapshot, output_mode=normalized_output_mode)
-        return 0
 
     if resolve_gate:
         if not decision:
