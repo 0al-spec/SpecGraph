@@ -55182,6 +55182,8 @@ def main(
     *,
     executor: Callable[[SpecNode, Path], subprocess.CompletedProcess[str]] | None = None,
     dry_run: bool = False,
+    dry_run_selector: Callable[[list[SpecNode]], tuple[SpecNode | None, dict[str, Any] | None]]
+    | None = None,
     auto_approve: bool = False,
     loop: bool = False,
     max_iterations: int = 50,
@@ -59786,7 +59788,10 @@ def main(
         return 0
 
     # --- single-pass mode (original behaviour) ---
-    node, refactor_work_item = pick_next_work_item(specs)
+    if dry_run and dry_run_selector is not None:
+        node, refactor_work_item = dry_run_selector(specs)
+    else:
+        node, refactor_work_item = pick_next_work_item(specs)
     if node is None:
         print(format_pending_gate_actions(pending_gate_actions(specs)))
         return 0
@@ -59871,7 +59876,11 @@ def main(
 
 if __name__ == "__main__":
     # Give the inspection route its own closed grammar before any operational mode.
-    if any(arg == "--selection-preview" or arg.startswith("--preview-") for arg in sys.argv[1:]):
+    if any(
+        arg.split("=", 1)[0] in {"--selection-preview", "--selection-engine"}
+        or arg.startswith("--preview-")
+        for arg in sys.argv[1:]
+    ):
         # The exporter and reference must share this exact loaded policy and workspace.
         sys.modules.setdefault("supervisor", sys.modules[__name__])
         from selection_preview import main as preview_main
@@ -59883,7 +59892,7 @@ if __name__ == "__main__":
         description="SpecGraph supervisor",
         allow_abbrev=not ontology_mode,
         epilog=(
-            "For read-only selection, use --dry-run --selection-preview --help. "
+            "For --selection-engine, use --dry-run --selection-preview --help. "
             "For ontology context check options, use --build-project-ontology-context-check --help."
         ),
     )

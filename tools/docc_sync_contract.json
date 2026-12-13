@@ -1532,6 +1532,7 @@
         "s4-preflight",
         "specgraphkit-consumer.yml",
         "--selection-preview",
+        "--selection-engine",
         "--preview-state",
         "stale_preview",
         "dependency_cycle",

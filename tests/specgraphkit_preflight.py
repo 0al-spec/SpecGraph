@@ -32,6 +32,8 @@ from specgraphkit_selection import (
     "rows,work,exit_code",
     [
         ([{"id": A, "gate_state": "review_pending"}, {"id": B, "depends_on": [C]}], [], 0),
+        ([{"id": A, "gate_state": "review_pending"}], [], 0),
+        ([{"id": A}], [], 0),
         ([{"id": A}, {"id": B}], [refactor("repair")], 0),
         ([{"id": A}, {"id": B, "depends_on": [B]}], [refactor("repair")], 1),
     ],
@@ -50,7 +52,6 @@ def test_supervisor_preview_routing(tmp_path, rows, work, exit_code):
                 "-B",
                 str(ROOT / "tools/supervisor.py"),
                 "--dry-run",
-                "--selection-preview",
                 *flags,
             ],
             cwd=tmp_path,
@@ -59,21 +60,31 @@ def test_supervisor_preview_routing(tmp_path, rows, work, exit_code):
             check=False,
         )
         assert result.returncode == exit_code, (result.stdout, result.stderr)
-        return json.loads(result.stdout)
+        return result.stdout, result.stderr
 
-    default = call()
-    swift = call(
-        "--preview-engine",
-        "swift",
+    default = json.loads(call("--selection-preview")[0])
+    options = [
         "--preview-binary",
         str(binary),
         "--preview-sha256",
         pin,
         "--preview-state",
         default["state_sha256"],
-    )
+    ]
+    swift = json.loads(call("--selection-preview", "--preview-engine", "swift", *options)[0])
     assert swift == {**default, "engine": "swift", "binary_sha256": pin}
     assert swift["observation"] == json.loads(preflight(export(tmp_path).stdout).stdout)
+    legacy = call()
+    assert call("--selection-engine", "swift", *options) == legacy
+    assert (
+        call("--selection-engine", "python", "--preview-state", default["state_sha256"]) == legacy
+    )
+    if exit_code:
+        assert b"Dependency cycles detected" in legacy[1] and not legacy[0]
+    elif swift["observation"]["selected_id"]:
+        assert b"Would execute prompt for:" in legacy[0]
+    else:
+        assert b"Would execute prompt for:" not in legacy[0]
     assert before == (graph_digest(tmp_path), queue_bytes(tmp_path))
 
 

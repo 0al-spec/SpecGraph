@@ -135,3 +135,49 @@ def test_discard_candidate_when_sources_change_during_comparison(workspace, chan
     fresh = preview(workspace)
     assert fresh["state_sha256"] != old["state_sha256"]
     assert (fresh["snapshot_sha256"] != old["snapshot_sha256"]) == (change == "input")
+
+
+def test_full_dry_run_requires_unambiguous_read_only_mode(workspace):
+    engine = ["--selection-engine", "python"]
+    for options in (
+        [],
+        PREVIEW,
+        ["--dry-run", "--loop"],
+        ["--dry-run", "--target-spec", NODE],
+        ["--dry-run", "--preview-engine", "python"],
+    ):
+        assert not invoke(workspace, *options, *engine, code=2).stdout
+    assert not (workspace / "runs").exists()
+
+
+def test_full_dry_run_rejects_disagreement_without_prompt_or_fallback(workspace):
+    flags = fixture_executable(workspace, "echo '{}'")
+    flags[0] = "--selection-engine"
+    result = invoke(workspace, "--dry-run", *flags, code=2)
+    assert not result.stdout and "preview_mismatch" in result.stderr
+    assert not (workspace / "runs").exists()
+
+
+def test_change_during_prompt_discards_buffered_output(workspace, monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(Path(COMMAND[-1]).parent))
+    import selection_preview as route
+
+    for key, path in (
+        ("ROOT", workspace),
+        ("SPECS_DIR", workspace / "specs/nodes"),
+        ("RUNS_DIR", workspace / "runs"),
+    ):
+        monkeypatch.setattr(route.sg, key, path)
+    state = route.capture().state
+
+    def render(*args, **kwargs):
+        node = workspace / f"specs/nodes/{NODE}.yaml"
+        node.write_text(node.read_text() + "# changed during prompt rendering\n")
+        return "must not escape"
+
+    monkeypatch.setattr(route.sg, "build_prompt", render)
+    monkeypatch.setattr(route.sg, "pick_next_work_item", lambda _: pytest.fail("second selection"))
+    with pytest.raises(route.PreviewError, match="stale_preview"):
+        route.full_dry_run({"observation": EXPECTED, "state_sha256": state})
+    captured = capsys.readouterr()
+    assert not captured.out and not captured.err

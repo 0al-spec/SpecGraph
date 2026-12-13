@@ -59,6 +59,16 @@ Read `observation` for selection (exit 0) or cycle refusal (exit 1).
 An error (exit 2) supplies no candidate. Omit the Swift options to return
 to Python. The ordinary dry run, permissions and execution path stay unchanged.
 
+To preview the full prompt on the same inputs, use
+`--dry-run --selection-engine swift` with the same binary, executable
+digest and optional state token. Leave off both JSON selection flags.
+Python verifies the observation, binds the selected IDs to local records
+and renders the usual prompt. Output is released only after rechecking
+selection inputs. On disagreement or drift the command exits 2 without
+a prompt. Use `--dry-run --selection-engine python` for a checked return.
+This is an opt-in inspection of a single untargeted choice. There is no
+persistent switch or automatic fallback.
+
 The `specgraphkit-consumer.yml` workflow exercises one-day release archives
 in separate jobs without a checkout. Verify the tested revision, both
 SHA-256 digests, dependencies and consumer logs for macOS 15 arm64 and

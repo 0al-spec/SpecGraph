@@ -48,6 +48,13 @@ Exit 0 may give a null candidate. Exit 1 reports a cycle. On exit 2
 discard the response and inspect the error. For `stale_preview`, review
 the inputs again. A preview never grants execution permission.
 
+For the full untargeted prompt on that same state use
+`--dry-run --selection-engine swift` with the trusted binary and pin above
+and `--preview-state "$state"`. Omit both JSON-mode flags. The Supervisor
+rechecks inputs after rendering. On failure discard the result and inspect
+the diagnostic. Return explicitly with `--dry-run --selection-engine python`
+and the same state guard. Plain `--dry-run` keeps the original Python path.
+
 One targeted refinement:
 
 ```bash
