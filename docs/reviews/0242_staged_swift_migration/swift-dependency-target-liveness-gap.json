@@ -1,0 +1,36 @@
+{
+  "artifact_kind": "specificationmetrics_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SWIFT-LIVENESS-TYPED-RULE-IN-DEPENDENCY-FILTER",
+  "status": "observed_coverage_gap",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "SpecificationMetrics SwiftPM application liveness, counting rule v12",
+  "baseline": {
+    "source_revision": "d0a83c09cd7455f5f64b082d163f1bf18046d541",
+    "analyzer_revision": "df46bf944826b9468d2e00a5a0c10700f3387315",
+    "definition": "tools/swift/SpecGraphKit/Sources/SpecGraphKit/CanonicalDependencyTargetSpecification.swift",
+    "application_call": "tools/swift/SpecGraphKit/Sources/SpecGraphKit/GraphHealthDependencyDiagnostics.swift",
+    "result": {
+      "swift_live": 6,
+      "swift_unknown": 1,
+      "unknown_rule": "CanonicalDependencyTargetSpecification",
+      "primary_provisional": true
+    }
+  },
+  "root_cause_class": "analyzer_coverage_gap",
+  "root_cause": "The Swift liveness matcher recognizes zero-argument rule construction and a direct evaluation in the same lexical scope. The application constructs the rule with the canonical ID index and evaluates its captured value in a filter closure.",
+  "verification": {
+    "status": "observed_in_local_cli",
+    "product": "s4-graph-health",
+    "reproduction": "Build the pinned Swift package and submit the positive request in tests/specgraphkit_graph_health_cli.py to the built executable on stdin from an empty directory.",
+    "exit_code": 0,
+    "missing_dependency_target_ids": ["absent"],
+    "workspace_writes": 0,
+    "next_check": "Isolate initialized rule state and captured closures in analyzer fixtures. Require proven live and matched unused or shadowed controls before extending the detector."
+  },
+  "admission": "not_evaluated"
+}

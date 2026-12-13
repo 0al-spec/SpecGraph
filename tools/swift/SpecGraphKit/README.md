@@ -327,3 +327,23 @@ The graph field comparison still uses the checkout's Python YAML loader.
 Record both revisions when they differ. The [CI job](../../../.github/workflows/specgraphkit.yml)
 uses the checked-out Python tools. The normal Python test suite can run
 without Swift.
+
+## Inspect graph health with Swift
+
+From the checkout root, build the read-only pilot and generate input
+from the canonical graph. Choose a target specification ID.
+
+```sh
+swift build --package-path "$package" --force-resolved-versions --product s4-graph-health
+bin="$(swift build --package-path "$package" --force-resolved-versions --show-bin-path)"
+snapshot="$(mktemp)"
+PYTHONPATH=tools python tests/specgraphkit_graph_health_snapshot.py > "$snapshot"
+jq --arg target SG-SPEC-0003 '{target: $target, nodes}' "$snapshot" | "$bin/s4-graph-health"
+rm "$snapshot"
+```
+
+The executable reads a JSON request from stdin and returns the five topology
+fields and the ordered missing dependency IDs on stdout. Invalid input exits
+with code 2 and a JSON `error` field. The command works in an empty directory
+after receiving the graph facts. The Supervisor continues to use Python for
+its graph-health reports and all write decisions.
