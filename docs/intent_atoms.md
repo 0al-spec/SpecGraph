@@ -185,7 +185,7 @@ manifest uses `closed_world = false`.
 After successful `Python CI`, the SpecificationMetrics PR workflow fetches the
 PR's current base and head as Git objects, overlays the same trusted counting
 contract onto both disposable source trees, and runs the CLI pinned to commit
-`06307480e1ebe8a2ac1c855b77860c6a545c5676`. It does not run PR-authored code.
+`df46bf944826b9468d2e00a5a0c10700f3387315`. It does not run PR-authored code.
 The comment updates one marker-owned PR comment with S, U, S/U, liveness counts,
 and supplementary Python SLOC, CC, Cog, and cross-language clone deltas from
 Radon 6.0.1, complexipy 8.0.1, and jscpd 5.0.11. The source cohort comes from
