@@ -55589,6 +55589,11 @@ class _TargetedPass:
         return result[0] if isinstance(result, tuple) else int(result)
 
 
+def _standalone_command_error(command: str) -> int:
+    print(f"{command} must be used as a standalone command", file=sys.stderr)
+    return 1
+
+
 @with_structural_limits
 def main(
     *,
@@ -56321,36 +56326,33 @@ def main(
         emit_supervisor_json(preview, output_mode=normalized_output_mode)
         return 0
 
+    # Check at each dispatch site so earlier argument and workspace errors retain priority.
+    standalone_conflicts = (
+        dry_run,
+        auto_approve,
+        loop,
+        resolve_gate,
+        decision,
+        note,
+        target_spec,
+        split_proposal,
+        apply_split_proposal,
+        operator_note,
+        mutation_budget,
+        run_authority,
+        execution_profile,
+        child_model,
+        child_timeout_seconds,
+        verbose,
+        list_stale_runtime,
+        clean_stale_runtime,
+        observe_graph_health_mode,
+        operator_request_packet_path,
+    )
+
     if build_implementation_delta_snapshot_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-implementation-delta-snapshot must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-implementation-delta-snapshot")
         snapshot = build_implementation_delta_snapshot(
             target_scope_kind=implementation_target_scope_kind,
             target_spec_ids=implementation_target_spec_ids,
@@ -56361,35 +56363,8 @@ def main(
         return 0
 
     if build_implementation_work_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-implementation-work-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-implementation-work-index")
         try:
             index = build_implementation_work_index()
         except RuntimeError as exc:
@@ -56400,35 +56375,8 @@ def main(
         return 0
 
     if build_supervisor_evidence_packet_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-supervisor-evidence-packet must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-supervisor-evidence-packet")
         try:
             raw_run_path = resolve_supervisor_run_reference(supervisor_run_path or "")
             run_payload, raw_sha256 = load_supervisor_run_artifact(raw_run_path)
@@ -56568,174 +56516,39 @@ def main(
         return 0
 
     if build_factory_architecture_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-factory-architecture-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-factory-architecture-index")
         index = build_factory_architecture_index()
         write_factory_architecture_index(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0
 
     if build_swift_typed_tooling_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-swift-typed-tooling-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-swift-typed-tooling-index")
         index = build_swift_typed_tooling_index()
         write_swift_typed_tooling_index(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0
 
     if build_project_environment_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-project-environment must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-project-environment")
         environment = build_project_environment()
         write_project_environment(environment)
         emit_supervisor_json(environment, output_mode=normalized_output_mode)
         return 0
 
     if build_ontology_supervisor_semantic_gate_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-ontology-supervisor-semantic-gate must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-ontology-supervisor-semantic-gate")
         report = build_ontology_supervisor_semantic_gate_report()
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if init_product_workspace_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--init-product-workspace must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--init-product-workspace")
         report = initialize_product_workspace(
             project_id=product_workspace_project_id or "",
             display_name=product_workspace_display_name,
@@ -56746,35 +56559,8 @@ def main(
         return 0 if report["summary"]["status"] != "blocked" else 1
 
     if build_review_feedback_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-review-feedback-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-review-feedback-index")
         try:
             index = build_review_feedback_index()
         except RuntimeError as exc:
@@ -56844,320 +56630,78 @@ def main(
         return 0
 
     if build_local_operator_executor_readiness_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-readiness must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-readiness")
         index = build_local_operator_executor_readiness()
         write_local_operator_executor_readiness(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0
 
     if build_local_operator_executor_smoke_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-smoke must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-smoke")
         index = build_local_operator_executor_smoke()
         write_local_operator_executor_smoke(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "passed" else 1
 
     if build_local_operator_executor_task_smoke_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-task-smoke must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-task-smoke")
         index = build_local_operator_executor_task_smoke()
         write_local_operator_executor_task_smoke(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "passed" else 1
 
     if build_local_operator_executor_report_contract_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-report-contract must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-report-contract")
         index = build_local_operator_executor_report_contract()
         write_local_operator_executor_report_contract(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_report_smoke" else 1
 
     if build_local_operator_executor_report_smoke_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-report-smoke must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-report-smoke")
         index = build_local_operator_executor_report_smoke()
         write_local_operator_executor_report(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("smoke_summary", {}).get("status") == "passed" else 1
 
     if build_local_operator_executor_report_review_packet_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-local-operator-executor-report-review-packet must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-local-operator-executor-report-review-packet")
         index = build_local_operator_executor_report_review_packet()
         write_local_operator_executor_report_review_packet(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_review" else 1
 
     if build_local_operator_executor_analysis_report_review_outcome_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-analysis-report-review-outcome"
             )
-        ):
-            print(
-                "--build-local-operator-executor-analysis-report-review-outcome must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_analysis_report_review_outcome()
         write_local_operator_executor_analysis_report_review_outcome(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_operator_review" else 1
 
     if build_local_operator_executor_analysis_report_followup_packet_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-analysis-report-followup-packet"
             )
-        ):
-            print(
-                "--build-local-operator-executor-analysis-report-followup-packet must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_analysis_report_followup_packet()
         write_local_operator_executor_analysis_report_followup_packet(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_followup_review" else 1
 
     if build_local_operator_executor_analysis_report_followup_decision_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-analysis-report-followup-decision"
             )
-        ):
-            print(
-                "--build-local-operator-executor-analysis-report-followup-decision must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_analysis_report_followup_decision(
             decision=executor_followup_decision,
             reviewer=executor_followup_reviewer,
@@ -57178,36 +56722,10 @@ def main(
         )
 
     if build_local_operator_executor_proposal_draft_request_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-proposal-draft-request"
             )
-        ):
-            print(
-                "--build-local-operator-executor-proposal-draft-request must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_proposal_draft_request()
         write_local_operator_executor_proposal_draft_request(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
@@ -57216,108 +56734,30 @@ def main(
         )
 
     if build_local_operator_executor_followup_proposal_draft_candidate_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-followup-proposal-draft-candidate"
             )
-        ):
-            print(
-                "--build-local-operator-executor-followup-proposal-draft-candidate must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_followup_proposal_draft_candidate()
         write_local_operator_executor_followup_proposal_draft_candidate(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_promotion_review" else 1
 
     if build_local_operator_executor_proposal_draft_candidate_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-proposal-draft-candidate"
             )
-        ):
-            print(
-                "--build-local-operator-executor-proposal-draft-candidate must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_proposal_draft_candidate()
         write_local_operator_executor_proposal_draft_candidate(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0 if index.get("summary", {}).get("status") == "ready_for_promotion_review" else 1
 
     if build_local_operator_executor_proposal_promotion_packet_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-proposal-promotion-packet"
             )
-        ):
-            print(
-                "--build-local-operator-executor-proposal-promotion-packet must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         index = build_local_operator_executor_proposal_promotion_packet()
         write_local_operator_executor_proposal_promotion_packet(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
@@ -57326,72 +56766,20 @@ def main(
         )
 
     if build_local_operator_executor_proposal_source_materialization_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-proposal-source-materialization"
             )
-        ):
-            print(
-                "--build-local-operator-executor-proposal-source-materialization must be used "
-                "as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         report = build_local_operator_executor_proposal_source_materialization()
         write_local_operator_executor_proposal_materialization_report(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0 if report.get("summary", {}).get("status") == "materialized_source_draft" else 1
 
     if build_local_operator_executor_public_proposal_doc_materialization_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
+        if any(standalone_conflicts):
+            return _standalone_command_error(
+                "--build-local-operator-executor-public-proposal-doc-materialization"
             )
-        ):
-            print(
-                "--build-local-operator-executor-public-proposal-doc-materialization must be "
-                "used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
         report = build_local_operator_executor_public_proposal_doc_materialization()
         write_local_operator_executor_public_proposal_materialization_report(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
@@ -57402,70 +56790,16 @@ def main(
         )
 
     if build_agent_passport_derived_surfaces_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-agent-passport-derived-surfaces must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-agent-passport-derived-surfaces")
         surfaces = build_agent_passport_derived_surfaces()
         report = agent_passport_derived_surfaces_report(surfaces)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if build_agent_runtime_enforcement_evidence_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-agent-runtime-enforcement-evidence must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-agent-runtime-enforcement-evidence")
         report = agent_runtime_enforcement_evidence_report()
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
@@ -57738,35 +57072,8 @@ def main(
         return 0
 
     if build_bootstrap_smoke_benchmark_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-bootstrap-smoke-benchmark must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-bootstrap-smoke-benchmark")
         performance_index = build_supervisor_performance_index()
         write_supervisor_performance_index(performance_index)
         report = build_bootstrap_smoke_benchmark(performance_index)
@@ -58328,70 +57635,16 @@ def main(
         return 0
 
     if build_specpm_export_preview_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-specpm-export-preview must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-specpm-export-preview")
         preview = build_specpm_export_preview(specs)
         write_specpm_export_preview(preview)
         emit_supervisor_json(preview, output_mode=normalized_output_mode)
         return 0
 
     if build_specpm_handoff_packets_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-specpm-handoff-packets must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-specpm-handoff-packets")
         preview = build_specpm_export_preview(specs)
         write_specpm_export_preview(preview)
         consumer_index = build_external_consumer_index()
@@ -58402,35 +57655,8 @@ def main(
         return 0
 
     if materialize_specpm_export_bundles_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--materialize-specpm-export-bundles must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--materialize-specpm-export-bundles")
         consumer_index = build_external_consumer_index()
         write_external_consumer_index(consumer_index)
         preview = build_specpm_export_preview(specs)
@@ -58837,35 +58063,8 @@ def main(
         return 0
 
     if build_metric_pack_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-pack-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-pack-index")
         consumer_index = build_external_consumer_index()
         metric_pack_index = build_metric_pack_index(
             load_metric_pack_registry(),
@@ -58876,35 +58075,8 @@ def main(
         return 0
 
     if build_metric_pack_registry_drift_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-pack-registry-drift must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-pack-registry-drift")
         consumer_index = build_external_consumer_index()
         drift_report = build_metric_pack_registry_drift(
             load_metric_pack_registry(),
@@ -58915,35 +58087,8 @@ def main(
         return 0
 
     if build_metric_pack_adapter_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-pack-adapter-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-pack-adapter-index")
         consumer_index = build_external_consumer_index()
         metric_pack_index = build_metric_pack_index(
             load_metric_pack_registry(),
@@ -58956,35 +58101,8 @@ def main(
         return 0
 
     if build_metric_pack_runs_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-pack-runs must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-pack-runs")
         consumer_index = build_external_consumer_index()
         metric_signal_index = build_metric_signal_index(specs)
         write_metric_signal_index(metric_signal_index)
@@ -59005,35 +58123,8 @@ def main(
         return 0
 
     if build_metric_pricing_provenance_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-pricing-provenance must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-pricing-provenance")
         model_usage = build_model_usage_telemetry_index()
         write_model_usage_telemetry_index(model_usage)
         pricing = build_metric_pricing_provenance(model_usage)
@@ -59042,105 +58133,24 @@ def main(
         return 0
 
     if build_model_usage_telemetry_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-model-usage-telemetry must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-model-usage-telemetry")
         model_usage = build_model_usage_telemetry_index()
         write_model_usage_telemetry_index(model_usage)
         emit_supervisor_json(model_usage, output_mode=normalized_output_mode)
         return 0
 
     if build_conversation_memory_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-conversation-memory-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-conversation-memory-index")
         index = build_conversation_memory_index()
         write_conversation_memory_index(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0
 
     if build_conversation_memory_map_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-conversation-memory-map must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-conversation-memory-map")
         index = build_conversation_memory_index()
         write_conversation_memory_index(index)
         memory_map = build_conversation_memory_map(index)
@@ -59149,36 +58159,8 @@ def main(
         return 0
 
     if build_conversation_memory_promotion_pressure_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-conversation-memory-promotion-pressure must be used as "
-                "a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-conversation-memory-promotion-pressure")
         index = build_conversation_memory_index()
         write_conversation_memory_index(index)
         memory_map = build_conversation_memory_map(index)
@@ -59189,70 +58171,16 @@ def main(
         return 0
 
     if build_metric_signal_index_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-signal-index must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-signal-index")
         index = build_metric_signal_index(specs)
         write_metric_signal_index(index)
         emit_supervisor_json(index, output_mode=normalized_output_mode)
         return 0
 
     if build_metric_threshold_proposals_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-metric-threshold-proposals must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-metric-threshold-proposals")
         index = build_metric_signal_index(specs)
         write_metric_signal_index(index)
         report = build_metric_threshold_proposals(index)
@@ -59261,174 +58189,39 @@ def main(
         return 0
 
     if build_graph_dashboard_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-graph-dashboard must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-graph-dashboard")
         report = build_graph_dashboard(specs)
         write_graph_dashboard(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if build_viewer_surfaces_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-viewer-surfaces must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-viewer-surfaces")
         report = build_viewer_surfaces(specs)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if build_graph_backlog_projection_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-graph-backlog-projection must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-graph-backlog-projection")
         report = build_graph_backlog_projection(specs)
         write_graph_backlog_projection(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if build_graph_next_moves_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-graph-next-moves must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-graph-next-moves")
         report = build_graph_next_moves(specs)
         write_graph_next_moves(report)
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
     if build_spec_activity_feed_mode:
-        if any(
-            (
-                dry_run,
-                auto_approve,
-                loop,
-                resolve_gate,
-                decision,
-                note,
-                target_spec,
-                split_proposal,
-                apply_split_proposal,
-                operator_note,
-                mutation_budget,
-                run_authority,
-                execution_profile,
-                child_model,
-                child_timeout_seconds,
-                verbose,
-                list_stale_runtime,
-                clean_stale_runtime,
-                observe_graph_health_mode,
-                operator_request_packet_path,
-            )
-        ):
-            print(
-                "--build-spec-activity-feed must be used as a standalone command",
-                file=sys.stderr,
-            )
-            return 1
+        if any(standalone_conflicts):
+            return _standalone_command_error("--build-spec-activity-feed")
         feed = build_spec_activity_feed(specs)
         write_spec_activity_feed(feed)
         emit_supervisor_json(feed, output_mode=normalized_output_mode)
