@@ -172,6 +172,51 @@ the public diagnostics use string keys.
 It covers the selection step in [RFC 0243](../../../docs/proposals/0243_swift_selection_preflight.md).
 It cannot determine whether an executor may run.
 
+### Switch the preview engine in one invocation
+
+Use a trusted, stable workspace. Run the following from its root with
+`supervisor` set to the absolute path of the engine's `tools/supervisor.py`.
+For the second command use an operator-approved absolute binary path and
+the **executable** SHA-256 from a trusted build record. A digest from an
+untrusted workspace cannot establish which program is safe to run.
+
+```bash
+supervisor="$PWD/tools/supervisor.py"
+python3 "$supervisor" --dry-run --selection-preview
+# Set state to the state_sha256 returned above.
+python3 "$supervisor" --dry-run --selection-preview --preview-engine swift \
+  --preview-binary "$SPECGRAPH_KIT_PREFLIGHT" --preview-sha256 "$pin" \
+  --preview-state "$state"
+python3 "$supervisor" --dry-run --selection-preview --preview-state "$state"
+```
+
+Each command prints one JSON object. The first and last use Python. The
+middle invocation runs a private temporary copy of the verified bytes
+with just the snapshot on stdin and a 30-second timeout. The directory
+and minimal environment provide isolation from accidental dependencies.
+The executable still runs with your permissions. Use a trusted binary.
+Python independently checks the exit and entire observation, including
+queue work, gates, missing references and cycle paths. A disagreement
+returns `preview_mismatch` with no candidate. There is no automatic retry.
+
+Read `observation` on exit 0 (including a valid null selection) or exit 1
+(cycle refusal). The envelope identifies the engine and SHA-256 values
+for the snapshot, state, policy and optional binary. Exit 2 means discard
+the result. Correct bad options or inputs before starting again.
+
+Both engines recheck raw node YAML, both queue files including absence,
+the exporting policy and the snapshot including declared input availability
+before returning a result. A change invalidates the preview. Across calls,
+pass `--preview-state` to require the same state. A stale result
+(`stale_preview`) requires fresh inspection. A policy change also requires
+a fresh process. These are point-in-time comparisons. Changes undone between
+reads can escape detection. File contents of declared inputs do not affect
+selection, only their availability does.
+
+This inspection route accepts no execution, target, loop or approval flags.
+Ordinary `--dry-run` still uses the original Python route and prints the
+prompt. There is no persistent preference or permission to run a candidate.
+
 ### Try the archive on a fresh runner
 
 Run [specgraphkit-consumer.yml](../../../.github/workflows/specgraphkit-consumer.yml)

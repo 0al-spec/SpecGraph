@@ -10,6 +10,8 @@ on:
       - 'tests/specgraphkit_selection.py'
       - 'tests/specgraphkit_preflight.py'
       - 'tools/specgraphkit_snapshot.py'
+      - 'tools/selection_preview*.py'
+      - 'tests/test_selection_preview.py'
       - 'tools/supervisor.py'
       - 'tools/supervisor_policy.json'
       - 'tests/test_product_workspace_next_moves.py'

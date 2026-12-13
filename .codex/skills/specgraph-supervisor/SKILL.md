@@ -37,6 +37,17 @@ Dry-run selection:
 python3 tools/supervisor.py --dry-run
 ```
 
+For selection alone use `python3 tools/supervisor.py --dry-run --selection-preview`.
+This returns JSON and defaults to Python. Reuse `state_sha256` with
+`--preview-state` when comparing the same inputs across calls. For an
+explicit Swift comparison, add `--preview-engine swift --preview-binary
+"$SPECGRAPH_KIT_PREFLIGHT" --preview-sha256 "$pin"` only with a trusted
+absolute executable and its independently supplied digest. See the
+[preview guide](../../../tools/swift/SpecGraphKit/README.md#switch-the-preview-engine-in-one-invocation).
+Exit 0 may give a null candidate. Exit 1 reports a cycle. On exit 2
+discard the response and inspect the error. For `stale_preview`, review
+the inputs again. A preview never grants execution permission.
+
 One targeted refinement:
 
 ```bash

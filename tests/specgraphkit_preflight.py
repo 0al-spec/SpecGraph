@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -23,6 +26,55 @@ from specgraphkit_selection import (
     write_nodes,
     write_queues,
 )
+
+
+@pytest.mark.parametrize(
+    "rows,work,exit_code",
+    [
+        ([{"id": A, "gate_state": "review_pending"}, {"id": B, "depends_on": [C]}], [], 0),
+        ([{"id": A}, {"id": B}], [refactor("repair")], 0),
+        ([{"id": A}, {"id": B, "depends_on": [B]}], [refactor("repair")], 1),
+    ],
+)
+def test_supervisor_preview_routing(tmp_path, rows, work, exit_code):
+    write_nodes(tmp_path, rows)
+    write_queues(tmp_path, work, [])
+    before = graph_digest(tmp_path), queue_bytes(tmp_path)
+    binary = Path(os.environ["SPECGRAPH_KIT_PREFLIGHT"]).resolve()
+    pin = hashlib.sha256(binary.read_bytes()).hexdigest()
+
+    def call(*flags):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(ROOT / "tools/supervisor.py"),
+                "--dry-run",
+                "--selection-preview",
+                *flags,
+            ],
+            cwd=tmp_path,
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        assert result.returncode == exit_code, (result.stdout, result.stderr)
+        return json.loads(result.stdout)
+
+    default = call()
+    swift = call(
+        "--preview-engine",
+        "swift",
+        "--preview-binary",
+        str(binary),
+        "--preview-sha256",
+        pin,
+        "--preview-state",
+        default["state_sha256"],
+    )
+    assert swift == {**default, "engine": "swift", "binary_sha256": pin}
+    assert swift["observation"] == json.loads(preflight(export(tmp_path).stdout).stdout)
+    assert before == (graph_digest(tmp_path), queue_bytes(tmp_path))
 
 
 def preflight(snapshot: bytes, *args: str) -> subprocess.CompletedProcess[bytes]:
