@@ -7,7 +7,9 @@ Python retains all Supervisor, lint, workspace and publication decisions.
 
 ## Try the reader
 
-Run from the repository root with Swift 6.1 or later. This package uses
+Run from the repository root with Swift 6.1 or later. The package targets
+macOS 10.15.4 or later for the throwing `FileHandle` APIs in the query CLI.
+The consumer trial covers macOS 15 and Ubuntu 24.04. This package uses
 SpecificationCore 2.1.0 with tracing disabled. The initial SwiftPM build
 may fetch dependencies and compile SwiftSyntax for its macros. The tests
 use local files.
