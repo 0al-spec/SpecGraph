@@ -55244,6 +55244,48 @@ def _ordinary_preview_context(
     return context
 
 
+def _load_specs_or_report_error() -> list[SpecNode] | None:
+    """An empty graph is a valid snapshot. A failed load must stop the run."""
+    try:
+        return load_specs()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return None
+
+
+def _report_dependency_cycles(specs: list[SpecNode]) -> bool:
+    cycles = detect_cycles(specs)
+    if not cycles:
+        return False
+    print("Dependency cycles detected:", file=sys.stderr)
+    for cycle in cycles:
+        print(f"  {' -> '.join(cycle)}", file=sys.stderr)
+    return True
+
+
+@dataclass
+class _LoopSummary:
+    succeeded: int = 0
+    progressed: int = 0
+    failed: int = 0
+
+    def record(self, completion_status: str, outcome: str, gate_state: str) -> str:
+        """Count the final completion status, including any recoverable retry."""
+        if completion_status == COMPLETION_STATUS_OK:
+            self.succeeded += 1
+            return "promoted successfully."
+        if completion_status == COMPLETION_STATUS_PROGRESSED:
+            self.progressed += 1
+            verb = "progressed"
+        else:
+            self.failed += 1
+            verb = "finished"
+        return f"{verb} with outcome={outcome}, gate_state={gate_state}. Continuing."
+
+    def __str__(self) -> str:
+        return f"{self.succeeded} succeeded, {self.progressed} progressed, {self.failed} failed"
+
+
 @dataclass(frozen=True)
 class _RefinementPass:
     """Shared execution settings and the ordinary selection route."""
@@ -55289,6 +55331,41 @@ class _RefinementPass:
             "refactor_work_item": refactor_work_item,
         }
         return _process_one_spec_with_recoverable_retry(process_kwargs)
+
+    def run_loop(self, *, max_iterations: int) -> int:
+        print(f"Starting autonomous loop mode (max_iterations={max_iterations})")
+        summary = _LoopSummary()
+        for iteration in range(1, max_iterations + 1):
+            # A prior pass can change both the graph and the next eligible target.
+            specs = _load_specs_or_report_error()
+            if specs is None or _report_dependency_cycles(specs):
+                return 1
+
+            node, refactor_work_item = pick_next_work_item(specs)
+            if node is None:
+                print("No more eligible spec gaps. Loop complete.")
+                gate_actions = pending_gate_actions(specs)
+                if gate_actions:
+                    print(format_pending_gate_actions(gate_actions))
+                break
+
+            print(f"\n{'=' * 60}")
+            print(
+                f"[{iteration}/{max_iterations}] Processing: {node.id} — {node.title}"
+                f" (status={node.status}, maturity={node.maturity:.2f})"
+            )
+            print(f"{'=' * 60}")
+
+            _, outcome, completion_status, gate_state = self.execute(
+                node, specs, refactor_work_item
+            )
+            message = summary.record(completion_status, outcome, gate_state)
+            print(f"[{iteration}] {node.id} {message}")
+        else:
+            print(f"Safety limit reached ({max_iterations} iterations). Stopping loop.")
+
+        print(f"\nLoop summary: {summary}")
+        return 0
 
     def run_once(
         self,
@@ -57697,10 +57774,8 @@ def main(
         emit_supervisor_json(report, output_mode=normalized_output_mode)
         return 0
 
-    try:
-        specs = load_specs()
-    except RuntimeError as exc:
-        print(str(exc), file=sys.stderr)
+    specs = _load_specs_or_report_error()
+    if specs is None:
         return 1
     if not specs:
         print("No spec nodes found in specs/nodes")
@@ -59822,11 +59897,7 @@ def main(
         print("--loop cannot be combined with --dry-run", file=sys.stderr)
         return 1
 
-    cycles = detect_cycles(specs)
-    if cycles:
-        print("Dependency cycles detected:", file=sys.stderr)
-        for cycle in cycles:
-            print(f"  {' -> '.join(cycle)}", file=sys.stderr)
+    if _report_dependency_cycles(specs):
         return 1
 
     refinement = _RefinementPass(
@@ -59855,63 +59926,7 @@ def main(
         )
 
     if loop:
-        print(f"Starting autonomous loop mode (max_iterations={max_iterations})")
-        succeeded = 0
-        progressed = 0
-        failed = 0
-        for iteration in range(1, max_iterations + 1):
-            try:
-                specs = load_specs()
-            except RuntimeError as exc:
-                print(str(exc), file=sys.stderr)
-                return 1
-
-            cycles = detect_cycles(specs)
-            if cycles:
-                print("Dependency cycles detected:", file=sys.stderr)
-                for cycle in cycles:
-                    print(f"  {' -> '.join(cycle)}", file=sys.stderr)
-                return 1
-
-            node, refactor_work_item = pick_next_work_item(specs)
-            if node is None:
-                print("No more eligible spec gaps. Loop complete.")
-                gate_actions = pending_gate_actions(specs)
-                if gate_actions:
-                    print(format_pending_gate_actions(gate_actions))
-                break
-
-            print(f"\n{'=' * 60}")
-            print(
-                f"[{iteration}/{max_iterations}] Processing: {node.id} — {node.title}"
-                f" (status={node.status}, maturity={node.maturity:.2f})"
-            )
-            print(f"{'=' * 60}")
-
-            exit_code, outcome, completion_status, gate_state = refinement.execute(
-                node, specs, refactor_work_item
-            )
-
-            if completion_status == COMPLETION_STATUS_OK:
-                succeeded += 1
-                print(f"[{iteration}] {node.id} promoted successfully.")
-            elif completion_status == COMPLETION_STATUS_PROGRESSED:
-                progressed += 1
-                print(
-                    f"[{iteration}] {node.id} progressed with outcome={outcome},"
-                    f" gate_state={gate_state}. Continuing."
-                )
-            else:
-                failed += 1
-                print(
-                    f"[{iteration}] {node.id} finished with outcome={outcome},"
-                    f" gate_state={gate_state}. Continuing."
-                )
-        else:
-            print(f"Safety limit reached ({max_iterations} iterations). Stopping loop.")
-
-        print(f"\nLoop summary: {succeeded} succeeded, {progressed} progressed, {failed} failed")
-        return 0
+        return refinement.run_loop(max_iterations=max_iterations)
 
     return refinement.run_once(specs, dry_run=dry_run, dry_run_selector=dry_run_selector)
 
