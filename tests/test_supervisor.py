@@ -36821,6 +36821,40 @@ def test_proposal_id_allocator_blocks_conflicting_markdown_slugs(
     }
 
 
+@pytest.mark.parametrize(
+    ("mode", "command"),
+    [
+        ("build_proposal_work_claim_report_mode", "--build-proposal-work-claim-report"),
+        ("check_proposal_work_claim_gate_mode", "--check-proposal-work-claim-gate"),
+    ],
+)
+def test_main_proposal_work_claim_commands_refuse_dry_run_before_writing(
+    repo_fixture: Path,
+    supervisor_module: object,
+    capsys: pytest.CaptureFixture[str],
+    mode: str,
+    command: str,
+) -> None:
+    tools_dir = repo_fixture / "tools"
+    tools_dir.mkdir()
+    registry = tools_dir / "proposal_work_claims.json"
+    registry.write_text("[]\n", encoding="utf-8")
+    target_report = repo_fixture / "runs" / "proposal_work_claim_report.json"
+
+    exit_code = supervisor_module.main(dry_run=True, **{mode: True})
+
+    assert not target_report.exists(), "a preview wrote the work-claim report"
+    assert registry.read_text(encoding="utf-8") == "[]\n"
+    assert exit_code == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == f"{command} must be used as a standalone command\n"
+
+    assert supervisor_module.main(**{mode: True}) == 0
+    report = json.loads(target_report.read_text(encoding="utf-8"))
+    assert report["artifact_kind"] == "proposal_work_claim_report"
+
+
 def test_main_proposal_work_claim_gate_passes_empty_registry(
     repo_fixture: Path,
     supervisor_module: object,
