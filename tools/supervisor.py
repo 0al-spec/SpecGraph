@@ -59870,11 +59870,20 @@ def main(
 
 
 if __name__ == "__main__":
+    # Give the inspection route its own closed grammar before any operational mode.
+    if any(arg == "--selection-preview" or arg.startswith("--preview-") for arg in sys.argv[1:]):
+        # The exporter and reference must share this exact loaded policy and workspace.
+        sys.modules.setdefault("supervisor", sys.modules[__name__])
+        from selection_preview import main as preview_main
+
+        raise SystemExit(preview_main())
+
     ontology_mode = "--build-project-ontology-context-check" in sys.argv[1:]
     parser = argparse.ArgumentParser(
         description="SpecGraph supervisor",
         allow_abbrev=not ontology_mode,
         epilog=(
+            "For read-only selection, use --dry-run --selection-preview --help. "
             "For ontology context check options, use --build-project-ontology-context-check --help."
         ),
     )

@@ -46,6 +46,19 @@ On an acyclic graph the observation matches S3. An invalid input exits 2.
 Discard partial output. The installed Python Supervisor continues to own
 `--dry-run` and the decision to proceed.
 
+Run `tools/supervisor.py --dry-run --selection-preview` for a JSON
+observation without a prompt. Python is the default. For one comparison,
+add `--preview-engine swift`, `--preview-binary` with a trusted absolute
+path, and `--preview-sha256` with the executable digest. The binary runs
+with the operator's permissions. Python checks its complete response.
+The preview checks the raw graph, queues, policy and exported snapshot
+again before returning. Pass the previous `state_sha256` as
+`--preview-state` across calls. On `stale_preview`, discard the candidate
+and inspect the changed inputs. These comparisons assume a stable workspace.
+Read `observation` for selection (exit 0) or cycle refusal (exit 1).
+An error (exit 2) supplies no candidate. Omit the Swift options to return
+to Python. The ordinary dry run, permissions and execution path stay unchanged.
+
 The `specgraphkit-consumer.yml` workflow exercises one-day release archives
 in separate jobs without a checkout. Verify the tested revision, both
 SHA-256 digests, dependencies and consumer logs for macOS 15 arm64 and
