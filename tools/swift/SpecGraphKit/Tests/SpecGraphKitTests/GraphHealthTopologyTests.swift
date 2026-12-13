@@ -8,6 +8,12 @@ final class GraphHealthTopologyTests: XCTestCase {
             let target: String
             let expected: GraphHealthTopology?
             let error: String?
+            let missingDependencyTargetIDs: [String]?
+
+            private enum CodingKeys: String, CodingKey {
+                case target, expected, error
+                case missingDependencyTargetIDs = "missing_dependency_target_ids"
+            }
         }
 
         let nodes: [GraphHealthTopology.Node]
@@ -58,7 +64,33 @@ final class GraphHealthTopologyTests: XCTestCase {
                 try encoder.encode(actual) == encoder.encode(expected),
                 "\(example.target)\nPython: \(expected)\nSwift: \(actual)"
             )
+            let source = try XCTUnwrap(snapshot.nodes.first { $0.id == example.target })
+            let missing = GraphHealthDependencyDiagnostics.missingTargets(for: source, among: snapshot.nodes)
+            XCTAssertEqual(
+                missing.map(ExactGraphKey.init),
+                try XCTUnwrap(example.missingDependencyTargetIDs, example.target).map(ExactGraphKey.init),
+                example.target
+            )
         }
+    }
+
+    func testMissingDependencyTargetsPreserveOrderAndResolveHistoricalNodes() throws {
+        let data = Data("""
+            [
+              {
+                "id": "source", "title": "Source", "kind": "spec",
+                "depends_on": ["missing-b", "historical", "Current", "missing-a", "current", "missing-b"]
+              },
+              {"id": "historical", "title": "Historical", "kind": "spec", "presence_state": "historical"},
+              {"id": "current", "title": "Current", "kind": "spec"}
+            ]
+            """.utf8)
+        let nodes = try JSONDecoder().decode([GraphHealthTopology.Node].self, from: data)
+        let source = try XCTUnwrap(nodes.first)
+        XCTAssertEqual(
+            GraphHealthDependencyDiagnostics.missingTargets(for: source, among: nodes),
+            ["missing-b", "Current", "missing-a", "missing-b"]
+        )
     }
 
     func testRepeatedIdentityIsRejected() throws {

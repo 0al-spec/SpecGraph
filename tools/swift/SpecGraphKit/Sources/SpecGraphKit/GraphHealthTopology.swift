@@ -5,6 +5,7 @@ public struct GraphHealthTopology: Codable, Equatable, Sendable {
         let id: String
         let title: String
         let kind: String
+        let dependsOn: [String]?
         let refines: [String]?
         let supersedes: [String]?
         let supersededBy: [String]?
@@ -14,6 +15,7 @@ public struct GraphHealthTopology: Codable, Equatable, Sendable {
 
         private enum CodingKeys: String, CodingKey {
             case id, title, kind, refines, supersedes
+            case dependsOn = "depends_on"
             case supersededBy = "superseded_by"
             case presenceState = "presence_state"
             case gateState = "gate_state"

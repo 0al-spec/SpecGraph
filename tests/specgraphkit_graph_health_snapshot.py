@@ -31,6 +31,7 @@ def main() -> None:
                 "id": spec.id,
                 "title": spec.title,
                 "kind": kind,
+                "depends_on": spec.depends_on,
                 "refines": [str(item) for item in refines] if isinstance(refines, list) else [],
                 "supersedes": relation_ids(spec.data, "supersedes"),
                 "superseded_by": relation_ids(spec.data, "superseded_by"),
@@ -41,8 +42,20 @@ def main() -> None:
         )
         if spec.id and kind.strip() == "spec":
             report = inspect_canonical_graph_health(node=spec, specs=specs)
+            missing_targets = next(
+                (
+                    observation["details"]
+                    for observation in report["graph_health"]["observations"]
+                    if observation["kind"] == "missing_dependency_target"
+                ),
+                [],
+            )
             cases.append(
-                {"target": spec.id, "expected": {key: report[key] for key in TOPOLOGY_FIELDS}}
+                {
+                    "target": spec.id,
+                    "expected": {key: report[key] for key in TOPOLOGY_FIELDS},
+                    "missing_dependency_target_ids": missing_targets,
+                }
             )
     if not cases:
         raise SystemExit("Expected canonical spec targets. Run from the checkout root.")
