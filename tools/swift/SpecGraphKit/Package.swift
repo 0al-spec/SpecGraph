@@ -9,6 +9,7 @@ let package = Package(
         .executable(name: "s1-reader", targets: ["s1-reader"]),
         .executable(name: "s3-next", targets: ["s3-next"]),
         .executable(name: "s4-preflight", targets: ["s4-preflight"]),
+        .executable(name: "s4-graph-health", targets: ["s4-graph-health"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", exact: "6.2.2"),
@@ -30,6 +31,7 @@ let package = Package(
         .target(name: "GraphQueryCLI", dependencies: ["SpecGraphKit"]),
         .executableTarget(name: "s3-next", dependencies: ["GraphQueryCLI", "SpecGraphKit"]),
         .executableTarget(name: "s4-preflight", dependencies: ["GraphQueryCLI", "SpecGraphKit"]),
+        .executableTarget(name: "s4-graph-health", dependencies: ["GraphQueryCLI"]),
         .testTarget(
             name: "SpecGraphKitTests", dependencies: ["SpecGraphKit"],
             resources: [.copy("Fixtures")]

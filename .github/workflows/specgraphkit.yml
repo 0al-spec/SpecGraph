@@ -10,6 +10,7 @@ on:
       - 'tests/specgraphkit_selection.py'
       - 'tests/specgraphkit_preflight.py'
       - 'tests/specgraphkit_graph_health_snapshot.py'
+      - 'tests/specgraphkit_graph_health_cli.py'
       - 'tools/specgraphkit_snapshot.py'
       - 'tools/selection_preview*.py'
       - 'tests/test_selection_preview.py'
@@ -52,6 +53,7 @@ jobs:
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s1-reader
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s3-next
           swift build --package-path "$PACKAGE" --force-resolved-versions --product s4-preflight
+          swift build --package-path "$PACKAGE" --force-resolved-versions --product s4-graph-health
       - name: Compare Python and Swift on the same files
         run: |
           bin="$(swift build --package-path "$PACKAGE" --show-bin-path --force-resolved-versions)"
@@ -59,5 +61,8 @@ jobs:
           git rev-parse HEAD
           export SPECGRAPH_KIT_NEXT="$bin/s3-next"
           export SPECGRAPH_KIT_PREFLIGHT="$bin/s4-preflight"
-          sha256sum "$SPECGRAPH_KIT_READER" "$SPECGRAPH_KIT_NEXT" "$SPECGRAPH_KIT_PREFLIGHT"
-          python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py tests/specgraphkit_preflight.py
+          export SPECGRAPH_KIT_GRAPH_HEALTH="$bin/s4-graph-health"
+          export SPECGRAPH_KIT_GRAPH_HEALTH_SNAPSHOT="$RUNNER_TEMP/specgraphkit-graph-health.json"
+          sha256sum "$SPECGRAPH_KIT_READER" "$SPECGRAPH_KIT_NEXT" "$SPECGRAPH_KIT_PREFLIGHT" "$SPECGRAPH_KIT_GRAPH_HEALTH"
+          python -m pytest -q -s tests/specgraphkit_parity.py tests/specgraphkit_selection.py \
+            tests/specgraphkit_preflight.py tests/specgraphkit_graph_health_cli.py
