@@ -38354,11 +38354,10 @@ def test_main_split_proposal_refreshes_existing_artifact_without_duplicate_queue
     assert "RUN-OLD" in refreshed_artifact["source_run_ids"]
 
 
-def test_main_apply_split_proposal_materializes_parent_and_children(
+def seed_applicable_split_proposal(
     supervisor_module: object,
     repo_fixture: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+) -> tuple[Path, Path]:
     node_path = repo_fixture / "specs" / "nodes" / "SG-SPEC-0001.yaml"
     node_data = supervisor_module.get_yaml_module().safe_load(node_path.read_text(encoding="utf-8"))
     node_data["title"] = "Calculator Overview"
@@ -38397,6 +38396,48 @@ def test_main_apply_split_proposal_materializes_parent_and_children(
         encoding="utf-8",
     )
 
+    return node_path, proposal_artifact_path
+
+
+def test_main_dry_run_cannot_apply_split_proposal(
+    supervisor_module: object,
+    repo_fixture: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    seed_applicable_split_proposal(supervisor_module, repo_fixture)
+
+    def snapshot() -> dict[Path, bytes]:
+        return {
+            path: path.read_bytes()
+            for root in ("specs", "runs")
+            for path in (repo_fixture / root).rglob("*")
+            if path.is_file()
+        }
+
+    def unexpected_worktree(*args: object, **kwargs: object) -> None:
+        pytest.fail("dry run reached split application")
+
+    before = snapshot()
+    monkeypatch.setattr(supervisor_module, "create_isolated_worktree", unexpected_worktree)
+    assert (
+        supervisor_module.main(target_spec="SG-SPEC-0001", apply_split_proposal=True, dry_run=True)
+        == 1
+    )
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "--apply-split-proposal cannot be combined with --dry-run\n"
+    assert snapshot() == before
+
+
+def test_main_apply_split_proposal_materializes_parent_and_children(
+    supervisor_module: object,
+    repo_fixture: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node_path, proposal_artifact_path = seed_applicable_split_proposal(
+        supervisor_module, repo_fixture
+    )
     worktree = make_fake_worktree(repo_fixture)
     monkeypatch.setattr(
         supervisor_module,

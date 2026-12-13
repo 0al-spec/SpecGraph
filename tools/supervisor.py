@@ -55245,8 +55245,8 @@ def _ordinary_preview_context(
 
 
 @dataclass(frozen=True)
-class _OrdinaryPass:
-    """Execution settings shared by single-pass and loop runs without an explicit target."""
+class _RefinementPass:
+    """Shared execution settings and the ordinary selection route."""
 
     executor: Callable[[SpecNode, Path], subprocess.CompletedProcess[str]]
     auto_approve: bool
@@ -55256,6 +55256,26 @@ class _OrdinaryPass:
     supervisor_prompt_overlay: dict[str, Any] | None
     verbose: bool
 
+    def execution_options(
+        self,
+        node: SpecNode,
+        process: Callable[..., Any],
+        *,
+        timeout: int | None,
+    ) -> dict[str, Any]:
+        options: dict[str, Any] = {
+            "node": node,
+            "executor": self.executor,
+            "execution_profile": self.execution_profile,
+            "child_model": self.child_model,
+            "child_timeout_seconds": timeout,
+        }
+        if callable_supports_keyword(process, "supervisor_prompt_overlay"):
+            options["supervisor_prompt_overlay"] = self.supervisor_prompt_overlay
+        if callable_supports_keyword(process, "verbose"):
+            options["verbose"] = self.verbose
+        return options
+
     def execute(
         self,
         node: SpecNode,
@@ -55263,19 +55283,11 @@ class _OrdinaryPass:
         refactor_work_item: dict[str, Any] | None,
     ) -> tuple[int, str, str, str]:
         process_kwargs = {
-            "node": node,
+            **self.execution_options(node, _process_one_spec, timeout=self.child_timeout_seconds),
             "specs": specs,
-            "executor": self.executor,
             "auto_approve": self.auto_approve,
             "refactor_work_item": refactor_work_item,
-            "execution_profile": self.execution_profile,
-            "child_model": self.child_model,
-            "child_timeout_seconds": self.child_timeout_seconds,
         }
-        if callable_supports_keyword(_process_one_spec, "supervisor_prompt_overlay"):
-            process_kwargs["supervisor_prompt_overlay"] = self.supervisor_prompt_overlay
-        if callable_supports_keyword(_process_one_spec, "verbose"):
-            process_kwargs["verbose"] = self.verbose
         return _process_one_spec_with_recoverable_retry(process_kwargs)
 
     def run_once(
@@ -55325,6 +55337,179 @@ class _OrdinaryPass:
 
         exit_code, _, _, _ = self.execute(node, specs, refactor_work_item)
         return exit_code
+
+
+@dataclass(frozen=True)
+class _TargetedPass:
+    """One operator-directed pass. Explicit selection never grants workspace authority."""
+
+    refinement: _RefinementPass
+    operator_note: str
+    operator_request_context: dict[str, Any] | None
+    mutation_budget: tuple[str, ...]
+    run_authority: tuple[str, ...]
+
+    def run(
+        self,
+        specs: list[SpecNode],
+        *,
+        target_spec: str,
+        split_proposal: bool,
+        apply_split_proposal: bool,
+        dry_run: bool,
+    ) -> int:
+        node = index_specs(specs).get(str(target_spec).strip())
+        if node is None:
+            print(f"Spec not found: {target_spec}", file=sys.stderr)
+            return 1
+        # Split modes have their own eligibility checks after workspace authorization.
+        if (
+            not (split_proposal or apply_split_proposal)
+            and str(node.data.get("kind", "")).strip() != "spec"
+        ):
+            print(f"Explicit target is not a spec node: {target_spec}", file=sys.stderr)
+            return 1
+
+        authorization = project_workspace_target_authorization_for_node(node)
+        if not authorization["authorized"]:
+            print_project_workspace_target_authorization_error(authorization)
+            return 1
+
+        if apply_split_proposal:
+            print(f"Selected spec node: {node.id} — {node.title}")
+            return _apply_split_proposal(node=node, specs=specs)
+        if split_proposal:
+            return self._propose_split(node, dry_run=dry_run)
+        return self._refine(node, specs, dry_run=dry_run)
+
+    def _selection_context(
+        self, node: SpecNode, split_item: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        context: dict[str, Any] = {
+            "selection_mode": "split_refactor_proposal"
+            if split_item is not None
+            else "explicit_target_refine",
+            "operator_target": node.id,
+            "sort_order": policy_lookup("selection_priorities.explicit_target_sort_order"),
+        }
+        if split_item is None:
+            context["status_filter"] = sorted(WORKABLE_STATUSES)
+            context["dependency_required_statuses"] = sorted(READY_DEP_STATUSES)
+        else:
+            keys = (
+                "id",
+                "proposal_type",
+                "signal",
+                "refactor_kind",
+                "execution_policy",
+                "proposal_artifact_relpath",
+            )
+            context["refactor_work_item"] = {key: str(split_item.get(key, "")) for key in keys}
+        context.update(
+            _operator_selection_fields(
+                self.operator_note,
+                self.operator_request_context,
+                self.mutation_budget,
+                self.run_authority,
+            )
+        )
+        # A split proposal records the request but cannot materialize a child.
+        context["execution_profile"] = resolve_execution_profile_name(
+            requested_profile=self.refinement.execution_profile,
+            run_authority=self.run_authority if split_item is None else (),
+            operator_target=True,
+        )
+        return context
+
+    def _execution_options(self, node: SpecNode, process: Callable[..., Any]) -> dict[str, Any]:
+        timeout = self.refinement.child_timeout_seconds
+        if timeout is None and is_seed_like_spec(node.data):
+            timeout = ROOT_REFACTOR_TIMEOUT_SECONDS
+        options = self.refinement.execution_options(node, process, timeout=timeout)
+        if callable_supports_keyword(process, "operator_request_context"):
+            options["operator_request_context"] = self.operator_request_context
+        return options
+
+    def _propose_split(self, node: SpecNode, *, dry_run: bool) -> int:
+        errors = validate_split_refactor_target(node)
+        if errors:
+            for error in errors:
+                print(error, file=sys.stderr)
+            return 1
+
+        item = build_split_refactor_work_item(node)
+        selection = self._selection_context(node, item)
+        print(f"Selected spec node: {node.id} — {node.title}")
+        if dry_run:
+            _print_dry_run_header(node, selection)
+            prompt = build_prompt(
+                node,
+                item,
+                operator_note=self.operator_note,
+                mutation_budget=self.mutation_budget,
+                supervisor_prompt_overlay=self.refinement.supervisor_prompt_overlay,
+            )
+            print(f"\n{prompt}")
+            return 0
+
+        options = self._execution_options(node, _process_split_refactor_proposal)
+        try:
+            exit_code, _outcome = _process_split_refactor_proposal(
+                **options, operator_note=self.operator_note
+            )
+        except RuntimeError as exc:
+            if not is_spec_id_allocation_error(exc):
+                raise
+            print(str(exc), file=sys.stderr)
+            return 1
+        return exit_code
+
+    def _refine(self, node: SpecNode, specs: list[SpecNode], *, dry_run: bool) -> int:
+        selection = self._selection_context(node)
+        print(f"Selected spec node: {node.id} — {node.title}")
+        try:
+            errors = child_materialization_preflight_errors(
+                node=node,
+                specs=specs,
+                operator_target=True,
+                operator_note=self.operator_note,
+                run_authority=self.run_authority,
+            )
+        except RuntimeError as exc:
+            if not is_spec_id_allocation_error(exc):
+                raise
+            errors = [str(exc)]
+        if errors:
+            for error in errors:
+                print(error, file=sys.stderr)
+            return 1
+
+        if dry_run:
+            return _preview_refinement(
+                node,
+                selection,
+                lambda: build_prompt(
+                    node,
+                    operator_target=True,
+                    operator_note=self.operator_note,
+                    mutation_budget=self.mutation_budget,
+                    run_authority=self.run_authority,
+                    supervisor_prompt_overlay=self.refinement.supervisor_prompt_overlay,
+                ),
+            )
+
+        result = _process_one_spec_with_recoverable_retry(
+            {
+                **self._execution_options(node, _process_one_spec),
+                "specs": specs,
+                "auto_approve": self.refinement.auto_approve,
+                "operator_target": True,
+                "operator_note": self.operator_note,
+                "mutation_budget": self.mutation_budget,
+                "run_authority": self.run_authority,
+            }
+        )
+        return result[0] if isinstance(result, tuple) else int(result)
 
 
 @with_structural_limits
@@ -55469,6 +55654,10 @@ def main(
     - autonomous loop mode
     - default single-pass mode
     """
+    if dry_run and apply_split_proposal:
+        print("--apply-split-proposal cannot be combined with --dry-run", file=sys.stderr)
+        return 1
+
     if executor is None:
         executor = run_codex
 
@@ -59640,200 +59829,7 @@ def main(
             print(f"  {' -> '.join(cycle)}", file=sys.stderr)
         return 1
 
-    if split_proposal:
-        index = index_specs(specs)
-        node = index.get(str(target_spec).strip())
-        if node is None:
-            print(f"Spec not found: {target_spec}", file=sys.stderr)
-            return 1
-        target_authorization = project_workspace_target_authorization_for_node(node)
-        if not target_authorization["authorized"]:
-            print_project_workspace_target_authorization_error(target_authorization)
-            return 1
-        eligibility_errors = validate_split_refactor_target(node)
-        if eligibility_errors:
-            for error in eligibility_errors:
-                print(error, file=sys.stderr)
-            return 1
-
-        refactor_work_item = build_split_refactor_work_item(node)
-        selected_by_rule = {
-            "selection_mode": "split_refactor_proposal",
-            "operator_target": node.id,
-            "sort_order": policy_lookup("selection_priorities.explicit_target_sort_order"),
-            "refactor_work_item": {
-                "id": str(refactor_work_item.get("id", "")),
-                "proposal_type": str(refactor_work_item.get("proposal_type", "")),
-                "signal": str(refactor_work_item.get("signal", "")),
-                "refactor_kind": str(refactor_work_item.get("refactor_kind", "")),
-                "execution_policy": str(refactor_work_item.get("execution_policy", "")),
-                "proposal_artifact_relpath": str(
-                    refactor_work_item.get("proposal_artifact_relpath", "")
-                ),
-            },
-        }
-        selected_by_rule.update(
-            _operator_selection_fields(
-                operator_note, operator_request_context, mutation_budget, run_authority
-            )
-        )
-        selected_by_rule["execution_profile"] = resolve_execution_profile_name(
-            requested_profile=execution_profile,
-            run_authority=(),
-            operator_target=True,
-        )
-
-        print(f"Selected spec node: {node.id} — {node.title}")
-
-        if dry_run:
-            _print_dry_run_header(node, selected_by_rule)
-            prompt = build_prompt(
-                node,
-                refactor_work_item,
-                operator_note=operator_note,
-                mutation_budget=mutation_budget,
-                supervisor_prompt_overlay=supervisor_prompt_overlay,
-            )
-            print(f"\n{prompt}")
-            return 0
-
-        proposal_timeout = child_timeout_seconds
-        if proposal_timeout is None and is_seed_like_spec(node.data):
-            proposal_timeout = ROOT_REFACTOR_TIMEOUT_SECONDS
-
-        proposal_kwargs: dict[str, Any] = {
-            "node": node,
-            "executor": executor,
-            "operator_note": operator_note,
-            "execution_profile": execution_profile,
-            "child_model": child_model,
-            "child_timeout_seconds": proposal_timeout,
-        }
-        if callable_supports_keyword(_process_split_refactor_proposal, "operator_request_context"):
-            proposal_kwargs["operator_request_context"] = operator_request_context
-        if callable_supports_keyword(_process_split_refactor_proposal, "supervisor_prompt_overlay"):
-            proposal_kwargs["supervisor_prompt_overlay"] = supervisor_prompt_overlay
-        if callable_supports_keyword(_process_split_refactor_proposal, "verbose"):
-            proposal_kwargs["verbose"] = verbose
-        try:
-            exit_code, _outcome = _process_split_refactor_proposal(**proposal_kwargs)
-        except RuntimeError as exc:
-            if not is_spec_id_allocation_error(exc):
-                raise
-            print(str(exc), file=sys.stderr)
-            return 1
-        return exit_code
-
-    if apply_split_proposal:
-        index = index_specs(specs)
-        node = index.get(str(target_spec).strip())
-        if node is None:
-            print(f"Spec not found: {target_spec}", file=sys.stderr)
-            return 1
-
-        target_authorization = project_workspace_target_authorization_for_node(node)
-        if not target_authorization["authorized"]:
-            print_project_workspace_target_authorization_error(target_authorization)
-            return 1
-
-        print(f"Selected spec node: {node.id} — {node.title}")
-        return _apply_split_proposal(node=node, specs=specs)
-
-    if target_spec:
-        index = index_specs(specs)
-        node = index.get(str(target_spec).strip())
-        if node is None:
-            print(f"Spec not found: {target_spec}", file=sys.stderr)
-            return 1
-        if str(node.data.get("kind", "")).strip() != "spec":
-            print(f"Explicit target is not a spec node: {target_spec}", file=sys.stderr)
-            return 1
-
-        target_authorization = project_workspace_target_authorization_for_node(node)
-        if not target_authorization["authorized"]:
-            print_project_workspace_target_authorization_error(target_authorization)
-            return 1
-
-        selected_by_rule = {
-            "selection_mode": "explicit_target_refine",
-            "operator_target": node.id,
-            "sort_order": policy_lookup("selection_priorities.explicit_target_sort_order"),
-            "status_filter": sorted(WORKABLE_STATUSES),
-            "dependency_required_statuses": sorted(READY_DEP_STATUSES),
-        }
-        selected_by_rule.update(
-            _operator_selection_fields(
-                operator_note, operator_request_context, mutation_budget, run_authority
-            )
-        )
-        selected_by_rule["execution_profile"] = resolve_execution_profile_name(
-            requested_profile=execution_profile,
-            run_authority=run_authority,
-            operator_target=True,
-        )
-        print(f"Selected spec node: {node.id} — {node.title}")
-        try:
-            preflight_errors = child_materialization_preflight_errors(
-                node=node,
-                specs=specs,
-                operator_target=True,
-                operator_note=operator_note,
-                run_authority=run_authority,
-            )
-        except RuntimeError as exc:
-            if not is_spec_id_allocation_error(exc):
-                raise
-            print(str(exc), file=sys.stderr)
-            return 1
-        if preflight_errors:
-            for error in preflight_errors:
-                print(error, file=sys.stderr)
-            return 1
-
-        if dry_run:
-            return _preview_refinement(
-                node,
-                selected_by_rule,
-                lambda: build_prompt(
-                    node,
-                    operator_target=True,
-                    operator_note=operator_note,
-                    mutation_budget=mutation_budget,
-                    run_authority=run_authority,
-                    supervisor_prompt_overlay=supervisor_prompt_overlay,
-                ),
-            )
-
-        target_timeout = child_timeout_seconds
-        if target_timeout is None and is_seed_like_spec(node.data):
-            target_timeout = ROOT_REFACTOR_TIMEOUT_SECONDS
-
-        process_kwargs: dict[str, Any] = {
-            "node": node,
-            "specs": specs,
-            "executor": executor,
-            "auto_approve": auto_approve,
-            "operator_target": True,
-            "operator_note": operator_note,
-            "mutation_budget": mutation_budget,
-            "run_authority": run_authority,
-            "execution_profile": execution_profile,
-            "child_model": child_model,
-            "child_timeout_seconds": target_timeout,
-        }
-        if callable_supports_keyword(_process_one_spec, "operator_request_context"):
-            process_kwargs["operator_request_context"] = operator_request_context
-        if callable_supports_keyword(_process_one_spec, "supervisor_prompt_overlay"):
-            process_kwargs["supervisor_prompt_overlay"] = supervisor_prompt_overlay
-        if callable_supports_keyword(_process_one_spec, "verbose"):
-            process_kwargs["verbose"] = verbose
-        process_result = _process_one_spec_with_recoverable_retry(process_kwargs)
-        if isinstance(process_result, tuple):
-            exit_code, _outcome, _completion_status, _gate_state = process_result
-            return exit_code
-        return int(process_result)
-
-    ordinary = _OrdinaryPass(
+    refinement = _RefinementPass(
         executor=executor,
         auto_approve=auto_approve,
         execution_profile=execution_profile,
@@ -59842,6 +59838,22 @@ def main(
         supervisor_prompt_overlay=supervisor_prompt_overlay,
         verbose=verbose,
     )
+    if target_spec:
+        target = _TargetedPass(
+            refinement=refinement,
+            operator_note=operator_note,
+            operator_request_context=operator_request_context,
+            mutation_budget=mutation_budget,
+            run_authority=run_authority,
+        )
+        return target.run(
+            specs,
+            target_spec=target_spec,
+            split_proposal=split_proposal,
+            apply_split_proposal=apply_split_proposal,
+            dry_run=dry_run,
+        )
+
     if loop:
         print(f"Starting autonomous loop mode (max_iterations={max_iterations})")
         succeeded = 0
@@ -59876,7 +59888,7 @@ def main(
             )
             print(f"{'=' * 60}")
 
-            exit_code, outcome, completion_status, gate_state = ordinary.execute(
+            exit_code, outcome, completion_status, gate_state = refinement.execute(
                 node, specs, refactor_work_item
             )
 
@@ -59901,7 +59913,7 @@ def main(
         print(f"\nLoop summary: {succeeded} succeeded, {progressed} progressed, {failed} failed")
         return 0
 
-    return ordinary.run_once(specs, dry_run=dry_run, dry_run_selector=dry_run_selector)
+    return refinement.run_once(specs, dry_run=dry_run, dry_run_selector=dry_run_selector)
 
 
 if __name__ == "__main__":
@@ -60820,7 +60832,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--apply-split-proposal",
         action="store_true",
-        help="Apply an approved split_oversized_spec proposal for --target-spec",
+        help="Apply an approved split for --target-spec (incompatible with --dry-run)",
     )
     args = parser.parse_args()
     if ontology_mode:
