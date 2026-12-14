@@ -1,0 +1,58 @@
+id: ZEU-SPEC-0041
+title: Demo house resource progression
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T06:37:00Z'
+updated_at: '2026-11-30T06:37:00Z'
+relates_to:
+- ZEU-SPEC-0032
+inputs:
+- docs/evidence/housing-evolution-specgraph.md
+outputs:
+- specs/nodes/ZEU-SPEC-0041.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0041.yaml
+prompt: Allow the demo to show house evolution through resources already available in the game.
+acceptance:
+- Existing food, water and culture requirements remain in force; fleece opens level three and fleece plus
+  oil opens level four.
+- Housing progression preserves its existing timing and old replays retain their former eligibility rules.
+acceptance_evidence:
+- criterion: Existing food, water and culture requirements remain in force; fleece opens level three and
+    fleece plus oil opens level four.
+  evidence: ZEU-DEMO-HOUSE-001 and ZEU-DEMO-HOUSE-SCN-001.
+- criterion: Housing progression preserves its existing timing and old replays retain their former eligibility
+    rules.
+  evidence: ZEU-DEMO-HOUSE-002 and ZEU-DEMO-HOUSE-SCN-002.
+specification:
+  rules:
+    ZEU-DEMO-HOUSE-001: The demo uses the existing level zero through two requirements. With those requirements
+      met, fleece enables level three and fleece together with oil enables level four. The inspector reports
+      the first missing resource. Additional culture categories and appeal are not prerequisites in the
+      demo.
+    ZEU-DEMO-HOUSE-002: Existing transition timing applies. New cities use the demo eligibility policy
+      from tick one. Old saves migrate at the saved tick without changing the house at load. Historical
+      replays use the old eligibility policy; new replays record and validate the last old-policy tick.
+  bdd_scenarios:
+  - id: ZEU-DEMO-HOUSE-SCN-001
+    scenario: Resources unlock visible demo stages
+    steps:
+    - Given an occupied level two house with food, water, culture and fleece
+    - When it remains eligible for one game day
+    - Then it becomes level three and reports oil as the missing requirement
+    - When it receives oil and remains eligible for another game day
+    - Then it becomes level four
+  - id: ZEU-DEMO-HOUSE-SCN-002
+    scenario: Eligibility policy migration
+    steps:
+    - Given an older save and an older replay
+    - When the save is loaded and the replay is run
+    - Then the save changes eligibility only after the saved tick and the replay retains its historical
+      eligibility
+    - And a replay of the migrated city preserves the cutover
+  source_provenance:
+    decision: Owner-approved demo adaptation; no claim of original-game parity.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0-or-later, buildings/esmallhouse.cpp
+      eSmallHouse::updateLevel. The source requires additional culture and appeal and introduces oil at
+      level five. Original executable behavior is unverified.

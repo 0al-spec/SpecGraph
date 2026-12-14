@@ -1,0 +1,115 @@
+id: ZEU-SPEC-0058
+title: Keep city simulation and expensive calculations off the UI executor
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T07:21:30Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0003
+- ZEU-SPEC-0007
+- ZEU-SPEC-0015
+- ZEU-SPEC-0054
+inputs:
+- docs/evidence/background-city-computation.md
+outputs:
+- specs/nodes/ZEU-SPEC-0058.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0058.yaml
+prompt: Keep city computation responsive while preserving authoritative command order and deterministic
+  simulation.
+acceptance:
+- City simulation runs outside the UI executor and serializes committed mutations.
+- Expensive separable jobs run in the background over immutable inputs identified by their dependencies.
+- Authoritative decisions use a defined logical boundary and are reproducible despite different worker
+  timing.
+- Published views remain coherent, and pause or city replacement handles pending work explicitly.
+- City setup and persistence preparation keep expensive synchronous work off the UI executor.
+acceptance_evidence:
+- criterion: City simulation runs outside the UI executor and serializes committed mutations.
+  evidence: ZEU-BG-CITY-001 and ZEU-BG-CITY-SCN-001 define the planned acceptance check.
+- criterion: Expensive separable jobs run in the background over immutable inputs identified by their
+    dependencies.
+  evidence: ZEU-BG-CITY-002 and ZEU-BG-CITY-SCN-002 define the planned acceptance check.
+- criterion: Authoritative decisions use a defined logical boundary and are reproducible despite different
+    worker timing.
+  evidence: ZEU-BG-CITY-003 and ZEU-BG-CITY-SCN-003 define the planned acceptance check.
+- criterion: Published views remain coherent, and pause or city replacement handles pending work explicitly.
+  evidence: ZEU-BG-CITY-004 and ZEU-BG-CITY-SCN-004 define the planned acceptance check.
+- criterion: City setup and persistence preparation keep expensive synchronous work off the UI executor.
+  evidence: ZEU-BG-CITY-005 and ZEU-BG-CITY-SCN-005 define the planned acceptance check.
+specification:
+  status_note: Proposed architecture contract for owner review. Scenarios describe future verification.
+  rules:
+    ZEU-BG-CITY-001: Runtime owns the authoritative city and executes simulation steps and committed city
+      commands off the UI executor as ordered transitions. Observers receive complete state. The UI submits
+      intents and performs presentation and platform-affine work. Moving a calculation off the UI executor
+      preserves accepted pause, command ordering, atomicity and persistence rules.
+    ZEU-BG-CITY-002: Expensive separable jobs, including appeal, route planning and derived spatial or
+      presentation data, work from immutable inputs. Each request identifies the city generation and the
+      relevant dependency revision. Workers return data only. The receiving owner decides if the result
+      is still applicable. Superseded advisory jobs may be coalesced or cancelled. The coordinator bounds
+      concurrent work so queued requests cannot indefinitely starve game input or the simulation.
+    ZEU-BG-CITY-003: An authoritative consumer applies only a result for the input and logical boundary
+      prescribed by its policy. An early response waits for that boundary. A late response can delay the
+      dependent transition without blocking the UI executor or granting permission to commit it with stale
+      data. Completion order alone never picks a winning command or changes a recorded decision. Equivalent
+      ordered input and logical time produce the same authoritative outcome across worker schedules, saves
+      and replay.
+    ZEU-BG-CITY-004: Publish each result as a coherent version. An advisory view may retain the last complete
+      result for that city while current work is pending. Switching or replacing a city invalidates pending
+      results from its previous generation. A paused city can flush already authorized commands and publish
+      matching derived results without advancing its logical clock. This rule applies to computation during
+      an active app session. Platform lifecycle rules still control what happens when the app leaves the
+      foreground.
+    ZEU-BG-CITY-005: Profile startup and map switches first. Run expensive initial terrain and city construction,
+      save decoding or encoding, and application-owned blocking file work outside the UI executor. City
+      setup publishes a complete initialized city for the latest load or new-game request. While preparation
+      is pending, the UI can show progress and handle input. Save and replay semantics remain those of
+      the existing engine.
+  bdd_scenarios:
+  - id: ZEU-BG-CITY-SCN-001
+    scenario: Process ordered commands without occupying the UI executor
+    steps:
+    - Given a city with an instrumented transition blocked on a test-controlled background barrier
+    - When the client submits two ordered commands and the UI executes a scheduled input event
+    - Then the event is serviced while the transition remains pending
+    - When the barrier is released
+    - Then both commands complete in order with no partially committed state exposed
+  - id: ZEU-BG-CITY-SCN-002
+    scenario: Newest advisory input wins despite out-of-order completion
+    steps:
+    - Given two route or appeal requests with different revisions of their dependencies
+    - When the newer worker completes first and the older worker completes later
+    - Then only the current revision can replace the advisory result
+    - And the workers have performed no world mutations
+  - id: ZEU-BG-CITY-SCN-003
+    scenario: Worker timing cannot change authoritative replay
+    steps:
+    - Given the same recorded city inputs replayed with different worker completion orders
+    - When the engine applies each required calculation at its declared logical decision point
+    - Then the committed outcomes and logical histories agree
+    - And a late worker does not make the engine accept stale data
+  - id: ZEU-BG-CITY-SCN-004
+    scenario: Publish a paused city's result and reject previous-city results
+    steps:
+    - Given two pending derived results and a paused city with an authorized command to flush
+    - When the current result for the committed command completes
+    - Then the adopted view updates without advancing the logical tick
+    - When the player switches to another city and the old city's result completes
+    - Then the new city's published view does not contain the old result
+  - id: ZEU-BG-CITY-SCN-005
+    scenario: An obsolete new-city request cannot overwrite the player's later choice
+    steps:
+    - Given a slow initial map generation request held behind a test-controlled worker barrier
+    - When the client processes another input and the player chooses a different saved city
+    - Then the UI remains operable and can publish the newer fully loaded city
+    - When the old generation completes
+    - Then it cannot replace the newer city
+  source_provenance:
+    decision: Owner requested background calculations across Zeusus. This proposal extends the accepted
+      renderer-independent Runtime boundary and gives background jobs explicit freshness and determinism
+      rules.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, uses scheduled background
+      jobs for appeal calculation and pathfinding. The proposed Zeusus policy preserves its own state
+      ownership and replay guarantees.

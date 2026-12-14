@@ -1,0 +1,93 @@
+id: ZEU-SPEC-0053
+title: Build and remove civic decorations
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T06:37:14Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0003
+- ZEU-SPEC-0005
+- ZEU-SPEC-0017
+- ZEU-SPEC-0028
+- ZEU-SPEC-0052
+inputs:
+- docs/evidence/city-beautification-specgraph.md
+outputs:
+- specs/nodes/ZEU-SPEC-0053.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0053.yaml
+prompt: Specify civic decorations as player-built city objects with costs, footprints, lifecycle and persistence.
+acceptance:
+- Each offered decoration has a catalog definition and a quoted construction cost.
+- Construction revalidates the full footprint and commits occupation and payment together.
+- Ordinary demolition removes the complete decoration and its effect once.
+- Save and replay preserve decorations and the outcomes of historical commands.
+acceptance_evidence:
+- criterion: Each offered decoration has a catalog definition and a quoted construction cost.
+  evidence: ZEU-DECOR-001 and ZEU-DECOR-SCN-001 define the planned headless acceptance check.
+- criterion: Construction revalidates the full footprint and commits occupation and payment together.
+  evidence: ZEU-DECOR-002 and ZEU-DECOR-SCN-002 define the planned headless acceptance check.
+- criterion: Ordinary demolition removes the complete decoration and its effect once.
+  evidence: ZEU-DECOR-003 and ZEU-DECOR-SCN-003 define the planned headless acceptance check.
+- criterion: Save and replay preserve decorations and the outcomes of historical commands.
+  evidence: ZEU-DECOR-004 and ZEU-DECOR-SCN-004 define the planned headless acceptance check.
+specification:
+  status_note: Proposed product contract for owner review. Scenarios describe future tests.
+  rules:
+    ZEU-DECOR-001: A civic decoration definition supplies a stable content key, footprint, drachma cost,
+      terrain eligibility and any appeal profile. The first catalog proposes Park (1 by 1), Bench (1 by
+      1), Flower Garden (2 by 2) and Gazebo (2 by 2). They are single-command purchases with no staffing,
+      road-access or ongoing supply requirement. Existing catalog and quote rules govern availability
+      and payment.
+    ZEU-DECOR-002: Use ordinary placement and composite-command rules. Initial decorations require clear,
+      flat, same-level land across the footprint. A building, road, other occupying object, water or a
+      protected cell cannot be overwritten by ordinary decoration placement. Failed affordability or invalid
+      placement leaves treasury, occupancy and appeal unchanged. A successful command occupies the complete
+      footprint under one stable entity identity and charges the confirmed cost once.
+    ZEU-DECOR-003: Civic decorations are building-like demolition targets identified by entity ID. Selecting
+      any occupied cell addresses the same decoration. Apply existing eligibility, deduplication, freshness
+      and all-or-none rules. Successful demolition releases the entire footprint and removes the garden
+      from the authoritative appeal source set in the same committed action. ZEU-SPEC-0054 governs the
+      background publication. This feature grants no additional refund.
+    ZEU-DECOR-004: Persist the definition key, placed entity identity and footprint through the existing
+      world and catalog compatibility contracts. A compatible older city with no decoration entities opens
+      without newly created decoration effects. Replays use their recorded catalog and rules. A saved
+      decoration retains its identity and has exactly one contribution after loading.
+  bdd_scenarios:
+  - id: ZEU-DECOR-SCN-001
+    scenario: Place a decoration quoted by the catalog
+    steps:
+    - Given an available Flower Garden, enough drachmas and a clear flat 2 by 2 lot
+    - When the player confirms its quoted construction
+    - Then the completed garden occupies four cells under one identity and the quote is charged once
+  - id: ZEU-DECOR-SCN-002
+    scenario: Reject placement without partial occupation or charge
+    steps:
+    - Given a 2 by 2 garden preview and one cell occupied by a road
+    - When the player confirms placement
+    - Then the road remains and no garden is created
+    - And the treasury and appeal field are unchanged
+    - When the player tries on a valid lot without enough drachmas
+    - Then no occupation, charge or appeal change is committed
+  - id: ZEU-DECOR-SCN-003
+    scenario: Remove a multi-cell decoration once
+    steps:
+    - Given a completed garden with a contribution to nearby appeal
+    - When an area demolition selects two cells of its footprint
+    - Then one target is committed and all garden cells are released
+    - And the next matching appeal result excludes the garden and retains other contributions
+  - id: ZEU-DECOR-SCN-004
+    scenario: Round trip and compatible historical city
+    steps:
+    - Given a saved city with a garden and a historical replay from before the decoration catalog
+    - When the save is loaded and the historical replay runs
+    - Then the garden keeps its identity and contributes once in the loaded city
+    - And the historical replay reproduces its recorded world without introducing decorations
+  source_provenance:
+    decision: Proposed Zeusus adaptation of player-built aesthetics using existing placement and demolition
+      boundaries.
+    source: eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0. ePark and eAestheticsBuilding constructors
+      establish the listed footprints. eDifficulty gives difficulty-adjusted base prices; Zeusus prices
+      remain a balance item. Ordinary eZeus placement rejects occupied targets and ordinary demolition
+      charges a difficulty-scaled fee. See the follow-up source trace for the executable call paths.

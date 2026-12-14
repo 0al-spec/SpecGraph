@@ -1,0 +1,69 @@
+id: ZEU-SPEC-0046
+title: Sheep placement plots
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T07:29:00Z'
+updated_at: '2026-11-30T07:29:00Z'
+relates_to:
+- ZEU-SPEC-0039
+- ZEU-SPEC-0043
+inputs:
+- docs/evidence/fertile-field-edge.md
+outputs:
+- specs/nodes/ZEU-SPEC-0046.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0046.yaml
+prompt: Adopt the eZeus sheep purchase plot while retaining mobile animals and old save compatibility.
+acceptance:
+- Buying a sheep checks and reserves a clear buildable 1 by 2 plot with at least one fertile cell and
+  available flock capacity.
+- The sheep can roam while its plot remains occupied; save, replay and demolition preserve or release
+  its plot.
+acceptance_evidence:
+- criterion: Buying a sheep checks and reserves a clear buildable 1 by 2 plot with at least one fertile
+    cell and available flock capacity.
+  evidence: ZEU-SHEEP-PLOT-001 and ZEU-SHEEP-PLOT-SCN-001 and 002.
+- criterion: The sheep can roam while its plot remains occupied; save, replay and demolition preserve
+    or release its plot.
+  evidence: ZEU-SHEEP-PLOT-002 and ZEU-SHEEP-PLOT-SCN-003.
+specification:
+  status_note: The stationary-plot behavior below describes historical compatibility only. ZEU-SPEC-0047
+    supersedes permanent reservation for current cities while retaining the two-cell spawn assessment.
+  rules:
+    ZEU-SHEEP-PLOT-001: A newly purchased sheep requires a clear buildable plot of one column and two
+      rows with at least one fertile cell. Existing flock-capacity rules still apply. The player previews
+      both cells and all normal restrictions apply independently to each. Existing sheep without a recorded
+      plot remain valid.
+    ZEU-SHEEP-PLOT-002: The purchase plot remains occupied while the sheep roams and is released on demolition.
+      Its identity and pasture persist in save and replay. The agricultural command-sequence cutover preserves
+      old replay behavior and new placement rules start at the next command, including while paused.
+  bdd_scenarios:
+  - id: ZEU-SHEEP-PLOT-SCN-001
+    scenario: A sheep can use a mixed fertile plot
+    steps:
+    - Given an available sheep capacity and two clear buildable cells with one fertile cell
+    - When a sheep is purchased at that plot
+    - Then the purchase succeeds and the two-cell plot remains reserved
+    - And its saved city can be restored
+  - id: ZEU-SHEEP-PLOT-SCN-002
+    scenario: A blocked second cell rejects a sheep
+    steps:
+    - Given an available sheep capacity and a second plot cell blocked by a road or building
+    - When placement is assessed
+    - Then the sheep purchase is rejected without a charge
+  - id: ZEU-SHEEP-PLOT-SCN-003
+    scenario: A roaming sheep retains and releases its plot
+    steps:
+    - Given a purchased sheep that has moved away from its plot
+    - When another structure is placed over its original plot
+    - Then placement is rejected
+    - When the sheep is demolished
+    - Then its plot is available for placement again
+    - And save and replay preserve the same result
+  source_provenance:
+    decision: Owner requested eZeus agricultural logic. The plot is adapted to Zeusus mobile animal state;
+      historical sheep stay valid.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0-or-later, engine/egameboard.cpp
+      buildAnimal and buildings/eanimalbuilding.cpp. The game creates a 1 by 2 animal building and separate
+      mobile animal. Original executable behavior is unverified.

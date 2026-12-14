@@ -1,0 +1,500 @@
+id: ZEU-SPEC-0004
+title: World-Space Placement Draft and Preview
+kind: spec
+created_at: '2026-09-24T09:30:00Z'
+updated_at: '2026-10-05T08:06:11Z'
+status: frozen
+maturity: 1.0
+inputs:
+- .specgraph/placement-preview-intent.md
+- specs/nodes/ZEU-SPEC-0002.yaml
+- specs/nodes/ZEU-SPEC-0003.yaml
+- specs/nodes/ZEU-SPEC-0005.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0004.yaml
+allowed_paths:
+- .specgraph/placement-preview-intent.md
+- specs/nodes/ZEU-SPEC-0004.yaml
+acceptance:
+- An uncommitted placement draft is shown as the asset-based model for its selected definition, positioned
+  in world space and rendered in the ordinary world scene/render loop rather than as a screen-space overlay;
+  it remains visible while unpaused simulation ticks advance.
+- The engine owns authoritative placement eligibility and reevaluates the current candidate against current
+  authoritative world and rules state whenever the candidate or a relevant input changes; while a complete
+  composition assessment is pending the selected location and draft remain visible, but no leaf is labeled
+  valid and confirmation is unavailable. A complete result is bound to the candidate and input revisions
+  that produced it, identifies affected cells and stable rejection reasons, and is published only if those
+  revisions still match; stale results are discarded, an irrelevant tick alone does not make a result
+  stale, and a stale displayed result never authorizes confirmation.
+- A draft has only transient presentation/request identity and no persistent EntityID; before acceptance
+  it changes no occupancy, road/structure walkability, actor movement or pathfinding, collision, resources,
+  workers, services, RNG, simulation updates, save data, or replay log.
+- A composite draft is an ordered sequence of proposed placement leaves; eligibility uses the complete-footprint
+  and ordered transaction-view contract in ZEU-SPEC-0003 and ZEU-SPEC-0005. Assessment covers the complete
+  composition before any validity is exposed; a current valid complete result submits one composed root,
+  which is revalidated against current authoritative state atomically at application before commit.
+- Canceling or replacing a draft removes its presentation projection and creates no world command or entity;
+  successful confirmation replaces the ghost with committed world entities only after the root is accepted,
+  while rejection leaves no partial world mutation.
+- A read-only engine assessment may expose an optional total quotedCost only when it is bound to the exact
+  candidate and input-state revision and is current, valid, and effectful. The quote charges each newly
+  effectful footprint once and assigns zero cost to complementary already-satisfied leaves. The UI renders
+  the engine quote without recomputing it from geometry or definition unit cost; the quote is informational,
+  reserves nothing, and confirmation revalidates against current authoritative state.
+acceptance_evidence:
+- criterion: An uncommitted placement draft is shown as the asset-based model for its selected definition,
+    positioned in world space and rendered in the ordinary world scene/render loop rather than as a screen-space
+    overlay; it remains visible while unpaused simulation ticks advance.
+  evidence: specification.world_space_projection defines asset resolution, world transforms and render-loop
+    ownership, excludes screen-space overlay placement, and keeps the draft visible across advancing ticks.
+- criterion: The engine owns authoritative placement eligibility and reevaluates the current candidate
+    against current authoritative world and rules state whenever the candidate or a relevant input changes;
+    while a complete composition assessment is pending the selected location and draft remain visible,
+    but no leaf is labeled valid and confirmation is unavailable. A complete result is bound to the candidate
+    and input revisions that produced it, identifies affected cells and stable rejection reasons, and
+    is published only if those revisions still match; stale results are discarded, an irrelevant tick
+    alone does not make a result stale, and a stale displayed result never authorizes confirmation.
+  evidence: specification.eligibility_assessment binds the complete result to evaluated candidate and
+    input revisions, retains the selected draft while pending without labeling leaves valid or enabling
+    confirmation, publishes only matching revisions, discards stale results, requires per-cell outcomes,
+    and states that stale results cannot authorize confirmation; ZEU-PREVIEW-015 and ZEU-PREVIEW-016 exercise
+    pending visibility, absence of validity or command, and current-revision publication.
+- criterion: A draft has only transient presentation/request identity and no persistent EntityID; before
+    acceptance it changes no occupancy, road/structure walkability, actor movement or pathfinding, collision,
+    resources, workers, services, RNG, simulation updates, save data, or replay log.
+  evidence: specification.draft_identity and specification.precommit_isolation explicitly prohibit persistent
+    entity allocation and each listed authoritative side effect before acceptance.
+- criterion: A composite draft is an ordered sequence of proposed placement leaves; eligibility uses the
+    complete-footprint and ordered transaction-view contract in ZEU-SPEC-0003 and ZEU-SPEC-0005. Assessment
+    covers the complete composition before any validity is exposed; a current valid complete result submits
+    one composed root, which is revalidated against current authoritative state atomically at application
+    before commit.
+  evidence: specification.composite_draft assesses the complete ordered composition before exposing validity,
+    delegates complete footprint and transaction view to the referenced contracts, submits one composed
+    root from a current valid result, and revalidates that root atomically against current state at application;
+    ZEU-PREVIEW-017 rejects partial or differently ordered assessments as authorization for the current
+    root.
+- criterion: Canceling or replacing a draft removes its presentation projection and creates no world command
+    or entity; successful confirmation replaces the ghost with committed world entities only after the
+    root is accepted, while rejection leaves no partial world mutation.
+  evidence: specification.lifecycle defines cancel, replace, confirm, accepted replacement, and rejected-root
+    behavior; bdd_scenarios exercise those transitions.
+- criterion: A read-only engine assessment may expose an optional total quotedCost only when it is bound
+    to the exact candidate and input-state revision and is current, valid, and effectful. The quote charges
+    each newly effectful footprint once and assigns zero cost to complementary already-satisfied leaves.
+    The UI renders the engine quote without recomputing it from geometry or definition unit cost; the
+    quote is informational, reserves nothing, and confirmation revalidates against current authoritative
+    state.
+  evidence: specification.quote_contract permits optional total quotedCost only for the exact candidate
+    and input-state revision when current, valid, and effectful; defines once-per-footprint charging and
+    zero cost for complementary already-satisfied leaves; requires the UI to render the engine quote without
+    deriving it from geometry or definition unit cost; and states the quote reserves nothing and commit
+    revalidates current authoritative state, as exercised by ZEU-PREVIEW-018 through ZEU-PREVIEW-020.
+prompt: Specify only the transient placement-draft assessment and world-space presentation contract. Preserve
+  the user-directed rules that previews use actual definition assets in the world render loop, persist
+  while unpaused simulation ticks advance, and have no persistent EntityID or gameplay/save/replay/RNG
+  effects before command acceptance. The engine reevaluates candidate eligibility against current authoritative
+  state whenever candidate or relevant state changes; composite drafts use ordered leaves and the complete
+  footprint/transaction-view rules in ZEU-SPEC-0003 and ZEU-SPEC-0005, with atomic revalidation at confirmation.
+  Treat eZeus HEAD 474a96206278293dbd9cde6d506b5570934f8acf as GPL-3.0 comparative code evidence only,
+  including its shared RNG preview-constructor hazard. Do not change ZEU-SPEC-0003, implement runtime
+  code, or claim original-Zeus compatibility.
+specification:
+  objective: Define the lifecycle and authority boundary for transient placement drafts whose model is
+    projected into the rendered world.
+  scope:
+    in:
+    - Candidate identity, ordered composite draft contents, and draft lifecycle through cancel or confirmation.
+    - Engine-owned placement assessment against current authoritative state and rules.
+    - Asset-based world-space preview projection in the normal scene render loop, including persistence
+      across unpaused ticks.
+    - Explicit absence of authoritative world side effects until successful command acceptance.
+    - Provenance-bounded comparison with eZeus preview construction and validation.
+    out:
+    - Renderer-specific camera, hit testing, pointer sampling, and screen-to-world conversion.
+    - Gameplay rule implementation beyond existing referenced placement contracts.
+    - Save format or replay format changes; drafts are excluded from both.
+    - Claims of original-Zeus compatibility or reuse of eZeus code/assets.
+  draft_identity:
+    candidate_fields:
+    - definition_id
+    - origin_cell
+    - orientation
+    - complete_footprint
+    - visual_key
+    - transient_request_token
+    persistent_entity_id_allocated: false
+    token_is_authoritative_entity_identity: false
+  lifecycle:
+    transitions:
+    - create_candidate
+    - move_or_rotate_candidate
+    - refresh_assessment
+    - cancel_or_replace_candidate
+    - submit_confirmation
+    draft_visible_while_unpaused_ticks_advance: true
+    candidate_or_relevant_state_change_refreshes_assessment: true
+    confirmation_revalidates_against_current_authoritative_state: true
+    accepted_confirmation_effect: replace_projection_with_committed_entities_after_root_commit
+    rejected_confirmation_effect: retain_or_mark_candidate_invalid_without_world_mutation
+    cancel_or_replace_effect: remove_projection_without_command_or_entity
+  world_space_projection:
+    projection_owner: renderer_or_presentation_adapter
+    model_source: asset_catalog_resolved_from_definition_visual_key
+    coordinate_space: world
+    render_path: ordinary_world_scene_render_loop
+    screen_space_overlay: false
+    follows_world_transform_and_scene_depth: true
+    presentation_state_comes_from: engine_placement_assessment
+    engine_imports_renderer_framework: false
+  eligibility_assessment:
+    authority: simulation_engine
+    world_basis: current_authoritative_world_state_and_rules
+    freshness_revision: placement_relevant_inputs_not_general_simulation_tick
+    refresh_on:
+    - candidate_definition_origin_orientation_or_composition_change
+    - relevant_authoritative_world_state_change
+    - relevant_placement_rule_or_catalog_revision_change
+    result:
+      root_status: valid_or_invalid
+      composite_status_covers_complete_ordered_composition: true
+      individual_leaf_validity_exposed_before_complete_result: false
+      affected_cells_and_stable_reasons: required
+      evaluated_world_and_rules_revision: required
+      evaluated_candidate_revision: required
+    composite_async_publication:
+      pending_scope: complete_composition
+      selected_location_and_draft_remain_visible: true
+      pending_exposes_individual_leaf_validity: false
+      pending_enables_confirmation: false
+      publish_only_when_candidate_and_relevant_world_input_revisions_match_latest: true
+      discard_stale_results: true
+      current_valid_complete_result_submits_one_composed_root: true
+    freshness:
+      result_is_bound_to_candidate_and_input_revisions: true
+      input_change_marks_result_stale_until_reevaluated: true
+      tick_without_placement_input_change_keeps_result_current: true
+      stale_result_may_remain_visible_as_last_known_assessment: true
+      stale_result_authorizes_confirmation: false
+    assessment_is_commit_authorization: false
+    confirmation_validation:
+      use_current_authoritative_world_and_rules_state: true
+      ignore_prior_assessment_as_commit_authorization: true
+      revalidate_complete_root_at_application_boundary: true
+  composite_draft:
+    leaves: ordered_proposed_placement_commands
+    eligibility_contracts:
+    - ZEU-SPEC-0003
+    - ZEU-SPEC-0005
+    validation_view: authoritative_state_plus_ordered_prior_leaf_planned_effects
+    validate_complete_footprints_before_commit: true
+    any_invalid_leaf_rejects_entire_root: true
+    assess_complete_composition_before_exposing_validity: true
+    confirmation_emits_one_root_only_from_current_valid_complete_result: true
+    application_revalidates_every_member_atomically_under_current_authoritative_state: true
+    partial_commit: forbidden
+  quote_contract:
+    assessment_is_read_only: true
+    optional_total_field: quotedCost
+    expose_only_when:
+      exact_candidate_and_input_state_revision_binding: true
+      assessment_current: true
+      assessment_valid: true
+      assessment_effectful: true
+    charge_each_newly_effectful_footprint_once: true
+    complementary_already_satisfied_leaf_cost: 0
+    ui_renders_engine_quote: true
+    ui_recomputes_from_geometry_or_definition_unit_cost: false
+    informational_only: true
+    reserves_resources: false
+    confirmation_revalidates_current_authoritative_state: true
+  precommit_isolation:
+    occupies_cells: false
+    changes_road_or_structure_walkability: false
+    changes_actor_movement_pathfinding_or_collision: false
+    consumes_or_reserves_resources_workers_or_services: false
+    consumes_shared_or_world_rng: false
+    causes_simulation_updates: false
+    included_in_save_data: false
+    included_in_replay_log: false
+    allocates_persistent_entity_ids: false
+    effects_begin_only_after_accepted_command_commit: true
+  bdd_scenarios:
+  - id: ZEU-PREVIEW-001
+    scenario: Show an asset-based world-space preview
+    steps:
+    - Given a valid building candidate and an unchanged authoritative world
+    - When the renderer presents the candidate
+    - Then its asset-based model appears at the candidate world transform in the ordinary scene render
+      loop
+    - And the authoritative world state remains unchanged
+  - id: ZEU-PREVIEW-002
+    scenario: Reject a candidate with a blocked interior footprint cell
+    steps:
+    - Given a candidate whose complete footprint contains one blocked interior cell
+    - When the engine evaluates the candidate
+    - Then the preview is marked invalid with that cell and a stable reason
+    - And confirmation applies no leaf and changes no world state
+  - id: ZEU-PREVIEW-003
+    scenario: Preserve a road draft without changing traversal
+    steps:
+    - Given a cell that is not traversable and an uncommitted road draft on that cell
+    - When the simulation advances and an actor plans a route
+    - Then the draft remains visible in world space
+    - And the cell remains non-traversable and the route is unchanged by the draft
+  - id: ZEU-PREVIEW-004
+    scenario: Preserve a wall draft without blocking actors
+    steps:
+    - Given an uncommitted wall draft overlapping a walker's or soldier's route
+    - When the simulation advances and the actor evaluates movement and collision
+    - Then the draft remains visible in world space
+    - And it does not block the actor, change the route, or participate in collision
+  - id: ZEU-PREVIEW-005
+    scenario: Preserve a draft while unpaused simulation ticks advance
+    steps:
+    - Given an active building, road, or wall draft while the simulation is running
+    - When unpaused ticks advance
+    - Then the same draft remains visible
+    - And it contributes no occupancy, walkability, actor routing, collision, resource, worker, service,
+      RNG, save, or replay effects
+  - id: ZEU-PREVIEW-006
+    scenario: Refresh assessment after relevant world state changes
+    steps:
+    - Given an active draft and a relevant authoritative world or placement-rule revision change
+    - When the engine publishes the changed state
+    - Then eligibility is reevaluated against that current state
+    - And the result does not depend on renderer frame cadence
+  - id: ZEU-PREVIEW-007
+    scenario: Revalidate a composite draft atomically on confirmation
+    steps:
+    - Given an ordered composite draft with multiple placement leaves
+    - When the engine evaluates and the player confirms it
+    - Then every complete footprint is checked using prior planned leaf effects
+    - And the whole root is revalidated against current authoritative state before any commit
+  - id: ZEU-PREVIEW-008
+    scenario: Reject a composite draft when a later leaf conflicts
+    steps:
+    - Given a composite draft whose later leaf overlaps or conflicts with an earlier planned leaf
+    - When the transaction view rejects that later leaf
+    - Then the entire root is rejected
+    - And no leaf or partial footprint is committed
+  - id: ZEU-PREVIEW-009
+    scenario: Cancel or replace an active draft
+    steps:
+    - Given an active draft
+    - When the player cancels or replaces it
+    - Then its world-space preview is removed
+    - And no command, persistent EntityID, or authoritative world effect is created
+  - id: ZEU-PREVIEW-010
+    scenario: Replace the ghost after accepted confirmation
+    steps:
+    - Given a valid draft
+    - When confirmation is accepted
+    - Then the ghost is replaced by committed entity projections only after every leaf commits
+    - And if confirmation is rejected, no partial committed entity appears
+  - id: ZEU-PREVIEW-011
+    scenario: Keep authoritative outcomes independent of preview cadence
+    steps:
+    - Given two runs with the same seed and accepted command log but different preview and renderer cadence
+    - When both runs replay the command log
+    - Then authoritative WorldState and RNG state are identical
+    - And preview creation and rendering consume no authoritative RNG values
+  - id: ZEU-PREVIEW-012
+    scenario: Evaluate a candidate without a renderer
+    steps:
+    - Given a headless engine client with no renderer
+    - When it evaluates a candidate against an authoritative revision
+    - Then it produces the eligibility result and stable reasons without loading assets
+    - And it does not import renderer frameworks
+  - id: ZEU-PREVIEW-013
+    scenario: Reject a stale preview after current-state revalidation
+    steps:
+    - Given a composite placement preview is valid against authoritative world revision A
+    - And a relevant terrain or occupancy change occurs before command application
+    - When the engine revalidates the complete root against current world revision B
+    - Then the root is rejected if the candidate is now invalid
+    - And no leaf is committed
+  - id: ZEU-PREVIEW-014
+    scenario: Keep ready placement feedback stable across irrelevant ticks
+    steps:
+    - Given an active draft with a valid assessment at the current placement-relevant input revision
+    - When unpaused simulation ticks advance without changing placement-relevant inputs
+    - Then the draft remains visible and its assessment remains current
+    - And the ready status and confirmation availability do not transiently switch to a pending state
+    - And confirmation still revalidates the candidate against current authoritative state
+  - id: ZEU-PREVIEW-015
+    scenario: Keep a selected draft visible while complete assessment is pending
+    steps:
+    - Given a selected candidate or neutral draft and a complete-composition assessment request is outstanding
+    - When the engine has not yet produced the complete assessment result
+    - Then the selected candidate or neutral draft remains visible at its world-space location
+    - And no leaf validity or placement validity is exposed
+    - And no placement command or confirmation is available
+  - id: ZEU-PREVIEW-016
+    scenario: Discard delayed assessment results for superseded placement inputs
+    steps:
+    - Given a complete assessment is pending for candidate revision A and placement-input revision A
+    - When the candidate or a relevant placement input changes to revision B before that result returns
+    - And the delayed complete result for revision A arrives
+    - Then the delayed result is discarded and cannot expose validity or authorize a command for revision
+      B
+    - When a complete assessment for the current candidate and placement-input revision B returns valid
+    - Then the current result enables submission of exactly one composed root
+  - id: ZEU-PREVIEW-017
+    scenario: Reject partial or differently ordered composition assessments
+    steps:
+    - Given the current root contains the complete ordered leaves A, B, and C
+    - When an assessment returns only leaves A and B or assesses the leaves in a different order
+    - Then that assessment is not a complete result for the current root
+    - And it exposes no validity and authorizes no placement command
+    - When a complete assessment for the current ordered leaves A, B, and C returns valid
+    - Then exactly one current composed root may be submitted
+  - id: ZEU-PREVIEW-018
+    scenario: Quote effectful footprints once in a mixed batch
+    steps:
+    - Given a current valid effectful batch with one footprint and mixed new/effectful and complementary
+      already-satisfied leaves
+    - When the read-only engine assessment provides total quotedCost for the exact candidate and input-state
+      revision
+    - Then the total charges each footprint once
+    - And complementary already-satisfied leaves contribute zero cost
+    - And the UI renders the engine quote without recomputing geometry or definition unit cost
+  - id: ZEU-PREVIEW-019
+    scenario: Withhold actionable quotes when an assessment cannot authorize effectful placement
+    steps:
+    - Given an invalid whole batch, an unknown legacy placement, a pending assessment, or a stale assessment
+    - When the UI presents placement assessment feedback
+    - Then no actionable price or quote is exposed
+    - And no quote reserves resources
+  - id: ZEU-PREVIEW-020
+    scenario: Present a no-effectful route as already built
+    steps:
+    - Given a valid route whose leaves are already satisfied and produce no effect
+    - When the current complete assessment is presented
+    - Then the route is shown as already built and not Ready
+    - And Confirm is disabled
+    - And no actionable quote is exposed
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    Zeusus_policy: authored_from_explicit_user_direction
+    source_expectation: eZeus_is_comparative_source_evidence_only
+    original_zeus_verification: none
+    implementation_evidence:
+      status: partial
+      evidence_document: ../../../docs/evidence/placement-preview-specgraph.md
+      verified_scenarios:
+      - scenario_id: ZEU-PREVIEW-002
+        test: PlacementAssessmentTests.assessmentIsReadOnlyAndExplainsBlockedCells
+        result: passed
+      - scenario_id: ZEU-PREVIEW-006
+        test: PlacementAssessmentTests.assessmentTracksWorldRevision
+        result: passed
+      - scenario_id: ZEU-PREVIEW-013
+        test: PlacementAssessmentTests.staleAssessmentCannotAuthorizePlacement
+        result: passed
+      - scenario_id: ZEU-PREVIEW-014
+        test: ZeususDemoUITests.testPlacementPreviewStaysReadyWhileSimulationRuns
+        result: passed_on_iPad_Pro_13_inch_M5_Simulator_iOS_27_0
+      runtime_test:
+        test: RuntimeCharacterizationTests.resetInvalidatesPlacementAssessment
+        result: passed
+      verification:
+        swift_tests: 106_passed
+        latest_focused_swift_tests: 14_passed
+        ios_simulator_ui_regression: 1_passed_on_iPad_Pro_13_inch_M5_iOS_27_0
+        ios_simulator_build: passed_for_iPhone_Air_Simulator
+      gaps:
+      - imported_building_asset_catalog
+      - composite_root_assessment_and_commit
+      - simulator_visual_acceptance
+  evidence_boundaries:
+    ezeus:
+      repository: eZeus
+      revision: 474a96206278293dbd9cde6d506b5570934f8acf
+      license: GPL-3.0
+      evidence_kind: limited_source_code_observation
+      observations:
+      - The board-registration lock disables building registration during the paint path; this does not
+        disable constructor side effects.
+      - Road and wall previews instantiate temporary building objects and obtain their rendered textures
+        in the ordinary world paint path.
+      - The preview path evaluates buildability and tints rendered assets green or red; the local preview
+        object is assigned a fixed seed after construction.
+      - eGameBoard::canBuildBase checks the proposed tile rectangle against current board occupancy, terrain,
+        and other build constraints.
+      - eTileBase::walkable consults the committed tile's under-building type and walkability rules.
+      - eBuilding construction calls eRand::rand for its seed before the preview later sets a fixed seed;
+        eRand uses a process-wide mt19937 state, so preview construction consumes shared RNG state.
+      source_locations:
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameBoardRegisterLock
+        lines: 183-191
+        supports: suppresses_building_registry_registration_during_preview_paint
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent road preview construction
+        lines: 3068-3070
+        supports: temporary_road_preview_object
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent wall preview construction
+        lines: 3476-3480
+        supports: temporary_wall_preview_object
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent placement validation and asset tint
+        lines: 3829-3837
+        supports: current_placement_eligibility_evaluation
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent temporary object positioning and seed override
+        lines: 3839-3850
+        supports: local_preview_object_preparation_without_footprint_registration
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent asset tint and world painting
+        lines: 3873-3889
+        supports: green_or_red_asset_preview_in_world_paint_pass
+      - file: engine/egameboard.cpp
+        symbol: eGameBoard::registerBuilding
+        lines: 1957-1968
+        supports: registration_guard_early_return
+      - file: engine/egameboard.cpp
+        symbol: eGameBoard::canBuildBase
+        lines: 3702-3742
+        supports: current_board_placement_eligibility_checks
+      - file: engine/etilebase.cpp
+        symbol: eTileBase::walkable
+        lines: 65-72
+        supports: walkability_uses_committed_under_building_type
+      - file: buildings/ebuilding.cpp
+        symbol: eBuilding::eBuilding
+        lines: 20-30
+        supports: preview_building_constructor_consumes_random_value
+      - file: erand.cpp
+        symbol: eRand::rand
+        lines: 1-15
+        supports: shared_mersenne_twister_state
+      Zeusus_adoption_boundary:
+        adopted_from_user: world_space_asset_preview_no_precommit_authoritative_effects_and_live_eligibility
+        adapted_source_observation: registry_guard_and_current_board_eligibility_are_relevant_precedents_only
+        rejected_source_behavior: preview_construction_must_not_consume_authoritative_or_shared_rng
+        source_establishes_original_zeus_behavior: false
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-24T09:30:00Z'
+  sources:
+  - .specgraph/placement-preview-intent.md
+  - eZeus@474a96206278293dbd9cde6d506b5570934f8acf GPL-3.0 source observations listed in specification.evidence_boundaries.ezeus
+  notes: Separate product spec for a world-space placement draft; the composite-command parent's renderer-independent
+    scope remains unchanged.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261019T082952Z-ZEU-SPEC-0004-78e68b3a
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner explicitly approved on 2026-10-19 in chat. Adopt bounded quote and no-op presentation
+  refinement, BDD ZEU-PREVIEW-018 through 020. Prior scenarios 001 through 017 remain unchanged. Ready
+  to place is correct before confirmation for an effectful route; Route already built applies after construction
+  or when the entire route is already satisfied. Headless 43/43 and focused GUI 1/1 passed; these are
+  implementation evidence, not a trusted Feature Passport receipt.
+last_gate_at: '2026-10-19T12:52:27.450460+00:00'

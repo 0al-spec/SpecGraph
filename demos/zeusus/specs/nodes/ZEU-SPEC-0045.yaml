@@ -1,0 +1,72 @@
+id: ZEU-SPEC-0045
+title: Visible fertile meadow terrain
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T07:20:00Z'
+updated_at: '2026-11-30T07:20:00Z'
+relates_to:
+- ZEU-SPEC-0044
+inputs:
+- docs/evidence/independent-meadows.md
+outputs:
+- specs/nodes/ZEU-SPEC-0045.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0045.yaml
+prompt: Make the authoritative fertile meadow visible as flowered ground in normal play.
+acceptance:
+- Fertile cells have a visible flowered ground treatment aligned to the authoritative fertile layer; ordinary
+  land and water are not marked.
+- The treatment works on old and new maps without changing terrain, resources or placement eligibility.
+- Fertile meadow excludes generated landscape trees, while player-planted trees remain unchanged.
+acceptance_evidence:
+- criterion: Fertile cells have a visible flowered ground treatment aligned to the authoritative fertile
+    layer; ordinary land and water are not marked.
+  evidence: ZEU-MEADOW-VIS-001 and ZEU-MEADOW-VIS-SCN-001 and 002.
+- criterion: The treatment works on old and new maps without changing terrain, resources or placement
+    eligibility.
+  evidence: ZEU-MEADOW-VIS-001 and ZEU-MEADOW-VIS-SCN-001.
+- criterion: Fertile meadow excludes generated landscape trees, while player-planted trees remain unchanged.
+  evidence: ZEU-MEADOW-VIS-003 and ZEU-MEADOW-VIS-SCN-003.
+specification:
+  rules:
+    ZEU-MEADOW-VIS-001: A ground texture shows small lilac flower clusters only on the cells identified
+      as fertile by the current authoritative world. The generated pattern is deterministic and visible
+      in normal map presentation, regardless of terrain-source version. It is presentation only and cannot
+      change gameplay state. Roads and buildings may cover the ground treatment. The flower marks have
+      organic petal shapes and irregular locations rather than solid square tiles or a visible lattice.
+    ZEU-MEADOW-VIS-003: The renderer omits generated landscape tree instances rooted in authoritative
+      fertile cells. Non-fertile cells keep their landscape trees, and player-owned trees remain unchanged.
+      This presentation rule does not alter world terrain, pathfinding, placement or save data.
+  bdd_scenarios:
+  - id: ZEU-MEADOW-VIS-SCN-001
+    scenario: Meadow flowers follow the actual fertility grid
+    steps:
+    - Given adjacent fertile and ordinary land cells in a restored or new city
+    - When the ground presentation is generated
+    - Then flower clusters appear within the fertile cell and not in its ordinary neighbor
+    - And the underlying terrain and construction rules do not change
+  - id: ZEU-MEADOW-VIS-SCN-002
+    scenario: Flowers have organic silhouettes
+    steps:
+    - Given a visible fertile meadow
+    - When its flower marks are presented at game scale
+    - Then the marks read as small flowers rather than filled squares arranged in rows
+    - And flower positions vary deterministically while staying on fertile cells
+  - id: ZEU-MEADOW-VIS-SCN-003
+    scenario: Generated woodland and fertile meadow are visually distinct
+    steps:
+    - Given generated landscape trees and an authoritative fertility mask
+    - When terrain presentation is built
+    - Then landscape trees rooted on fertile cells are omitted
+    - And landscape trees on ordinary land and player-planted trees remain
+  source_provenance:
+    decision: Owner recalls lilac flowers in the original game, requested recognizable fertile terrain,
+      and reported square marks in the first on-device result. The new art is a Zeusus adaptation using
+      no imported game sprite.
+    forest_decision: Owner requested no generated forest trees on meadow and no tree removal by moving
+      units. eZeus terrain forest and fertile are separate classes; the Zeusus visual mapping is adapted,
+      not a port.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf textures/eterraintextures.cpp
+      and textures/etiletotexture.cpp select dedicated fertile and transition terrain sprites. eZeus source
+      alone does not establish the color of original art.

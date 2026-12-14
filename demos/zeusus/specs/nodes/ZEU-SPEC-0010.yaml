@@ -1,0 +1,152 @@
+id: ZEU-SPEC-0010
+title: Non-Complementary Occupied Target Handling in Road-Stroke Ghost Preview
+kind: spec
+created_at: '2026-09-26T16:50:00Z'
+updated_at: '2026-09-26T16:50:00Z'
+status: specified
+maturity: 0.3
+refines:
+- ZEU-SPEC-0009
+inputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+- specs/nodes/ZEU-SPEC-0006.yaml
+- specs/nodes/ZEU-SPEC-0011.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0010.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0010.yaml
+acceptance:
+- An in-bounds occupied target that does not already satisfy the road-tile intent may be represented in
+  a road-stroke ghost preview only as its final cell; the preview must not extend beyond that target or
+  treat it as an intermediate cell.
+- Occupancy of that in-bounds terminal target alone is not route no_path. The target's final-cell ghost
+  representation does not make the target buildable or eligible for placement.
+- Presence of a non-complementary occupied terminal target invalidates the complete road-stroke preview,
+  and the GUI submits no root for that preview; it emits no partially valid prefix for submission. An
+  existing road that satisfies the road-tile intent is governed by the complementary-entry rule in ZEU-SPEC-0013.
+- This child is limited to occupied-target handling at the road-stroke ghost-preview endpoint boundary.
+  Route search mechanics remain in ZEU-SPEC-0009, route-view classification and valid-preview composition
+  remain outside this child, complete-footprint eligibility remains in ZEU-SPEC-0005, and root atomicity
+  remains in ZEU-SPEC-0003. eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance
+  only and establishes neither Zeusus policy nor original-Zeus compatibility.
+acceptance_evidence:
+- criterion: An in-bounds occupied target that does not already satisfy the road-tile intent may be represented
+    in a road-stroke ghost preview only as its final cell; the preview must not extend beyond that target
+    or treat it as an intermediate cell.
+  evidence: specification.occupied_target_preview_position restricts an in-bounds occupied target's ghost
+    representation to the final cell and prohibits cells beyond it or its use as an intermediate cell.
+- criterion: Occupancy of that in-bounds terminal target alone is not route no_path. The target's final-cell
+    ghost representation does not make the target buildable or eligible for placement.
+  evidence: specification.occupied_target_outcome distinguishes terminal occupancy from route no_path
+    and states that final-cell ghost representation confers no buildability or placement eligibility.
+- criterion: Presence of a non-complementary occupied terminal target invalidates the complete road-stroke
+    preview, and the GUI submits no root for that preview; it emits no partially valid prefix for submission.
+    An existing road that satisfies the road-tile intent is governed by the complementary-entry rule in
+    ZEU-SPEC-0013.
+  evidence: specification.preview_invalidation invalidates the complete preview for a non-complementary
+    occupied terminal target, requires zero GUI root submissions, and prohibits submitting a valid prefix.
+- criterion: This child is limited to occupied-target handling at the road-stroke ghost-preview endpoint
+    boundary. Route search mechanics remain in ZEU-SPEC-0009, route-view classification and valid-preview
+    composition remain outside this child, complete-footprint eligibility remains in ZEU-SPEC-0005, and
+    root atomicity remains in ZEU-SPEC-0003. eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is
+    comparative provenance only and establishes neither Zeusus policy nor original-Zeus compatibility.
+  evidence: specification.scope isolates occupied-target ghost-preview endpoint handling, names the external
+    boundaries and dependencies, and specification.source_provenance records the specified eZeus revision
+    as comparative provenance only without Zeusus-policy or original-Zeus authority.
+prompt: Specify only the road-stroke ghost preview endpoint contract for an in-bounds occupied target.
+  A non-complementary occupied target may be reached and shown only as the final ghost cell; its occupancy
+  alone is not route no_path, but it is non-buildable, invalidates the complete preview, and causes the
+  GUI to submit no root. A matching existing road is a complementary entry under ZEU-SPEC-0013. Keep route
+  search mechanics, route-view classification, valid-preview composition, ZEU-SPEC-0005 complete-footprint
+  preflight, and ZEU-SPEC-0003 atomicity outside this child except as explicit dependencies. Treat eZeus
+  revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement runtime
+  code or claim original-Zeus compatibility.
+specification:
+  objective: Define how an in-bounds occupied road-stroke target that does not satisfy the road-tile intent
+    is represented and rejected at the ghost preview endpoint boundary.
+  scope:
+    in:
+    - Final-cell-only ghost representation of an in-bounds occupied non-complementary target.
+    - Distinguishing terminal occupancy from route no_path while invalidating the complete preview and
+      prohibiting GUI root submission.
+    - Excluding an existing road that satisfies the requested road intent from this invalidation rule.
+    out:
+    - Route search mechanics, endpoint pathfinding, and traversability classification defined by ZEU-SPEC-0009.
+    - Route-view classification under ZEU-SPEC-0012 and composition of otherwise valid previews under
+      ZEU-SPEC-0013.
+    - Complete-footprint placement eligibility defined by ZEU-SPEC-0005.
+    - Composite-root validation and atomicity defined by ZEU-SPEC-0003.
+  occupied_target_preview_position:
+    target_must_be_in_bounds: true
+    may_be_shown_as_ghost_cell: true
+    allowed_position: final_cell_only
+    may_be_intermediate_cell: false
+    cells_after_target: forbidden
+  occupied_target_outcome:
+    occupancy_alone_is_route_no_path: false
+    target_is_buildable: false
+    ghost_representation_grants_placement_eligibility: false
+    matching_existing_road: complementary_tile_entry_under_ZEU-SPEC-0013
+  preview_invalidation:
+    non_complementary_occupied_terminal_target_invalidates_complete_preview: true
+    complementary_existing_road_invalidates_complete_preview: false
+    gui_root_submissions_for_invalid_preview: 0
+    partial_prefix_submitted: false
+    partial_prefix_fallback: forbidden
+  dependencies:
+    route_search_mechanics: ZEU-SPEC-0009
+    complete_footprint_preflight: ZEU-SPEC-0005
+    root_atomicity: ZEU-SPEC-0003
+  bdd_scenarios:
+  - id: ZEU-ROAD-GHOST-001
+    scenario: Show a non-complementary occupied in-bounds target only as the final ghost cell
+    steps:
+    - Given an in-bounds target cell is occupied by an object that does not satisfy the road-tile intent
+    - When the road-stroke ghost preview reaches that target
+    - Then the target may appear only as the final ghost cell and no ghost cells follow it
+  - id: ZEU-ROAD-GHOST-002
+    scenario: Distinguish terminal occupancy from route no_path
+    steps:
+    - Given an otherwise reachable in-bounds target is occupied by a non-complementary object
+    - When terminal target handling is applied to the ghost preview
+    - Then occupancy alone does not produce route no_path
+    - And the target remains non-buildable and placement-ineligible
+  - id: ZEU-ROAD-GHOST-003
+    scenario: Invalidate the complete preview and submit no root
+    steps:
+    - Given a road-stroke preview reaches an in-bounds non-complementary occupied target as its final
+      cell
+    - When the complete preview is classified for submission
+    - Then the complete preview is invalid
+    - And the GUI submits no root and no partial prefix
+  - id: ZEU-ROAD-GHOST-004
+    scenario: Do not invalidate a matching existing road endpoint
+    steps:
+    - Given an in-bounds terminal cell contains an existing road matching the road-stroke intent
+    - When the complete route preview is classified for submission
+    - Then this non-complementary target rule does not invalidate the preview
+    - And ZEU-SPEC-0013 represents the road as a complementary tile entry and emits no placement leaf
+      for it
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0-or-later
+    authority: comparative_provenance_only
+    observations:
+    - engine/epathfinder.cpp:53-63 recognizes the finish neighbor before applying the walkability predicate.
+    - This pathfinder ordering does not establish that every terrain at the endpoint is buildable or that
+      endpoint placement is eligible; Zeusus bypasses occupancy only, while target terrain rules still
+      apply.
+    copied_source_or_assets: false
+    policy_authority: does_not_establish_Zeusus_policy_or_original_Zeus_compatibility
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    implementation_evidence: absent
+    preview_endpoint_contract_owner: input_or_gui_preview_boundary
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-26T16:50:00Z'
+  notes: Materializes only the occupied-target ghost-preview endpoint concern delegated by ZEU-SPEC-0009.
+    Comparative eZeus provenance does not define Zeusus policy or original-Zeus compatibility.

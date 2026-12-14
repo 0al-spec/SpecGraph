@@ -1,0 +1,66 @@
+id: ZEU-SPEC-0043
+title: Agricultural placement at fertile field edges
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T07:11:00Z'
+updated_at: '2026-11-30T07:11:00Z'
+relates_to:
+- ZEU-SPEC-0028
+- ZEU-SPEC-0040
+inputs:
+- docs/development/specification-workflow.md
+outputs:
+- specs/nodes/ZEU-SPEC-0043.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0043.yaml
+prompt: Adapt the eZeus footprint fertility requirement while preserving existing cities and historical
+  command replays.
+acceptance:
+- A fertile-dependent footprint is eligible if at least one footprint cell is fertile and all other placement
+  constraints pass.
+- Preview, command execution, save restoration and replay apply consistent versioned rules.
+acceptance_evidence:
+- criterion: A fertile-dependent footprint is eligible if at least one footprint cell is fertile and all
+    other placement constraints pass.
+  evidence: ZEU-FERTILE-PLACE-001 and ZEU-FERTILE-PLACE-SCN-001 and 002.
+- criterion: Preview, command execution, save restoration and replay apply consistent versioned rules.
+  evidence: ZEU-FERTILE-PLACE-002 and ZEU-FERTILE-PLACE-SCN-003.
+specification:
+  rules:
+    ZEU-FERTILE-PLACE-001: Fertile-dependent buildings require at least one fertile cell in their footprint.
+      Every footprint cell must also independently satisfy water, occupancy, road and relief constraints.
+      A one-cell olive tree therefore still requires fertile ground. When no cell is fertile, the assessment
+      reports the missing fertility alongside other applicable rejections.
+    ZEU-FERTILE-PLACE-002: Placement previews and commands use the same policy, including at a paused
+      command boundary. Old saves migrate without changing existing sites, and historical replays retain
+      the old all-cells-fertile rule. New replays carry the last old-policy command sequence. Saved mixed-footprint
+      farms can be restored.
+  bdd_scenarios:
+  - id: ZEU-FERTILE-PLACE-SCN-001
+    scenario: A farm can straddle a field edge
+    steps:
+    - Given a clear flat farm footprint with at least one fertile and one ordinary land cell
+    - When the player previews and builds the farm
+    - Then both operations accept it and charge once
+    - And the saved farm can be restored
+  - id: ZEU-FERTILE-PLACE-SCN-002
+    scenario: A footprint without fertile ground is rejected
+    steps:
+    - Given a farm footprint with no fertile cell
+    - When the player previews and builds it
+    - Then placement is rejected without a charge
+    - And independently blocked cells still report their own reasons
+  - id: ZEU-FERTILE-PLACE-SCN-003
+    scenario: Historical command replays retain their placement policy
+    steps:
+    - Given a legacy replay and an older saved city
+    - When the replay is run and the city migrated
+    - Then historical commands use their original rule and post-migration commands use the new rule
+    - And a replay of the migrated city reproduces the policy boundary
+  source_provenance:
+    decision: Owner requested eZeus-like agricultural placement, adapted to existing Zeusus terrain and
+      placement contracts.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0-or-later, engine/egameboard.cpp
+      eGameBoard::canBuildBase and widgets/egamewidgetpaint.cpp farming modes. The original executable
+      is unverified. Other sheep footprint and terrain-generation differences are separate slices.

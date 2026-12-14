@@ -1,0 +1,216 @@
+id: ZEU-SPEC-0034
+title: Renderer-Independent Visual Resource Efficiency
+kind: spec
+created_at: '2026-11-26T21:37:00Z'
+updated_at: '2026-11-26T22:15:13Z'
+status: specified
+maturity: 0.3
+relates_to:
+- ZEU-SPEC-0025
+- ZEU-SPEC-0026
+- ZEU-SPEC-0033
+inputs:
+- ../constitution.md
+- ../docs/demo-implementation-plan.md
+outputs:
+- specs/nodes/ZEU-SPEC-0034.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0034.yaml
+acceptance:
+- A representative scene and camera workload are measured against a versioned platform profile with explicit
+  metrics, units, capture conditions and evidence status; an absent budget is reported as undetermined.
+- Assets with compatible visual and technical requirements reuse shared texture and material resources
+  where supported and beneficial; incompatible sampling, color interpretation, transparency or variants
+  remain distinct.
+- Repeated compatible visual objects can share geometry and be submitted as instances or equivalent batches
+  when this preserves appearance, picking and independent state; savings are established by measurement.
+- Detail may change with projected size and camera position while preserving readable silhouettes, important
+  landmarks, picking identity and stable transitions over all allowed views.
+- Optimizations preserve authoritative world identity, occupancy, simulation, command results, save and
+  replay behavior; cosmetic variation has no effect on gameplay randomness.
+- Evaluation separately reports visual acceptance, draw or submission work, CPU and GPU frame cost, texture
+  and geometry memory, package size and relevant overdraw when measurable, without treating one metric
+  as proof of another.
+- Each adopted policy has stable rule and scenario identifiers and a planned executable policy boundary,
+  call site and test mapping; unimplemented checks and unavailable metrics remain explicitly unverified.
+acceptance_evidence:
+- criterion: A representative scene and camera workload are measured against a versioned platform profile
+    with explicit metrics, units, capture conditions and evidence status; an absent budget is reported
+    as undetermined.
+  evidence: ZEU-VIS-PERF-001 and ZEU-VIS-PERF-SCN-001 record the scene, camera workload, profile, metrics,
+    capture conditions and undetermined budget.
+- criterion: Assets with compatible visual and technical requirements reuse shared texture and material
+    resources where supported and beneficial; incompatible sampling, color interpretation, transparency
+    or variants remain distinct.
+  evidence: ZEU-VIS-PERF-002 and ZEU-VIS-PERF-SCN-002 record assets with compatible visual and technical
+    requirements reusing shared texture and material resources where supported and beneficial, and incompatible
+    sampling, color interpretation, transparency or variants remaining distinct.
+- criterion: Repeated compatible visual objects can share geometry and be submitted as instances or equivalent
+    batches when this preserves appearance, picking and independent state; savings are established by
+    measurement.
+  evidence: ZEU-VIS-PERF-003 and ZEU-VIS-PERF-SCN-003 check shared geometry, instances, picking and independent
+    state with measured savings.
+- criterion: Detail may change with projected size and camera position while preserving readable silhouettes,
+    important landmarks, picking identity and stable transitions over all allowed views.
+  evidence: ZEU-VIS-PERF-004 and ZEU-VIS-PERF-SCN-004 check that detail changes with projected size and
+    camera position while readable silhouettes, important landmarks, picking identity and stable transitions
+    are preserved over all allowed views.
+- criterion: Optimizations preserve authoritative world identity, occupancy, simulation, command results,
+    save and replay behavior; cosmetic variation has no effect on gameplay randomness.
+  evidence: ZEU-VIS-PERF-005 and ZEU-VIS-PERF-SCN-005 preserve the simulation boundary and cosmetic random-state
+    separation.
+- criterion: Evaluation separately reports visual acceptance, draw or submission work, CPU and GPU frame
+    cost, texture and geometry memory, package size and relevant overdraw when measurable, without treating
+    one metric as proof of another.
+  evidence: ZEU-VIS-PERF-006 and ZEU-VIS-PERF-SCN-006 distinguish frame cost, texture and geometry memory,
+    package size and visual acceptance and mark unavailable metrics.
+- criterion: Each adopted policy has stable rule and scenario identifiers and a planned executable policy
+    boundary, call site and test mapping; unimplemented checks and unavailable metrics remain explicitly
+    unverified.
+  evidence: ZEU-VIS-PERF-007 maps each adopted policy to stable rule and scenario identifiers, an executable
+    policy boundary, call site and test mapping, while unimplemented checks and unavailable metrics remain
+    explicitly unverified.
+prompt: Specify a renderer-independent, measurable approach to visual resource efficiency, including texture
+  reuse, instancing and LOD, without assuming a renderer or imposing unmeasured budgets.
+specification:
+  objective: Keep a readable, consistent game scene within measured device-specific resource budgets as
+    content grows.
+  scope:
+    in:
+    - Asset authoring, packaging and runtime presentation for 3D and 2D visual content where applicable.
+    - Measurement and quality tradeoffs for texture reuse, compatible materials, instances, batches, LOD,
+      visibility, transparency and geometry.
+    - Comparison across approved camera modes and representative scene densities.
+    out:
+    - A prescribed graphics engine, API, rendering algorithm, asset format or exact draw-call limit.
+    - Changes to simulation rules, world identity, commands, saves or deterministic gameplay.
+    - Claims that a particular optimization is already implemented or has improved performance.
+  terms:
+    texture_asset: Authored image content and its intended usage, independent of archive copies and runtime
+      allocation.
+    texture_compatibility: Agreement of intended semantic role, color space, channels, alpha treatment,
+      resolution, mip and sampling needs, and approved visual variants.
+    shared_resource: Reuse at a named layer such as source, package, decoded CPU memory or GPU allocation;
+      sharing at one layer does not prove sharing at another.
+    submission: Renderer work to submit visible primitives; a draw call is a backend-specific observable,
+      not a universal count of game objects.
+    lod: A representation selected according to projected size and view conditions; its thresholds and
+      available techniques belong to platform profiles.
+  rules:
+    ZEU-VIS-PERF-001: Define each performance profile by target device and operating system, renderer
+      and build, resolution and settings, scene seed and composition, camera path and zoom, workload duration,
+      sampling and metrics. Set numerical budgets only from an approved measured baseline; missing data
+      means undetermined, not a pass.
+    ZEU-VIS-PERF-002: Prefer shared compatible textures and materials when their use and measured cost
+      justify it. Declare compatibility, ownership and intended reuse layer. Matching bytes alone do not
+      establish compatible color interpretation, alpha, sampler, mips or artistic variants; visually similar
+      but different images are not automatically interchangeable. Atlas or channel packing is optional
+      and must preserve filtering, padding and independent visual meaning.
+    ZEU-VIS-PERF-003: Identify repeated compatible assets for shared geometry, instancing or batching
+      where the platform supports them and measurements support their use. Per-object transform, visibility,
+      selection, animation and other required independent state remain correct. Count submissions and
+      measure total cost rather than assuming fewer objects or triangles imply fewer draw calls.
+    ZEU-VIS-PERF-004: Select LOD, impostors or culling only where appropriate for the projected screen
+      size and actual permitted camera views. Validate silhouettes, recognized building and gameplay cues,
+      transitions and shadow artifacts; avoid unstable popping or flicker. Preserve selection and entity
+      identity when the representation changes. A model may have one representation if additional LOD
+      offers no measured benefit.
+    ZEU-VIS-PERF-005: Presentation optimization cannot change authoritative entity identity, terrain,
+      occupancy, picking outcome for the same intended target, simulation state, commands, saved data
+      or replay. Visual seed and random variation are isolated from simulation RNG.
+    ZEU-VIS-PERF-006: Record CPU and GPU frame time including frame-time distribution where available,
+      submissions or draw calls and their counting scope, GPU texture and geometry memory, asset/package
+      sizes and transparency/overdraw where available. Report platform tool limitations and distinguish
+      stored bytes, decoded memory and GPU residency; record before/after under matched conditions and
+      visual acceptance separately. Do not infer runtime allocation, speed or installed size from packed
+      file size alone.
+    ZEU-VIS-PERF-007: Before implementation or adoption of an executable normative decision, map its stable
+      rule and scenario identifiers to SpecificationCore object, policy boundary, call site and meaningful
+      test. Unimplemented mappings remain planned; validation of this document is not evidence of implemented
+      runtime behavior.
+  verification:
+    representative_workloads:
+    - Existing demo 150-building and 200-actor scenario, with scene details and visible population recorded;
+      this is a workload and not a frame-rate or memory budget.
+    - Closest and furthest permitted zoom and representative views of each supported camera mode, including
+      repeated buildings, terrain, foliage and transparent effects where present.
+    - A controlled comparison before and after one optimization, using the same profile and acceptance
+      views.
+    baseline_and_budgets: Open until device-specific measurements and approved quality thresholds are
+      recorded.
+    evidence_labels:
+    - specification
+    - automated_check
+    - measured_runtime
+    - simulator
+    - physical_device
+    - visual_acceptance
+    materialization_plan: Each rule requiring an executable policy must have a concrete SpecificationCore
+      mapping and test before implementation is claimed. Measurement procedures and renderer mechanics
+      remain technical operations.
+  bdd_scenarios:
+  - id: ZEU-VIS-PERF-SCN-001
+    scenario: A missing device budget cannot pass by assumption
+    steps:
+    - Given a repeatable scene measurement and a platform with no approved budget
+    - When its result is evaluated
+    - Then the raw measurement and conditions are recorded and budget compliance is undetermined
+  - id: ZEU-VIS-PERF-SCN-002
+    scenario: Texture sharing respects material interpretation
+    steps:
+    - Given two visually compatible assets with matching texture requirements and another with incompatible
+      alpha or color interpretation
+    - When resource sharing is evaluated
+    - Then compatible reuse and its actual layer are recorded
+    - And the incompatible usage remains distinct unless explicitly converted and validated
+  - id: ZEU-VIS-PERF-SCN-003
+    scenario: Repeated objects preserve independent behavior when batched
+    steps:
+    - Given repeated compatible trees with separate world identities
+    - When a renderer uses instances or an equivalent batch
+    - Then each tree remains independently selectable and can change visibility without changing its neighbors
+    - And measured submission and frame costs are reported for the same scene before and after
+  - id: ZEU-VIS-PERF-SCN-004
+    scenario: LOD transitions preserve visual and interaction cues
+    steps:
+    - Given a building visible across the allowed camera zoom range
+    - When its presentation changes detail or returns to a previous detail
+    - Then the footprint, identity and selection remain stable and the approved visual cues remain legible
+    - And transitions are checked for objectionable popping and flicker
+  - id: ZEU-VIS-PERF-SCN-005
+    scenario: Cosmetic variation does not change gameplay
+    steps:
+    - Given identical world state, commands and simulation seed with different cosmetic variation
+    - When the simulation is advanced and its state is saved or replayed
+    - Then gameplay results and authoritative state remain the same
+  - id: ZEU-VIS-PERF-SCN-006
+    scenario: Packaged image bytes do not establish GPU savings
+    steps:
+    - Given two asset packages contain the same compressed image bytes
+    - When their storage and runtime costs are evaluated
+    - Then archive duplication is reported separately from decoded memory and GPU allocations
+    - And unavailable runtime measurements are marked unverified
+  provenance:
+    decision_source: Owner requested consistent reusable textures and a general engine-independent approach
+      to draw calls, instancing and LOD, taking the game's limited zoom into account.
+    original_game: No original-game rendering or performance equivalence is claimed.
+    target_platforms: Actual device profiles and renderer capabilities require measurement; RealityKit
+      and future renderers may use different mechanisms.
+  open_decisions:
+  - Target devices, performance budgets, capture tools and acceptable visual differences require measured
+    baselines and review.
+  - Asset catalog metadata, compatibility validation, runtime cache ownership and renderer-specific batching
+    and LOD mechanisms require separate design and implementation.
+  - The exact scope of executable SpecificationCore decisions and evidence mapping must be established
+    before adoption and implementation.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261126T214518Z-ZEU-SPEC-0034-e04bcfa8
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Owner approved the reviewed refinement: three acceptance-evidence clarifications; no
+  new budgets, runtime claims, or normative rules.'
+last_gate_at: '2026-11-26T22:15:13.556309+00:00'

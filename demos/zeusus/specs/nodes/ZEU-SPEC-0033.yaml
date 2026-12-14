@@ -1,0 +1,101 @@
+id: ZEU-SPEC-0033
+title: Vacant Housing Plot Presentation
+kind: spec
+created_at: '2026-11-26T16:42:00Z'
+updated_at: '2026-11-26T16:44:59Z'
+status: specified
+maturity: 0.6
+relates_to:
+- ZEU-SPEC-0026
+- ZEU-SPEC-0032
+inputs:
+- specs/nodes/ZEU-SPEC-0026.yaml
+- specs/nodes/ZEU-SPEC-0032.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0033.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0033.yaml
+acceptance:
+- In the free-perspective scene, a house with zero population is represented as its marked vacant plot,
+  not a tent or occupied house.
+- A populated house displays its ordinary stage-dependent model; a populated level-zero house displays
+  the starter tent.
+- A change of population between zero and positive replaces the displayed appearance while preserving
+  the house identity, footprint and terrain position.
+- The existing legacy sprite mode retains its vacant-house selector and engine rules remain independent
+  of the renderer.
+acceptance_evidence:
+- criterion: In the free-perspective scene, a house with zero population is represented as its marked
+    vacant plot, not a tent or occupied house.
+  evidence: ZEU-HOUSE-VISUAL-001 and ZEU-HOUSE-VISUAL-SCN-001 select the marked vacant plot for a zero-population
+    house and suppress the tent.
+- criterion: A populated house displays its ordinary stage-dependent model; a populated level-zero house
+    displays the starter tent.
+  evidence: ZEU-HOUSE-VISUAL-002 and ZEU-HOUSE-VISUAL-SCN-001 select the starter tent for a populated
+    level-zero house and existing stage models for populated higher levels.
+- criterion: A change of population between zero and positive replaces the displayed appearance while
+    preserving the house identity, footprint and terrain position.
+  evidence: ZEU-HOUSE-VISUAL-003 and ZEU-HOUSE-VISUAL-SCN-001 preserve identity, footprint and terrain
+    position across occupancy appearance changes.
+- criterion: The existing legacy sprite mode retains its vacant-house selector and engine rules remain
+    independent of the renderer.
+  evidence: ZEU-HOUSE-VISUAL-004 preserves the legacy vacant-house selector and keeps the engine independent
+    of renderer appearance.
+prompt: Specify occupied versus vacant housing appearance in the free-perspective renderer while preserving
+  the legacy sprite selector and engine-owned identity.
+specification:
+  objective: Make vacant housing plots visible before settlement and immediately after the last resident
+    leaves.
+  rules:
+    ZEU-HOUSE-VISUAL-001: Population takes precedence over housing level when selecting free-perspective
+      appearance. A house with population zero uses a marked vacant plot without an occupied house or
+      tent, including at level zero; a preview of an unoccupied housing placement uses the same category.
+    ZEU-HOUSE-VISUAL-002: A populated free-perspective house uses its existing stage-dependent model,
+      including the starter tent at level zero.
+    ZEU-HOUSE-VISUAL-003: Changing population between zero and positive invalidates the appearance and
+      its cached shadow while retaining the same entity identity, footprint and terrain elevation.
+    ZEU-HOUSE-VISUAL-004: The legacy sprite mode continues to use its existing catalog selector for vacant
+      and occupied housing. Presentation must not alter simulation state or determine eligibility.
+  bdd_scenarios:
+  - id: ZEU-HOUSE-VISUAL-SCN-001
+    scenario: Plot becomes a tent when occupied and returns when vacant
+    steps:
+    - Given an unoccupied house in the free-perspective scene
+    - When its appearance is rendered
+    - Then the marked plot is displayed without a tent
+    - When residents arrive at the same level-zero house
+    - Then the tent replaces the plot at the same footprint and terrain elevation
+    - When all residents leave
+    - Then the plot replaces the tent and retains the entity identity
+  - id: ZEU-HOUSE-VISUAL-SCN-002
+    scenario: Housing placement previews an empty plot
+    steps:
+    - Given a free-perspective housing placement preview with no residents
+    - When the preview is rendered
+    - Then its appearance uses the vacant plot category
+  - id: ZEU-HOUSE-VISUAL-SCN-003
+    scenario: Legacy vacancy selection remains independent
+    steps:
+    - Given a house with zero population in legacy sprite mode
+    - When its sprite is selected
+    - Then the existing vacant-house catalog selector is used
+  source_provenance:
+    user_intent: The owner supplied two screenshots and reported that departing residents left a marked
+      empty plot in the original game.
+    decision: Zeusus uses a generated stake marker for zero-population housing in free perspective; disease
+      and deterioration effects are outside scope.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, buildings/esmallhouse.cpp
+      eSmallHouse::getTexture selects fHouseSpace when mPeople is zero. No original asset is copied.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261126T164258Z-ZEU-SPEC-0033-d1246a23
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Reviewed the exact candidate and successful canonical lint: the one change clarifies
+  that zero population takes precedence over house level and retains all authored scenarios and scope.
+  The run reported an independent transport finding, not evidence of successful remote connection or original-game
+  mechanics.'
+last_gate_at: '2026-11-26T16:44:59.602845+00:00'

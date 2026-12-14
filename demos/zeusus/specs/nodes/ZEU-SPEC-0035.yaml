@@ -1,0 +1,97 @@
+id: ZEU-SPEC-0035
+title: Recognizable Building Appearance Variation
+kind: spec
+created_at: '2026-11-27T08:40:00Z'
+updated_at: '2026-11-27T08:40:00Z'
+status: specified
+maturity: 0.3
+relates_to:
+- ZEU-SPEC-0026
+- ZEU-SPEC-0033
+inputs:
+- specs/nodes/ZEU-SPEC-0026.yaml
+- specs/nodes/ZEU-SPEC-0033.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0035.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0035.yaml
+acceptance:
+- Buildings of the same kind and stage may have recognizable visual variation without concealing their
+  stage or important features.
+- The appearance of a building is stable across redraw and save or load, and compatible characteristics
+  persist as it evolves.
+- Housing resource displays retain the material requirement types for the current level and their placement
+  across visual variants; they do not represent current stock or next-stage requirements.
+- Appearance variation preserves building identity, footprint, selection and gameplay state and does not
+  consume simulation randomness.
+acceptance_evidence:
+- criterion: Buildings of the same kind and stage may have recognizable visual variation without concealing
+    their stage or important features.
+  evidence: ZEU-BUILDING-VARIATION-SCN-001 compares readable variants of a single stage.
+- criterion: The appearance of a building is stable across redraw and save or load, and compatible characteristics
+    persist as it evolves.
+  evidence: ZEU-BUILDING-VARIATION-SCN-002 checks persistent appearance across redraw, reload and evolution.
+- criterion: Housing resource displays retain the material requirement types for the current level and
+    their placement across visual variants; they do not represent current stock or next-stage requirements.
+  evidence: ZEU-BUILDING-VARIATION-SCN-003 compares current-stage requirement types and display placement
+    between variants.
+- criterion: Appearance variation preserves building identity, footprint, selection and gameplay state
+    and does not consume simulation randomness.
+  evidence: ZEU-BUILDING-VARIATION-SCN-004 checks identity, selection and simulation independence.
+prompt: Specify reusable cosmetic variation for buildings with stable, readable housing variants and unchanged
+  resource displays.
+specification:
+  objective: Reduce visible repetition while preserving the information a player reads from a building.
+  rules:
+    ZEU-BUILDING-VARIATION-001: A supported building stage may offer distinct visual appearances that
+      retain recognizable stage, function and important features.
+    ZEU-BUILDING-VARIATION-002: For a building identity, the selected appearance is stable across redraw
+      and save or load; compatible appearance characteristics persist across stage changes.
+    ZEU-BUILDING-VARIATION-003: Housing resource displays retain the material requirement types for the
+      current level and their placement across visual variants; they do not represent current stock or
+      next-stage requirements.
+    ZEU-BUILDING-VARIATION-004: Cosmetic variation preserves building identity, occupied footprint, selection
+      and gameplay state and does not consume simulation randomness.
+  bdd_scenarios:
+  - id: ZEU-BUILDING-VARIATION-SCN-001
+    scenario: Houses of one stage can look different
+    steps:
+    - Given two populated houses at the same supported stage
+    - When distinct supported appearances are selected
+    - Then both houses retain recognizable stage and important features
+    - And their appearance is visibly distinct
+  - id: ZEU-BUILDING-VARIATION-SCN-002
+    scenario: A building retains compatible visual characteristics
+    steps:
+    - Given a building with a selected appearance
+    - When it is redrawn or saved and loaded
+    - Then its appearance is stable
+    - When the same building evolves to a compatible stage
+    - Then its compatible appearance characteristics remain stable
+  - id: ZEU-BUILDING-VARIATION-SCN-003
+    scenario: House resource display is independent of variation
+    steps:
+    - Given two housing appearances of the same stage
+    - When their resource displays are shown
+    - Then the displays show the same requirement types for the current stage at the same placement
+    - And the displays do not represent current stock or next-stage requirements
+  - id: ZEU-BUILDING-VARIATION-SCN-004
+    scenario: Appearance does not change building behavior
+    steps:
+    - Given identical buildings and gameplay state with different appearances
+    - When the player selects a building or the simulation advances
+    - Then identity, occupied footprint, selection and gameplay results remain unchanged
+    - And variation does not consume simulation randomness
+  source_provenance:
+    user_intent: The owner requested simple component variations and reflection while keeping the resource
+      platform unchanged, specified at a general level.
+    decision: Zeusus treats appearance as stable cosmetic presentation; the first pilot is bounded to
+      simple compatible house variants.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, buildings/esmallhouse.cpp
+      eSmallHouse::getTexture selects a stage sprite using a persisted building seed; buildings/ebuilding.cpp
+      serializes that seed. This is source evidence, not verification of original Zeus behavior. No source
+      code or assets are copied.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'

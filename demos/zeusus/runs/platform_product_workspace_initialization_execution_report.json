@@ -1,0 +1,116 @@
+{
+  "artifact_kind": "platform_product_workspace_initialization_execution_report",
+  "authority_boundary": {
+    "accepts_ontology_terms": false,
+    "creates_git_commits": false,
+    "creates_workspace_files": true,
+    "executes_platform": true,
+    "executes_specgraph": true,
+    "mutates_canonical_specs": false,
+    "opens_pull_requests": false,
+    "publishes_read_models": false,
+    "updates_workspace_catalog": true,
+    "writes_ontology_packages": false
+  },
+  "catalog_ref": "$LOCAL_PATH",
+  "diagnostics": [],
+  "dry_run": false,
+  "executed_operations": [
+    "validate_product_workspace_initialization_plan",
+    "execute_specgraph_product_workspace_initializer",
+    "append_platform_workspace_catalog_entry"
+  ],
+  "execution_request_ref": null,
+  "generated_at": "2026-12-14T07:41:51.700698+00:00",
+  "local_files_written": [
+    "$LOCAL_PATH"
+  ],
+  "ok": true,
+  "plan_ref": "$LOCAL_PATH",
+  "schema_version": 1,
+  "specgraph_initialization_report_ref": "$LOCAL_PATH",
+  "summary": {
+    "catalog_written": true,
+    "error_count": 0,
+    "specgraph_executed": true,
+    "status": "workspace_initialization_executed",
+    "workspace_files_created": true
+  },
+  "workspace": {
+    "display_name": "Zeusus",
+    "governance_profile": "product_workspace",
+    "repository_role": "product_spec_workspace",
+    "route": "/zeusus",
+    "workspace_id": "zeusus",
+    "workspace_root": "$LOCAL_PATH"
+  },
+  "workspace_binding": {
+    "artifact_kind": "platform_product_workspace_binding",
+    "binding_authority": {
+      "may_create_git_commit": false,
+      "may_execute_platform": false,
+      "may_execute_specgraph": false,
+      "may_mutate_specspace_state": false,
+      "may_write_catalog": false,
+      "report_only": true
+    },
+    "binding_id": "product-workspace-binding://zeusus",
+    "binding_revision_sha256": "aa627bdf9f4a272965f838f9a04a7e914a9a857ca4522c233208172076463131",
+    "contract_ref": "platform.product-workspace.binding.v1",
+    "display_name": "Zeusus",
+    "execution": {
+      "local_only": true,
+      "platform_default_run_dir_ref": "runs/zeusus",
+      "workspace_root": "$LOCAL_PATH",
+      "workspace_runs_root": "$LOCAL_PATH"
+    },
+    "governance_profile": "product_workspace",
+    "identity": {
+      "display_name": "Zeusus",
+      "governance_profile": "product_workspace",
+      "repository_role": "product_spec_workspace",
+      "route": "/zeusus",
+      "workspace_id": "zeusus"
+    },
+    "platform_default_run_dir_ref": "runs/zeusus",
+    "privacy_boundary": {
+      "local_execution_paths_public": false,
+      "public_safe_projection_available": true,
+      "raw_idea_public": false
+    },
+    "product_artifact_base_url": "https://specgraph.tech/workspaces/zeusus",
+    "product_artifact_bundle_ref": "workspaces/zeusus",
+    "product_artifact_manifest_ref": "workspaces/zeusus/artifact_manifest.json",
+    "product_artifact_manifest_url": "https://specgraph.tech/workspaces/zeusus/artifact_manifest.json",
+    "provenance": {
+      "plan_ref": "$LOCAL_PATH",
+      "plan_sha256": "73fab87e21c95ddd781c0f56725e854d29da991173ecc5c3828d7bd8077929d8",
+      "specgraph_initialization_report_ref": "$LOCAL_PATH",
+      "specgraph_initialization_report_sha256": "1818fb5153ee79c7c1a849d96ce09357115c9d15278a0c6887bc2d20ce76e8f7"
+    },
+    "repository": {
+      "creates_worktree": false,
+      "repository_role": "product_spec_workspace",
+      "workspace_identity": "zeusus",
+      "worktree_identity": "product-workspace/zeusus"
+    },
+    "repository_role": "product_spec_workspace",
+    "root_artifact_base_url": "https://specgraph.tech",
+    "route": "/zeusus",
+    "routing": {
+      "product_artifact_base_url": "https://specgraph.tech/workspaces/zeusus",
+      "product_artifact_bundle_ref": "workspaces/zeusus",
+      "product_artifact_manifest_ref": "workspaces/zeusus/artifact_manifest.json",
+      "product_artifact_manifest_url": "https://specgraph.tech/workspaces/zeusus/artifact_manifest.json",
+      "root_artifact_base_url": "https://specgraph.tech",
+      "specspace_state_namespace_ref": "specspace-state://workspace/zeusus"
+    },
+    "schema_version": 1,
+    "specspace_state_namespace_ref": "specspace-state://workspace/zeusus",
+    "status": "ready",
+    "workspace_id": "zeusus",
+    "workspace_root": "$LOCAL_PATH",
+    "workspace_runs_root": "$LOCAL_PATH"
+  },
+  "workspace_root": "$LOCAL_PATH"
+}

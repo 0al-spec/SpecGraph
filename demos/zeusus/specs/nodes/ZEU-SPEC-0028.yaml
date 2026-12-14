@@ -1,0 +1,125 @@
+# Historical algorithm version 1; ZEU-SPEC-0031 extends fertility for version 2.
+id: ZEU-SPEC-0028
+title: Procedural Terrain Map Layers, Relief Eligibility and Persistence
+kind: spec
+created_at: '2026-11-11T18:30:00Z'
+updated_at: '2026-11-12T06:00:00Z'
+status: specified
+maturity: 0.5
+refines:
+- ZEU-SPEC-0005
+inputs:
+- .specgraph/procedural-terrain-map-intent.md
+- specs/nodes/ZEU-SPEC-0005.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+- docs/plans/procedural-terrain-map.md
+outputs:
+- specs/nodes/ZEU-SPEC-0028.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0028.yaml
+acceptance:
+- A world created from a terrain source derives the same kind, level and relief layers on every run, and
+  those layers do not change during play.
+- Building footprint cells must be flat; road cells may be flat or ramp; slope and quarry cells reject both.
+- Orthogonally adjacent road cells must be relief-connected (equal level, or a ramp and the cell at its foot
+  along its axis).
+- Fertile land and the entry road are derived from the layers by named rules.
+- Saves and replays store the terrain source only; loading regenerates the layers and rejects a save whose
+  stored terrain kinds differ; a missing source means the prepared flat map.
+- Each new city (first launch and reset) starts on a map seed drawn from a non-simulation random source,
+  skipping forward from the drawn seed past seeds that fail ZEU-TERRAIN-006 or ZEU-TERRAIN-008, and the seed
+  used is stored in the world's terrain source; a pinned seed keeps tests, demos and launch arguments fixed.
+prompt: Specify only engine-owned procedural terrain layers, their relief classification, placement and road
+  eligibility on relief, fertile and entry-road derivation, and persistence of the terrain source. Keep
+  renderer meshes, picking and camera outside. Do not claim original-Zeus parity.
+specification:
+  objective: Make the procedural height map the authoritative game map while keeping the engine renderer-independent.
+  terrain_source:
+    schema: zeusus.terrain-source.v1
+    generator: zeusus.heightmap-generator
+    algorithm_version: 1
+    fields: [seed, size, levels, seaSide, coast, river, quarry, roughness, ramps]
+    cell_mapping: game cell (x, y) is height-map cell (x, size - 1 - y); 1 cell = 2.5 m; level = 2 m
+  rules:
+    ZEU-TERRAIN-001: relief classification - water cell is water; quarry pit or rim is quarry; ramp cell is ramp; dry cell with a lower 8-neighbour is slope; otherwise flat
+    ZEU-TERRAIN-002: a building footprint cell must be flat (rejection unbuildableRelief)
+    ZEU-TERRAIN-003: a road cell must be flat or ramp (rejection unbuildableRelief)
+    ZEU-TERRAIN-004: orthogonally adjacent road cells must be relief-connected (rejection reliefStep)
+    ZEU-TERRAIN-005: fertile land is dry, flat, level at most 1 and within Chebyshev distance 3 of water
+    ZEU-TERRAIN-006: entry road is 7 cells from the west edge on the row nearest the map middle whose cells are flat at one level; no such row means the source is not playable
+    ZEU-TERRAIN-007: save and replay store the source; load regenerates layers and must match saved kinds; absent source is the prepared flat map
+    ZEU-TERRAIN-009: a new city draws a seed from a source outside the simulation (it never advances the simulation generator); it starts on the first of the drawn seed and the next 31 seeds in order whose source generates an entry road (ZEU-TERRAIN-006) and is playable under ZEU-TERRAIN-008 (ZEU-SPEC-0029); when none passes it starts on the default source (seed 7); the seed used is the world's terrain source and is saved with it (ZEU-TERRAIN-007); a pinned seed (tests, demo modes, launch argument -ZeususTerrainSeed N) is resolved by the same skip once and kept on every reset
+  bdd_scenarios:
+  - id: ZEU-TERRAIN-SCN-001
+    scenario: The same source gives the same map
+    steps:
+    - Given the default terrain source
+    - When two worlds are created from it with different simulation seeds
+    - Then their kind, level and relief layers and entry roads are equal
+  - id: ZEU-TERRAIN-SCN-002
+    scenario: A house cannot stand on a slope
+    steps:
+    - Given a procedural world and a slope cell
+    - When a house placement is assessed on that cell
+    - Then the assessment is invalid with reason unbuildableRelief
+  - id: ZEU-TERRAIN-SCN-003
+    scenario: A road climbs a ramp but not a slope
+    steps:
+    - Given a procedural world with a ramp cell and a slope cell
+    - When road placements are assessed on each
+    - Then the ramp road has no relief issue
+    - And the slope road is rejected with unbuildableRelief
+  - id: ZEU-TERRAIN-SCN-004
+    scenario: A road beside a ramp at the lower level is rejected
+    steps:
+    - Given a road on a ramp cell
+    - When a road is assessed on the lower cell beside the ramp, off its axis
+    - Then the assessment is rejected with reliefStep
+  - id: ZEU-TERRAIN-SCN-005
+    scenario: Farms need derived fertile land
+    steps:
+    - Given a procedural world
+    - When fertile land is derived
+    - Then every fertile cell is dry, flat, at level 1 or lower and within 3 cells of water
+    - And at least one 3x3 wheat farm fits on fertile land
+  - id: ZEU-TERRAIN-SCN-006
+    scenario: Save and replay keep the procedural map
+    steps:
+    - Given a procedural world with a placed road
+    - When it is saved and loaded, and its replay is replayed
+    - Then the loaded worlds have the same source, layers and roads
+    - And a save whose terrain kinds were altered is rejected
+  - id: ZEU-TERRAIN-SCN-009
+    scenario: Each new city starts on a fresh playable map
+    steps:
+    - Given a new-city seed source that yields an unplayable seed and then a playable one
+    - When a city is created and then reset to a new city
+    - Then the first city starts on the next playable seed after the unplayable one
+    - And the reset city starts on the second drawn seed
+    - And each world's terrain source carries the seed used and survives save and load
+    - And when no seed within the cap passes the city starts on the default source
+    - And a pinned seed is kept on reset
+  source_provenance:
+    repository: eZeus
+    revision: 474a9620
+    license: GPL-3.0
+    source_locations:
+    - file: engine/etile.cpp
+      symbol: eTile::updateIsElevationTile
+    - file: engine/egameboard.cpp
+      symbol: eGameBoard::canBuildBase
+    - file: engine/etilebase.cpp
+      symbol: eTileBase::walkable
+    - file: pak/zeusfile.cpp
+      symbol: meadow bit sets eTerrain::fertile
+    boundary: research input only; relief and road rules adapted, fertile and entry-road derivation original; ZEU-TERRAIN-009 new-city seed selection original (eZeus has no procedural map)
+  authority_and_evidence:
+    authority: owner instruction 2026-11-11
+    status: authored, not gate-reviewed
+    runtime_evidence: see docs/plans/procedural-terrain-map.md
+provenance:
+  actor_id: claude-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-11-11T18:30:00+00:00'
+  notes: Authored directly for implementation on owner instruction; a formal SpecGraph run has not been made.
+    ZEU-TERRAIN-009 added 2026-11-12 on owner request (a random seed for each new city).

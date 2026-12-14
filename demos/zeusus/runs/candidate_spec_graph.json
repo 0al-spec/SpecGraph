@@ -1,0 +1,2327 @@
+{
+  "artifact_kind": "zeusus_workspace_spec_projection",
+  "schema_version": 1,
+  "canonical": false,
+  "description": "Read-only projection of committed Zeusus specifications. Authored status is preserved. Full specifications and scenarios are available as source YAML in this artifact bundle.",
+  "source_git_revision": "fb6f948660deb211d8f011076ea814ea676449f7",
+  "nodes": [
+    {
+      "id": "ZEU-SPEC-0001",
+      "title": "Zeusus - Gymnasium and Culture Service Rules",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Refine only the gymnasium and culture-service rules stated here. Preserve the manual-authorship and original-unverified boundary; clarify service-distance measurement and per-house decay semantics without adding unsupported eZeus claims or unrelated building systems.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Defines the gymnasium as a 3-by-3-tile building with seven required employees."
+        },
+        {
+          "statement": "Defines the generic culture-service lifecycle: seven jobs are full staffing; dispatch adds tickUnits * employees to an accumulator and dispatches at most one actor when it reaches 5000 * jobs, with zero employees unable to dispatch and at most one active actor; an actor starts with 10000 stock units, transfers the exact amount received per accepted visit to eligible houses up to culture capacity 8, and expires unused stock on return. Patrol distance is at most 40 road transitions, counting road spawn as transition zero and excluding the return path."
+        },
+        {
+          "statement": "Defines house culture capacity as 8 and limits eligibility to houses with population greater than zero."
+        },
+        {
+          "statement": "Defines per-occupied-house cultural decay by adding 10 per simulation step while population is positive; for every elapsed 20000 units subtract 20000 and decrement that house's positive culture stock by one unit, never below zero."
+        },
+        {
+          "statement": "Preserves all numeric values as manually authored demo assumptions and makes no claim that they match original eZeus behavior."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0001.yaml",
+      "source_sha256": "c714da20da9faa19a32e9e80ac25530bc329d6d79d1a5ee3b0181d16b87d4276"
+    },
+    {
+      "id": "ZEU-SPEC-0002",
+      "title": "Zeusus Decision Ledger Pilot",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.4,
+      "description": "Refine only the structure and traceability contract for this small Zeusus decision-ledger pilot. Preserve all three adopted decisions and their authority. Do not invent historical alternatives, change project rules, modify SpecGraph core policy, or claim that eZeus establishes the adopted behavior.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Records stable decision IDs, current status, decision date and authority, adopted rule, rationale, consequences, source documents, evidence, relationships and review triggers."
+        },
+        {
+          "statement": "Does not invent alternatives or rationale that are absent from the recorded source; unknown historical deliberation remains explicitly unknown."
+        },
+        {
+          "statement": "Records three accepted Zeusus decisions: renderer-independent engine, cargo-preserving loaded-hauler demolition behavior, and renderer-owned mode-specific hit testing."
+        },
+        {
+          "statement": "Treats the ledger as a SpecGraph product-workspace project-spec record and traceability mirror; it does not claim that this pilot exercises the separately documented canonical Node format with metadata.type=decision or replaces detailed ADR and constitution text."
+        },
+        {
+          "statement": "Distinguishes authored Zeusus rules and architecture from eZeus source observations; makes no claim of original-Zeus compatibility."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0002.yaml",
+      "source_sha256": "f2a340976b1c081f3cc77ba04b4a688548ea23cc470973023a6e6ae8823c9430"
+    },
+    {
+      "id": "ZEU-SPEC-0003",
+      "title": "Zeusus Composite World Commands",
+      "kind": "spec",
+      "status": "frozen",
+      "maturity": 1.0,
+      "description": "Refine only this renderer-independent composite world-command contract. Preserve the user's rule that a root command composed of leaf commands is atomic: validate all leaves before world mutation; if any leaf is invalid reject the root and apply none; if all are valid commit every leaf in deterministic order at one boundary. Generalize beyond roads to multi-cell building/actor placement and applicable blockers such as terrain, structures, actors, or environmental rules, while marking unimplemented blocker kinds as examples. Keep full-footprint eligibility, input/UX gesture expansion and optional routing, dynamic validation view, and paused-runtime boundary as separable child concerns. A road or wall route may produce placement leaves but is not an intrinsic road property. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as limited comparative evidence only. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "A root world command composes ordered leaf commands into one validation and application unit; all leaves are preflighted before mutation, any invalid leaf rejects the root with no world changes, and a valid root commits all leaves in deterministic order at one boundary."
+        },
+        {
+          "statement": "Each placement leaf validates its complete affected footprint against extensible terrain, structure, actor, and environmental rules; an invalid footprint rejects the root. Detailed eligibility and transaction-view behavior is defined by child ZEU-SPEC-0005, while example blocker types are not claims of current runtime support."
+        },
+        {
+          "statement": "Runtime reports root acceptance or rejection and per-leaf results with invalid cells and reasons; while paused, the accepted root applies atomically at serialized paused_command_flush without advancing game time, as specified by child ZEU-SPEC-0007."
+        },
+        {
+          "statement": "Replay preserves root composition, leaf order, outcome, and application boundary so authoritative state is independent of renderer cadence."
+        },
+        {
+          "statement": "Optional gesture or stroke expansion, including routing for roads or walls, belongs to an input/UX adapter and produces ordered placement leaves; route/no-path outcomes are specified by child ZEU-SPEC-0006. eZeus observations inform comparison only and establish neither Zeusus policy nor original-Zeus behavior."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0003.yaml",
+      "source_sha256": "a81640bf771a4bcf068fe119bde7a8117a2e9520905ac48ed007d10780c91f29"
+    },
+    {
+      "id": "ZEU-SPEC-0004",
+      "title": "World-Space Placement Draft and Preview",
+      "kind": "spec",
+      "status": "frozen",
+      "maturity": 1.0,
+      "description": "Specify only the transient placement-draft assessment and world-space presentation contract. Preserve the user-directed rules that previews use actual definition assets in the world render loop, persist while unpaused simulation ticks advance, and have no persistent EntityID or gameplay/save/replay/RNG effects before command acceptance. The engine reevaluates candidate eligibility against current authoritative state whenever candidate or relevant state changes; composite drafts use ordered leaves and the complete footprint/transaction-view rules in ZEU-SPEC-0003 and ZEU-SPEC-0005, with atomic revalidation at confirmation. Treat eZeus HEAD 474a96206278293dbd9cde6d506b5570934f8acf as GPL-3.0 comparative code evidence only, including its shared RNG preview-constructor hazard. Do not change ZEU-SPEC-0003, implement runtime code, or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "An uncommitted placement draft is shown as the asset-based model for its selected definition, positioned in world space and rendered in the ordinary world scene/render loop rather than as a screen-space overlay; it remains visible while unpaused simulation ticks advance."
+        },
+        {
+          "statement": "The engine owns authoritative placement eligibility and reevaluates the current candidate against current authoritative world and rules state whenever the candidate or a relevant input changes; while a complete composition assessment is pending the selected location and draft remain visible, but no leaf is labeled valid and confirmation is unavailable. A complete result is bound to the candidate and input revisions that produced it, identifies affected cells and stable rejection reasons, and is published only if those revisions still match; stale results are discarded, an irrelevant tick alone does not make a result stale, and a stale displayed result never authorizes confirmation."
+        },
+        {
+          "statement": "A draft has only transient presentation/request identity and no persistent EntityID; before acceptance it changes no occupancy, road/structure walkability, actor movement or pathfinding, collision, resources, workers, services, RNG, simulation updates, save data, or replay log."
+        },
+        {
+          "statement": "A composite draft is an ordered sequence of proposed placement leaves; eligibility uses the complete-footprint and ordered transaction-view contract in ZEU-SPEC-0003 and ZEU-SPEC-0005. Assessment covers the complete composition before any validity is exposed; a current valid complete result submits one composed root, which is revalidated against current authoritative state atomically at application before commit."
+        },
+        {
+          "statement": "Canceling or replacing a draft removes its presentation projection and creates no world command or entity; successful confirmation replaces the ghost with committed world entities only after the root is accepted, while rejection leaves no partial world mutation."
+        },
+        {
+          "statement": "A read-only engine assessment may expose an optional total quotedCost only when it is bound to the exact candidate and input-state revision and is current, valid, and effectful. The quote charges each newly effectful footprint once and assigns zero cost to complementary already-satisfied leaves. The UI renders the engine quote without recomputing it from geometry or definition unit cost; the quote is informational, reserves nothing, and confirmation revalidates against current authoritative state."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0004.yaml",
+      "source_sha256": "c5a3da3fa67fba7eeecfd643651b7c46e0a5e1b2b9927a6413a7bd50ec248e4f"
+    },
+    {
+      "id": "ZEU-SPEC-0005",
+      "title": "Engine-wide Placement Eligibility and Complete Footprints",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Refine only the engine-wide contract for placement eligibility and complete footprints. Define per-cell checks against terrain, existing structures, actors or residents, and extensible environmental or other rule providers as integration points without claiming unimplemented blocker kinds exist. Specify read-only validation against the composite transaction view, including how planned effects of ordered prior leaves affect later leaves, and preserve atomic rejection of the root if any cell or rule fails. Keep route or gesture expansion, renderer policy, and the paused-runtime application boundary outside this child. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Each placement leaf validates every cell in its complete affected footprint, including interior cells, against all applicable eligibility rules before the root can commit."
+        },
+        {
+          "statement": "Eligibility can incorporate terrain, existing structures, actors or residents, and environmental or other extensible rule providers; these are policy/system integration points, and illustrative blocker kinds are not claims that corresponding runtime support exists."
+        },
+        {
+          "statement": "Placement checks read a non-mutating transaction view, and validation of an ordered leaf accounts for the planned effects of preceding leaves without mutating authoritative world state."
+        },
+        {
+          "statement": "Any blocked cell or failed provider rule makes its leaf invalid and rejects the containing root; no leaf or partial footprint is applied."
+        },
+        {
+          "statement": "This contract covers engine-wide placement eligibility independently of road or wall gesture expansion, optional path routing, renderer behavior, and paused-runtime application timing."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0005.yaml",
+      "source_sha256": "95de7a7b35f58997c707aa7f80fbf5164379ebe81e99193d8e5fe3ba7c096797"
+    },
+    {
+      "id": "ZEU-SPEC-0006",
+      "title": "Optional Stroke Expansion to Placement Leaves",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Refine only optional input/UX stroke expansion into ordered placement leaves. Specify the adapter boundary for deterministic direct grid tracing and obstacle-aware orthogonal routing, including distinct cells, endpoints, and explicit no-path behavior with no partial fallback. Route strategy is tool/input configuration; roads and walls may opt in but do not own route policy. Keep renderer hit testing, camera, paused-runtime timing, generic footprint eligibility, and engine composition outside this child. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "An optional input/UX stroke adapter converts a stroke into an ordered sequence of ordinary placement leaf commands for the parent composite root; the leaves are submitted to the parent's atomic validation and commit contract."
+        },
+        {
+          "statement": "The adapter supports direct grid tracing and obstacle-aware orthogonal routing as configurable route strategies; route strategy belongs to tool/input configuration and is not an intrinsic road or wall definition or a shared engine-system policy."
+        },
+        {
+          "statement": "Either route strategy returns a deterministic ordered sequence of distinct grid cells, including the specified start and end cells when a route exists, and the adapter maps those cells in order to placement leaf commands."
+        },
+        {
+          "statement": "If obstacle-aware routing cannot connect the specified endpoints, the adapter returns an explicit no-path result and emits no placement leaves; it does not fall back to partial placement."
+        },
+        {
+          "statement": "Keeps the contract limited to optional input/UX stroke expansion and treats eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative source provenance only; it establishes neither Zeusus policy nor original-Zeus compatibility."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0006.yaml",
+      "source_sha256": "2748481a7fd9fd214897482b2c4b035503f2adc9b8e96774ace7ebdee4474b36"
+    },
+    {
+      "id": "ZEU-SPEC-0007",
+      "title": "Paused Runtime Boundary for Composite World Commands",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Refine only the paused-runtime application boundary for generic composite world commands. Human approved immediate_paused_flush on 2026-09-30; retain explicit_tick_deferral as the rejected alternative. Preserve all-or-none root application. Record Zeusus single-action paused flush and ReplayTests paused-edit coverage as evidence that does not prove batch behavior. Record eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf only as code observation of synchronous builds during pause while time advancement is gated. Do not claim original-Zeus compatibility or implement runtime code.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "For a paused runtime, the approved immediate_paused_flush policy applies the entire accepted root at serialized paused_command_flush without advancing game time; explicit_tick_deferral remains the rejected alternative and defers the entire root until an explicit user-triggered tick."
+        },
+        {
+          "statement": "For both paused policies, application is all-or-none at that policy boundary; a running root applies before the next simulation phases, and leaves do not interleave with simulation phases."
+        },
+        {
+          "statement": "Final preflight evaluates the current authoritative transaction state and resources; a stale assessment does not authorize commit, and any invalid executable leaf rejects the entire root without domain mutation."
+        },
+        {
+          "statement": "Each command returns an explicit accepted-or-rejected outcome and a refreshed snapshot; SpecificationCore mapping of the root contract to runtime behavior is an implementation obligation."
+        },
+        {
+          "statement": "Evidence remains bounded: Zeusus SimulationRuntime.enqueue flushes a single action while paused and ReplayTests cover paused edits without proving batch behavior; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is code-observation-only for synchronous builds during pause while time advancement is gated, with no original-Zeus compatibility claim."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0007.yaml",
+      "source_sha256": "6290c197f3faef43f1ccd945717c7acb7431a7adc01ac8941ecd6c20a7894cd6"
+    },
+    {
+      "id": "ZEU-SPEC-0009",
+      "title": "Obstacle-Aware Road-Stroke Integration",
+      "kind": "spec",
+      "status": "reviewed",
+      "maturity": 0.8,
+      "description": "Act as the integration aggregate coordinating obstacle-aware road-stroke routing under ZEU-SPEC-0006. The internal route planner's deterministic strategy passes and initial straight-first preference are specified by ZEU-SPEC-0015, while route-view classification, pure finite-grid search, occupied-target ghost validity, and valid-preview command expansion are defined by ZEU-SPEC-0012, ZEU-SPEC-0011, ZEU-SPEC-0010, and ZEU-SPEC-0013 respectively. Strategy selection is hidden engine/game-design/UX configuration, not a player option. Preserve complete-footprint eligibility under ZEU-SPEC-0005 and atomic composition under ZEU-SPEC-0003. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "The internal route planner consumes a finite placement grid and uses deterministic strategy passes from child ZEU-SPEC-0015, delegating pure orthogonal route search and ordered endpoint-inclusive output to child ZEU-SPEC-0011; strategy selection is hidden engine/game-design/UX configuration, not a player option."
+        },
+        {
+          "statement": "Route-view cell classification is defined by child ZEU-SPEC-0012, including empty candidates, existing-road connectors, blocked intermediate occupants, non-buildable terrain, and ordinary-water exclusion."
+        },
+        {
+          "statement": "The start must be in-bounds and traversable. The target must be in-bounds and have road-admissible terrain; occupancy alone does not cause route no_path. The occupancy-only terminal exception is defined by ZEU-SPEC-0011 and the occupied-target preview behavior by ZEU-SPEC-0010."
+        },
+        {
+          "statement": "Route-search admissibility does not grant placement eligibility. Valid-preview command expansion is defined by ZEU-SPEC-0013; each emitted leaf requires complete-footprint preflight under ZEU-SPEC-0005, and any failed leaf causes ZEU-SPEC-0003 to reject the entire root without world change."
+        },
+        {
+          "statement": "This node specifies optional road-stroke route strategy under ZEU-SPEC-0006; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance only, not policy or compatibility evidence."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0009.yaml",
+      "source_sha256": "c8da486fe75d622d2b37dea0a27bbfa216690003434a79fbac7f02ad564f43fe"
+    },
+    {
+      "id": "ZEU-SPEC-0010",
+      "title": "Non-Complementary Occupied Target Handling in Road-Stroke Ghost Preview",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify only the road-stroke ghost preview endpoint contract for an in-bounds occupied target. A non-complementary occupied target may be reached and shown only as the final ghost cell; its occupancy alone is not route no_path, but it is non-buildable, invalidates the complete preview, and causes the GUI to submit no root. A matching existing road is a complementary entry under ZEU-SPEC-0013. Keep route search mechanics, route-view classification, valid-preview composition, ZEU-SPEC-0005 complete-footprint preflight, and ZEU-SPEC-0003 atomicity outside this child except as explicit dependencies. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "An in-bounds occupied target that does not already satisfy the road-tile intent may be represented in a road-stroke ghost preview only as its final cell; the preview must not extend beyond that target or treat it as an intermediate cell."
+        },
+        {
+          "statement": "Occupancy of that in-bounds terminal target alone is not route no_path. The target's final-cell ghost representation does not make the target buildable or eligible for placement."
+        },
+        {
+          "statement": "Presence of a non-complementary occupied terminal target invalidates the complete road-stroke preview, and the GUI submits no root for that preview; it emits no partially valid prefix for submission. An existing road that satisfies the road-tile intent is governed by the complementary-entry rule in ZEU-SPEC-0013."
+        },
+        {
+          "statement": "This child is limited to occupied-target handling at the road-stroke ghost-preview endpoint boundary. Route search mechanics remain in ZEU-SPEC-0009, route-view classification and valid-preview composition remain outside this child, complete-footprint eligibility remains in ZEU-SPEC-0005, and root atomicity remains in ZEU-SPEC-0003. eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance only and establishes neither Zeusus policy nor original-Zeus compatibility."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0010.yaml",
+      "source_sha256": "6f077b0967dcdd26d255f4a5281dc45fd9492591b6051352e439af778ea25393"
+    },
+    {
+      "id": "ZEU-SPEC-0011",
+      "title": "Pure Finite-Grid Orthogonal Route Search",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.4,
+      "description": "Specify only the pure finite-grid orthogonal route-search algorithm delegated by ZEU-SPEC-0009. Define deterministic unit-cost BFS with fixed north/east/south/west neighbor order, endpoint validity, occupancy-only terminal exception, endpoint-inclusive ordered distinct output, explicit no_path behavior without fallback, and purity. Keep ghost invalidation and submission suppression in ZEU-SPEC-0010, route-view terrain/occupant classification in ZEU-SPEC-0012, command composition in ZEU-SPEC-0006, placement eligibility in ZEU-SPEC-0005, and atomicity in ZEU-SPEC-0003. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Search is pure over a finite grid of addressable cells with unit-cost orthogonal transitions; breadth-first search enumerates neighbors in fixed north, east, south, west order and returns the first-discovered shortest route."
+        },
+        {
+          "statement": "The start coordinate must be in bounds and traversable. The terminal target must be in bounds and have terrain admitted by ordinary-road route classification; occupancy rejection alone is bypassed for the final cell. This exception never bypasses terrain rules."
+        },
+        {
+          "statement": "A successful result is an ordered sequence of distinct cells including start and target. Equal start and target succeeds with that single cell when the start is valid."
+        },
+        {
+          "statement": "Invalid required coordinates, an out-of-bounds start or target, a non-traversable start, or no admissible connection returns explicit no_path with zero route cells; no partial or fallback route is returned."
+        },
+        {
+          "statement": "Search performs no world mutation and does not establish placement eligibility; later placement preflight and atomic composition remain governed by ZEU-SPEC-0005 and ZEU-SPEC-0003. eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance only. No arbitrary fixed route-distance cap is imposed; visited-cell BFS is bounded by the finite grid, with at most V-1 transitions in a simple route and O(V+E) time / O(V) auxiliary space for V cells and E orthogonal adjacencies."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0011.yaml",
+      "source_sha256": "ac99bdaadb5fa752b0013e6380112bf1a34e288ca2ea29c13665caedc5e0ada9"
+    },
+    {
+      "id": "ZEU-SPEC-0012",
+      "title": "Road Route-View Cell Classification",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Define only the immutable route-view snapshot and cell classifications consumed by ZEU-SPEC-0011. Distinguish road-buildable empty candidates, existing-road connectors, blocked intermediate occupants, non-buildable terrain and the occupancy-only terminal exception. Ordinary road routes exclude water; crossings require a separate construction workflow. Keep ghost validity in ZEU-SPEC-0010, leaf mapping in ZEU-SPEC-0013, placement eligibility in ZEU-SPEC-0005, and root atomicity in ZEU-SPEC-0003. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement runtime code.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "One route calculation consumes one immutable route-view snapshot; changing the world creates a new snapshot and does not mutate the snapshot already being searched."
+        },
+        {
+          "statement": "Road-buildable empty cells are traversable placement candidates. Existing road cells are traversable route connectors, while their conversion into placement leaves is governed by ZEU-SPEC-0013."
+        },
+        {
+          "statement": "Other occupied intermediate cells and terrain that does not permit ordinary road placement are blocked. ZEU-SPEC-0011 may bypass occupancy rejection for the terminal target only; it never bypasses terrain classification. A non-complementary occupied terminal target is rejected as a preview by ZEU-SPEC-0010."
+        },
+        {
+          "statement": "Ordinary road routing excludes water. Bridges and ferries are separate construction workflows and are never generated implicitly by road routing; this is a Zeusus design rule, not a claim about original Zeus."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0012.yaml",
+      "source_sha256": "3a2271d931ce39c1a7a41e70b3ada3f8e2f5726e045baddbb524f03ffcadecf5"
+    },
+    {
+      "id": "ZEU-SPEC-0013",
+      "title": "Valid Road-Stroke Preview to Composite Command",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Define only the boundary that converts a valid road-stroke preview into one ordered composite command and submits it. Invalid previews submit no root; valid previews do not mutate the world before application; application revalidates placement leaves under ZEU-SPEC-0005, complementary entries under ZEU-SPEC-0003, and accepts or rejects the root atomically under ZEU-SPEC-0003. Keep path search, route-view classification and occupied-target preview semantics in ZEU-SPEC-0011, ZEU-SPEC-0012 and ZEU-SPEC-0010. Map existing roads that satisfy road intent to complementary tile entries, and empty candidates to effectful leaves; derive ordered members from the immutable route-view snapshot and revalidate them against the ordered transaction view at application. Do not implement code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Only a valid complete road-stroke preview is converted into a root command; an invalid preview submits no root, as required by ZEU-SPEC-0010."
+        },
+        {
+          "statement": "One valid stroke with at least one new placement produces one ordered composite root whose batch members follow route order and are expanded under ZEU-SPEC-0006; preview generation itself does not mutate authoritative world state."
+        },
+        {
+          "statement": "Before application, ZEU-SPEC-0005 revalidates every effectful placement leaf against the transaction view, and ZEU-SPEC-0003 revalidates each complementary entry against its tile-intent satisfaction rule. Any stale or invalid batch member rejects the entire root atomically with no prefix effects."
+        },
+        {
+          "statement": "Each empty road-buildable candidate emits an effectful placement leaf. Each existing road that already satisfies the road-tile intent emits a non-mutating complementary tile entry at its route position, not a placement leaf. Other route cells that cannot satisfy either member form invalidate the preview. If no effectful leaves remain, no root is submitted."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0013.yaml",
+      "source_sha256": "436ad6600f0e4c9c8e4ed16c23db3f5ec561e02f32d0dd53d8e5e2f15aea910f"
+    },
+    {
+      "id": "ZEU-SPEC-0015",
+      "title": "Internal Road-Route Planner Strategy Passes",
+      "kind": "spec",
+      "status": "reviewed",
+      "maturity": 0.7,
+      "description": "Specify the internal road-route planner strategy boundary. Define deterministic sequential strategy passes that can plan over route segments, keep strategy selection hidden as engine/game-design/UX configuration, and record the initial user-directed preference to continue along the intended virtual straight direction until an obstacle, then detour. Prefer minimum step count first. Use Bresenham rasterization, rejoin at the first continuation cell on the intended straight line beyond the obstacle, and reuse ZEU-SPEC-0011's north/east/south/west first-discovery order for ties. Rank strategies lexicographically with ordered priorities and no numeric weights; separate route-selection preferences from treasury price. Preserve the provisional demo charge of 2 funds per new road tile, 0 additional funds for an existing complementary road cell, and aggregate funds checking across composite leaves before atomic apply. Treat the strategy as original Zeusus design; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparison only and does not evidence straight-first behavior. Consume route-view classification from ZEU-SPEC-0012 and delegate pure unit-cost finite-grid search to ZEU-SPEC-0011. Preserve preview, composition, complete-footprint eligibility, and atomicity boundaries in ZEU-SPEC-0010, ZEU-SPEC-0013, ZEU-SPEC-0005, and ZEU-SPEC-0003. Do not implement runtime code or claim original-Zeus compatibility.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "The internal road-route planner applies deterministic sequential strategy passes that may plan over route segments using the reusable component and composition contract in ZEU-SPEC-0016; strategy selection is hidden engine/game-design/UX configuration and is not presented to players. Passes rank choices lexicographically using ordered priorities without numeric weights."
+        },
+        {
+          "statement": "The initial user-directed strategy prefers to continue along the intended virtual straight direction until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham, rejoins at the first continuation cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's fixed north, east, south, west first-discovery order for ties. This policy is original Zeusus design and is not inferred from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf."
+        },
+        {
+          "statement": "Strategy passes consume route-view classifications from ZEU-SPEC-0012 and delegate finite-grid route search to pure algorithm ZEU-SPEC-0011; they do not change cell classification, preview validity, command expansion, placement eligibility, or atomic composition boundaries. Search transition cost is one under ZEU-SPEC-0011; strategy ranking is lexicographic ordered priorities without numeric weights, and path-selection preferences (directness, detour, rejoin) are not treasury price. The provisional Zeusus demo treasury charge is 2 funds per new road tile and 0 additional funds for an existing complementary road cell; aggregate funds are checked for composite leaves before atomic apply."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0015.yaml",
+      "source_sha256": "cea1faa46f107895e25596f7d8ad4e520befaa0d55b713fea8199004e74b5711"
+    },
+    {
+      "id": "ZEU-SPEC-0016",
+      "title": "Route Planner Composition-of-Strategies Contract",
+      "kind": "spec",
+      "status": "reviewed",
+      "maturity": 0.7,
+      "description": "Specify the reusable Composition-of-Strategies contract for route-planner algorithms. Define replaceable components that consume explicit input, own one bounded policy/pass, return a candidate or decision, and never mutate authoritative world state. Define deterministic composition order, output/data handoff, and final route-candidate selection or aggregation. Keep strategy configuration hidden from the player. Road-specific preference, lexicographic ranking, cost, and route interfaces remain in ZEU-SPEC-0015; route classification and pure finite-grid search remain in ZEU-SPEC-0012 and ZEU-SPEC-0011. Do not implement runtime code.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Each replaceable strategy component consumes explicit input, owns one bounded policy or pass, returns a candidate or decision, and does not mutate authoritative world state; composition deterministically sequences components, passes outputs/data between them, and selects or aggregates the final route candidate."
+        },
+        {
+          "statement": "Strategy composition and its configuration remain internal and hidden from the player; replacing a component does not change the contract for deterministic sequencing, data handoff, or non-mutation."
+        },
+        {
+          "statement": "For each route-planning operation, observations report every executed pass in deterministic order, SpecificationCore candidate selection, and the final selected/no_path result, correlated by operation and distinguishing component ID from implementation element ID; a missing sink is supported and a bounded ephemeral sink reports dropped events."
+        },
+        {
+          "statement": "Enabling, disabling, omitting, or overflowing the diagnostic sink does not change the route result, authoritative world state, or save/replay comparisons; observation excludes map coordinates, user identifiers, and wall-clock timings or durations."
+        },
+        {
+          "statement": "Observation scenarios cover route and state plus save/replay equivalence with tracing on/off, ordered no_path correlation with distinct identities, bounded overflow non-interference, and excluded fields."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0016.yaml",
+      "source_sha256": "aab82d2a78345e5d971885d49db4f6ac141f3fbdbc39e772ae77b964103b3155"
+    },
+    {
+      "id": "ZEU-SPEC-0017",
+      "title": "Atomic Rectangular Area Demolition",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.6,
+      "description": "Refine only this area-demolition contract under the generic atomic root. Preserve exact typed targets and accepted pause boundary, SpecificationCore materialization, source limits and stable BDD IDs. No runtime implementation.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Normalize two inclusive rectangle corners, reject outside-map corners without clipping, classify empty/protected cells as skipped with reasons, and permit selection iff at least one deletable target exists; zero targets returns no_deletable_targets."
+        },
+        {
+          "statement": "Select whole intersecting buildings once by EntityID and roads once by Cell; an immutable revision-tagged assessment carries exact typed targets ordered by ascending building ID followed by roads ordered (y,x)."
+        },
+        {
+          "statement": "Confirmation submits the assessed typed targets without recomputing selection; current identity and deletability are preflighted at the command boundary, any invalid leaf rejects the root, and unrelated ticks or new objects in previously skipped cells alone do not invalidate unchanged eligible targets."
+        },
+        {
+          "statement": "Commit every selected demolition leaf atomically under ZEU-SPEC-0003 and the accepted ZEU-SPEC-0007 boundary, returning explicit root/per-target results and refreshed assessment/snapshot; preserve loaded haulers and existing road/lifecycle rules when their source or receiver building is removed."
+        },
+        {
+          "statement": "Materialize normative selection, eligibility, target freshness, deterministic ordering policy and submission/result decisions in concrete SpecificationCore objects mapped to stable scenario IDs; ordinary loops, set operations and sorting mechanics remain ordinary code. Undo/redo is a separate next specification, with one committed root as one history operation."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0017.yaml",
+      "source_sha256": "bfff51774ee38d26e7374af2e137c53fb7d645b1a49fb020c1f59158b1690faa"
+    },
+    {
+      "id": "ZEU-SPEC-0024",
+      "title": "Explicit Anchors for Legacy World Sprites",
+      "kind": "spec",
+      "status": "reviewed",
+      "maturity": 0.9,
+      "description": "Refine only the renderer-owned anchor contract for legacy raster assets. Preserve the accepted LEGACY orthographic 2:1 source projection with yaw 45 degrees and elevation 30 degrees, and existing engine/cell-picking contracts. Require explicit per-asset image and footprint anchors, one shared transform for placement previews and committed renderables, and provenance status for provisional values. Compare eZeus only as code observation at the pinned revision; do not claim original-Zeus compatibility, copy source, or import local GOG images into version control or distribution.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Each raster asset used by the legacy world renderer declares an explicit image-space anchor and a corresponding footprint-local world anchor, with an anchor calibration status; rendering does not infer a shared bottom-center or image-center origin."
+        },
+        {
+          "statement": "The legacy renderer maps the declared image-space anchor to the declared footprint-local world anchor while preserving the selected asset's pixel aspect ratio and the accepted LEGACY orthographic 2:1 source projection with yaw 45 degrees and elevation 30 degrees; visual-key or image-size changes do not move the logical footprint contact point."
+        },
+        {
+          "statement": "Placement previews and committed renderables use the same asset-anchor transform for equal definition, footprint, and camera-mode inputs; the transform changes no authoritative world state, EntityID, occupancy, selection identity, save data, replay state, or engine command."
+        },
+        {
+          "statement": "Camera hit testing continues to map adjacent world cells according to the accepted LEGACY orthographic 2:1 profile and the free-perspective camera remains unchanged; sprite anchors affect presentation only and do not replace grid-cell identity or footprint rules."
+        },
+        {
+          "statement": "Anchor values derived from GOG assets are labeled project-authored and provisional until visually calibrated; eZeus source is limited comparative code evidence and does not establish original-Zeus behavior or licensing permission to copy its implementation or assets. Local GOG images remain outside version control and distribution."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0024.yaml",
+      "source_sha256": "0779f50019f21bb61488b945e95f342bd6ca43d95adc70de5ace2b49290b57fb"
+    },
+    {
+      "id": "ZEU-SPEC-0025",
+      "title": "Close Zoom for the Legacy Isometric Camera",
+      "kind": "spec",
+      "status": "frozen",
+      "maturity": 1.0,
+      "description": "Specify only the renderer-owned close-zoom contract for the accepted legacy isometric camera. Require at least four-times linear magnification from its default orthographic scale while preserving orthographic projection, fixed isometric pose, grid alignment, engine/cell identity, and free-perspective behavior. Do not change the camera architecture or claim original-Zeus camera parity.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "The legacy isometric camera permits a close view with at least four times the linear magnification of its default orthographic scale at the nominal reference profile, while keeping a finite clamped scale; 52 and 13 are nominal reference-profile scales rather than fixed raw vertical scales for every viewport."
+        },
+        {
+          "statement": "Zoom preserves the accepted orthographic2:1 projection profile, fixed map azimuth of 45 degrees, elevation of 30 degrees, and map-axis alignment; rotation remains disabled."
+        },
+        {
+          "statement": "Camera zoom changes only renderer presentation state; it does not change authoritative world state, cell identity, command coordinates, save data, or simulation/replay determinism."
+        },
+        {
+          "statement": "Free-perspective camera zoom and direct map-cell picking continue to work independently of legacy zoom bounds."
+        },
+        {
+          "statement": "At equal logical zoom, projected adjacent-cell vectors in receiving ARView logical points have lengths within 1 percent across portrait, landscape, and viewport resize after layout settles; focus and logical zoom survive round trips, all configured bounds remain reachable, zero-size layout cannot corrupt zoom state, and picking resolves through the receiving projection."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0025.yaml",
+      "source_sha256": "44df2e2e1965cbfd6fdf17ce4b9e5188971b2150f6dc41b841a9a18d04ad7b05"
+    },
+    {
+      "id": "ZEU-SPEC-0026",
+      "title": "Legacy Isometric Sprite and Terrain Catalog",
+      "kind": "spec",
+      "status": "frozen",
+      "maturity": 1.0,
+      "description": "Refine the legacy sprite presentation contract from ZEU-SPEC-0024 only for explicit catalog resolution and per-cell terrain projection. Cover local prototype sprites for buildings, roads, dry ground, and water; use declared anchors, aspect ratio, and visible deterministic fallback. Preserve engine-owned cell identity and the exact accepted camera. Record source/provenance limits; do not claim original-Zeus compatibility or permission to distribute GOG-derived assets.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "Legacy visual keys resolve through an explicit catalog to house progression/vacancy, road, water, dry-ground, and currently supported demo-building raster entries; shared renderer code does not infer asset identity from building-name branches."
+        },
+        {
+          "statement": "The private asset manifest is the declared home for stable visual-key-to-source-asset bindings; each manifest record declares mapping status, confidence, evidence references, usage boundary, anchor reference, and source image dimensions, and unverified semantic mappings remain labeled candidates. Raster placement preserves the ZEU-SPEC-0024 anchor and aspect ratio."
+        },
+        {
+          "statement": "The legacy world scene projects one terrain presentation for every render-snapshot cell, including ordinary dry ground and water, at that cell's grid location while preserving engine-owned terrain kind, map-cell identity, and the accepted camera projection."
+        },
+        {
+          "statement": "Missing or ambiguous stable-key mappings use a visible deterministic fallback and diagnostic without silently substituting another image or changing terrain, entity, or cell identity."
+        },
+        {
+          "statement": "Source provenance, semantic confidence, and usage limits are recorded per asset set; GOG-derived resources remain local/private and are not committed, redistributed, or presented as verified original-Zeus parity."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0026.yaml",
+      "source_sha256": "6a809ddb10eca0a4f103a9446452cdd637605f186775cdc7f80925bf41597b81"
+    },
+    {
+      "id": "ZEU-SPEC-0027",
+      "title": "Deterministic Visual Showcase Map",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Specify only the deterministic, paused legacy visual showcase fixture. Require a stable launch action; coverage of current demo buildings, roads, terrain types, water and house appearance stages; and strict isolation from normal missions, saves, replay and game rules. Keep the refines edge to ZEU-SPEC-0026 because this fixture narrows catalog verification; do not replace it with depends_on or add an inverse dependency. Do not expand into mission design or assert original-Zeus scenario parity.",
+      "requirements": [],
+      "acceptance_criteria": [
+        {
+          "statement": "A stable showcase launch action opens a deterministic, paused renderer fixture without advancing mission time or depending on prior player progress."
+        },
+        {
+          "statement": "The fixture contains each current demo building definition, the supported road/water/dry/fertile terrain visuals, and populated vacant plus multiple occupied house appearance stages."
+        },
+        {
+          "statement": "Showcase initialization does not alter the ordinary new-game scenario, an existing city, save files, replay logs, or game-rule constants."
+        },
+        {
+          "statement": "Fixture contents and asset mapping are checked by stable scenario IDs, and screenshots/runtime observations are reported separately from source or unit-test evidence."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0027.yaml",
+      "source_sha256": "9bfdc8f499c1c4f688df4b917e776528383ff7019738b2102d38dd51a6e7c426"
+    },
+    {
+      "id": "ZEU-SPEC-0028",
+      "title": "Procedural Terrain Map Layers, Relief Eligibility and Persistence",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.5,
+      "description": "Specify only engine-owned procedural terrain layers, their relief classification, placement and road eligibility on relief, fertile and entry-road derivation, and persistence of the terrain source. Keep renderer meshes, picking and camera outside. Do not claim original-Zeus parity.",
+      "requirements": [
+        {
+          "id": "ZEU-TERRAIN-001",
+          "statement": "relief classification - water cell is water; quarry pit or rim is quarry; ramp cell is ramp; dry cell with a lower 8-neighbour is slope; otherwise flat"
+        },
+        {
+          "id": "ZEU-TERRAIN-002",
+          "statement": "a building footprint cell must be flat (rejection unbuildableRelief)"
+        },
+        {
+          "id": "ZEU-TERRAIN-003",
+          "statement": "a road cell must be flat or ramp (rejection unbuildableRelief)"
+        },
+        {
+          "id": "ZEU-TERRAIN-004",
+          "statement": "orthogonally adjacent road cells must be relief-connected (rejection reliefStep)"
+        },
+        {
+          "id": "ZEU-TERRAIN-005",
+          "statement": "fertile land is dry, flat, level at most 1 and within Chebyshev distance 3 of water"
+        },
+        {
+          "id": "ZEU-TERRAIN-006",
+          "statement": "entry road is 7 cells from the west edge on the row nearest the map middle whose cells are flat at one level; no such row means the source is not playable"
+        },
+        {
+          "id": "ZEU-TERRAIN-007",
+          "statement": "save and replay store the source; load regenerates layers and must match saved kinds; absent source is the prepared flat map"
+        },
+        {
+          "id": "ZEU-TERRAIN-009",
+          "statement": "a new city draws a seed from a source outside the simulation (it never advances the simulation generator); it starts on the first of the drawn seed and the next 31 seeds in order whose source generates an entry road (ZEU-TERRAIN-006) and is playable under ZEU-TERRAIN-008 (ZEU-SPEC-0029); when none passes it starts on the default source (seed 7); the seed used is the world's terrain source and is saved with it (ZEU-TERRAIN-007); a pinned seed (tests, demo modes, launch argument -ZeususTerrainSeed N) is resolved by the same skip once and kept on every reset"
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A world created from a terrain source derives the same kind, level and relief layers on every run, and those layers do not change during play."
+        },
+        {
+          "statement": "Building footprint cells must be flat; road cells may be flat or ramp; slope and quarry cells reject both."
+        },
+        {
+          "statement": "Orthogonally adjacent road cells must be relief-connected (equal level, or a ramp and the cell at its foot along its axis)."
+        },
+        {
+          "statement": "Fertile land and the entry road are derived from the layers by named rules."
+        },
+        {
+          "statement": "Saves and replays store the terrain source only; loading regenerates the layers and rejects a save whose stored terrain kinds differ; a missing source means the prepared flat map."
+        },
+        {
+          "statement": "Each new city (first launch and reset) starts on a map seed drawn from a non-simulation random source, skipping forward from the drawn seed past seeds that fail ZEU-TERRAIN-006 or ZEU-TERRAIN-008, and the seed used is stored in the world's terrain source; a pinned seed keeps tests, demos and launch arguments fixed."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0028.yaml",
+      "source_sha256": "8451272d8a541c1d9f7cb0d69034a3bb9817a291643ac74dca3176ff1c19d5c7"
+    },
+    {
+      "id": "ZEU-SPEC-0029",
+      "title": "River Bridges on the Procedural Terrain Map and Entry Reachability",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.4,
+      "description": "Specify only engine-owned bridge eligibility, bridge road links, bridge tile cost and the map reachability playability rule. Keep bridge meshes and picking in the renderer. Do not claim original-Zeus parity.",
+      "requirements": [
+        {
+          "id": "ZEU-BRIDGE-001",
+          "statement": "a water cell is a bridge cell along an axis when its water run along that axis is 1 or 2 cells long, both banks exist inside the map, are flat and stand at the same level as the run's water cells, and every run cell has water at that same level on both sides across the axis (the river continues; sea reaching the map edge, wide water and waterfall drops fail)"
+        },
+        {
+          "id": "ZEU-BRIDGE-002",
+          "statement": "when a cell is a bridge cell along both axes the east-west axis is taken"
+        },
+        {
+          "id": "ZEU-BRIDGE-003",
+          "statement": "a road placement on a water cell is valid only on a bridge cell; any other water cell keeps the water rejection; building footprints never accept water"
+        },
+        {
+          "id": "ZEU-BRIDGE-004",
+          "statement": "two orthogonally adjacent road cells of which one or both are bridge cells are connected only when their offset lies on every such cell's crossing axis and their levels are equal (rejection reliefStep)"
+        },
+        {
+          "id": "ZEU-BRIDGE-005",
+          "statement": "a road tile on a bridge cell costs 10 drachmas instead of the road definition cost"
+        },
+        {
+          "id": "ZEU-BRIDGE-006",
+          "statement": "the road route view classifies a bridge cell as a placement candidate (or a road connector once it carries road) instead of blocked water"
+        },
+        {
+          "id": "ZEU-BRIDGE-007",
+          "statement": "a saved road on water is valid only on a bridge cell"
+        },
+        {
+          "id": "ZEU-TERRAIN-008",
+          "statement": "a procedural map is playable only when, stepping between orthogonal neighbours that could both carry road and would be connected under ZEU-TERRAIN-004 and ZEU-BRIDGE-004, the first entry road cell reaches a cell of the largest 4-connected flat dry region and every cell of at least one 3x3 fertile flat site at one level"
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A road tile may stand on a water cell only where that cell lies on a straight bridge crossing of a narrow river; sea, wide water and waterfall cells stay unbuildable, and buildings never stand on water."
+        },
+        {
+          "statement": "Bridge tiles link only along their crossing axis, at the bank level, so a road crosses a river and cannot run along it."
+        },
+        {
+          "statement": "A bridge tile costs more than a road tile."
+        },
+        {
+          "statement": "A procedural map is playable only when the entry road reaches its largest flat region and a farm site over flat cells, ramps and bridge crossings."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0029.yaml",
+      "source_sha256": "6c39d32abc06da0e87128bdbd39ed01cdecd90b595ac7e735d1de10409630f66"
+    },
+    {
+      "id": "ZEU-SPEC-0030",
+      "title": "Map Activation of Construction Drafts",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Specify the input adapter for direct construction on the map and confirmation in the inspector. Preserve authoritative placement assessment and road atomicity under the related specs.",
+      "requirements": [
+        {
+          "id": "ZEU-TOUCH-001",
+          "statement": "A direct-touch or Pencil double tap, or a primary pointer click, confirms a building, agora, or vendor once when the activated cell has a current ready assessment."
+        },
+        {
+          "id": "ZEU-TOUCH-002",
+          "statement": "Require a current assessment before submission. Invalid, no-effect and already-submitting drafts submit nothing. Cancel an assessment-triggered action when its location or tool changes."
+        },
+        {
+          "id": "ZEU-TOUCH-003",
+          "statement": "The activated cell becomes the assessment target for a building, agora, or vendor. Assess it as part of the same gesture if there is no current result. With no active tool, the gesture can select a cell for inspection."
+        },
+        {
+          "id": "ZEU-TOUCH-004",
+          "statement": "A double tap at the selected endpoint confirms a ready road draft. A primary pointer click at that endpoint keeps the draft available for panel confirmation. A drag from the endpoint starts a new draft."
+        },
+        {
+          "id": "ZEU-TOUCH-005",
+          "statement": "The inspector button and direct gestures both use the placement command and authoritative revalidation of ZEU-SPEC-0004 and ZEU-SPEC-0013."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A direct-touch or Pencil double tap, or a primary pointer click, places the selected building, agora, or vendor at the activated cell when its current assessment permits confirmation."
+        },
+        {
+          "statement": "The gesture can assess a new cell or refresh a stale assessment as part of the same action. If the selection changes while checking, discard the action. Invalid locations, inactive tools, and pending submissions produce no command."
+        },
+        {
+          "statement": "A double tap at the selected endpoint of a ready road stroke confirms the existing complete draft once. A pointer click selects a road cell and preserves an existing route at its endpoint. Dragging from an endpoint begins a new stroke."
+        },
+        {
+          "statement": "The panel button and map gestures submit through the existing confirmation and authoritative revalidation path."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0030.yaml",
+      "source_sha256": "c068fd1fd179b3a898f841cc4aa9bd20b0a59825f04574d2749ecd144e8c6430"
+    },
+    {
+      "id": "ZEU-SPEC-0031",
+      "title": "Fertile Ground Near Upper-Terrace Rivers",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.6,
+      "description": "Specify versioned procedural terrain fertility near upper-level river cells without changing household water delivery, historical version 1 save or replay behavior, or unrelated map geometry.",
+      "requirements": [
+        {
+          "id": "ZEU-RIVER-FARM-001",
+          "statement": "Version 2 fertility is the union of version 1 fertility and dry flat cells with level greater than 1 having at least one water cell at the same level within Chebyshev distance 3; the complete farm footprint remains subject to existing flat and fertile rules."
+        },
+        {
+          "id": "ZEU-RIVER-FARM-002",
+          "statement": "Water at another elevation alone does not satisfy the new upper-level rule, and water, slope, ramp and quarry relief never becomes fertile."
+        },
+        {
+          "id": "ZEU-RIVER-FARM-003",
+          "statement": "New sources use algorithm version 2. Version 1 sources retain their exact original generation and assessment and load or replay using version 1; unsupported versions fail closed."
+        },
+        {
+          "id": "ZEU-RIVER-FARM-004",
+          "statement": "This rule derives terrain fertility and does not provide the water service to homes or introduce farm water stock or consumption."
+        },
+        {
+          "id": "ZEU-RIVER-FARM-005",
+          "statement": "Version 2 preserves the version 1 heightmap, water cells, levels, relief, ramp axes, quarry and entry road; terrain kind may change from land to fertile under the new rule."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Terrain algorithm version 2 retains version 1 fertile cells and additionally marks dry flat cells above level 1 fertile when water at the same level is within Chebyshev distance 3; a farm still requires its entire footprint to be flat and fertile."
+        },
+        {
+          "statement": "Version 2 does not make a high flat cell fertile merely because lower or higher water is nearby, and does not make water, slope, ramp or quarry cells fertile."
+        },
+        {
+          "statement": "New terrain sources use version 2; version 1 sources regenerate exactly their original layers and remain usable for saves and deterministic replays."
+        },
+        {
+          "statement": "Fertility is a terrain placement property, not delivery of the household water resource or a new farm production inventory."
+        },
+        {
+          "statement": "Version 2 keeps the version 1 heightmap, water cells, levels, relief, ramp axes, quarry and entry road; terrain kind may change from land to fertile under the new rule."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0031.yaml",
+      "source_sha256": "02cd62bce4fbc671732a08c0472686da58a16f683cb9bbef93ce0fe1fec60035"
+    },
+    {
+      "id": "ZEU-SPEC-0032",
+      "title": "Gradual Housing Evolution and Vacancy",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.7,
+      "description": "Specify deterministic gradual evolution of occupied housing and quick vacancy, including persistence and replay compatibility.",
+      "requirements": [
+        {
+          "id": "ZEU-HOUSE-001",
+          "statement": "An occupied house whose eligible target exceeds its current stage accumulates 10 game units per tick; at 350 continuous units it rises exactly one stage and resets its transition progress. Eligibility is recomputed from the existing resource and service rules."
+        },
+        {
+          "id": "ZEU-HOUSE-002",
+          "statement": "An occupied house whose eligible target is below its current stage accumulates 10 game units per tick; at 350 continuous units it regresses directly to its currently eligible stage, resets progress, and enforces that stage's population capacity."
+        },
+        {
+          "id": "ZEU-HOUSE-003",
+          "statement": "Upgrade and regression progress are mutually exclusive. Any interruption or change of direction clears the interrupted progress. Service delivery can change eligibility but does not itself advance either timer or change an occupied house's stage. Pausing and flushing commands do not advance timers."
+        },
+        {
+          "id": "ZEU-HOUSE-004",
+          "statement": "A house with zero population resets its stage and both timers to zero at the simulation boundary when vacancy is observed. Occupancy returning later does not restore prior progress or level."
+        },
+        {
+          "id": "ZEU-HOUSE-005",
+          "statement": "Current saves preserve timers and the housing-policy cutover tick, defined as the last simulation tick that uses the legacy policy. Loading a legacy save retains its current world state, initializes timers to zero, records the saved tick as the cutover, and selects the new policy on the next tick. A legacy replay continues using the legacy policy. A new replay records the cutover and reproduces legacy behavior through that tick and the new behavior afterward; malformed cutovers fail closed. New cities record cutover zero and use the new policy from tick one."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Occupied housing advances at most one level after the next level has remained eligible for one game day; each further stage requires another full day."
+        },
+        {
+          "statement": "Occupied housing whose current level exceeds its eligible level retains its current stage for one game day of continuous shortage before regressing directly to its eligible level."
+        },
+        {
+          "statement": "Losing upgrade eligibility, recovering from a shortage, or changing transition direction resets the interrupted transition timer; the simulation clock alone advances timers."
+        },
+        {
+          "statement": "When the population reaches zero, housing immediately returns to level zero and clears transition progress; later occupation starts a fresh transition."
+        },
+        {
+          "statement": "Saves preserve transition progress and migrate older cities without changing their current levels at load; old replays retain legacy behavior and migrated-city replays identify the cutover."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0032.yaml",
+      "source_sha256": "52893b4efec1c2a02183fde6fa8bd864805449ee0703e6a60e8582f1ed9bc049"
+    },
+    {
+      "id": "ZEU-SPEC-0033",
+      "title": "Vacant Housing Plot Presentation",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.6,
+      "description": "Specify occupied versus vacant housing appearance in the free-perspective renderer while preserving the legacy sprite selector and engine-owned identity.",
+      "requirements": [
+        {
+          "id": "ZEU-HOUSE-VISUAL-001",
+          "statement": "Population takes precedence over housing level when selecting free-perspective appearance. A house with population zero uses a marked vacant plot without an occupied house or tent, including at level zero; a preview of an unoccupied housing placement uses the same category."
+        },
+        {
+          "id": "ZEU-HOUSE-VISUAL-002",
+          "statement": "A populated free-perspective house uses its existing stage-dependent model, including the starter tent at level zero."
+        },
+        {
+          "id": "ZEU-HOUSE-VISUAL-003",
+          "statement": "Changing population between zero and positive invalidates the appearance and its cached shadow while retaining the same entity identity, footprint and terrain elevation."
+        },
+        {
+          "id": "ZEU-HOUSE-VISUAL-004",
+          "statement": "The legacy sprite mode continues to use its existing catalog selector for vacant and occupied housing. Presentation must not alter simulation state or determine eligibility."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "In the free-perspective scene, a house with zero population is represented as its marked vacant plot, not a tent or occupied house."
+        },
+        {
+          "statement": "A populated house displays its ordinary stage-dependent model; a populated level-zero house displays the starter tent."
+        },
+        {
+          "statement": "A change of population between zero and positive replaces the displayed appearance while preserving the house identity, footprint and terrain position."
+        },
+        {
+          "statement": "The existing legacy sprite mode retains its vacant-house selector and engine rules remain independent of the renderer."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0033.yaml",
+      "source_sha256": "ed4bc2d82a5ed3a95b3084b957040d12bc20344ea5640b41101bd85b9f7e5fab"
+    },
+    {
+      "id": "ZEU-SPEC-0034",
+      "title": "Renderer-Independent Visual Resource Efficiency",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify a renderer-independent, measurable approach to visual resource efficiency, including texture reuse, instancing and LOD, without assuming a renderer or imposing unmeasured budgets.",
+      "requirements": [
+        {
+          "id": "ZEU-VIS-PERF-001",
+          "statement": "Define each performance profile by target device and operating system, renderer and build, resolution and settings, scene seed and composition, camera path and zoom, workload duration, sampling and metrics. Set numerical budgets only from an approved measured baseline; missing data means undetermined, not a pass."
+        },
+        {
+          "id": "ZEU-VIS-PERF-002",
+          "statement": "Prefer shared compatible textures and materials when their use and measured cost justify it. Declare compatibility, ownership and intended reuse layer. Matching bytes alone do not establish compatible color interpretation, alpha, sampler, mips or artistic variants; visually similar but different images are not automatically interchangeable. Atlas or channel packing is optional and must preserve filtering, padding and independent visual meaning."
+        },
+        {
+          "id": "ZEU-VIS-PERF-003",
+          "statement": "Identify repeated compatible assets for shared geometry, instancing or batching where the platform supports them and measurements support their use. Per-object transform, visibility, selection, animation and other required independent state remain correct. Count submissions and measure total cost rather than assuming fewer objects or triangles imply fewer draw calls."
+        },
+        {
+          "id": "ZEU-VIS-PERF-004",
+          "statement": "Select LOD, impostors or culling only where appropriate for the projected screen size and actual permitted camera views. Validate silhouettes, recognized building and gameplay cues, transitions and shadow artifacts; avoid unstable popping or flicker. Preserve selection and entity identity when the representation changes. A model may have one representation if additional LOD offers no measured benefit."
+        },
+        {
+          "id": "ZEU-VIS-PERF-005",
+          "statement": "Presentation optimization cannot change authoritative entity identity, terrain, occupancy, picking outcome for the same intended target, simulation state, commands, saved data or replay. Visual seed and random variation are isolated from simulation RNG."
+        },
+        {
+          "id": "ZEU-VIS-PERF-006",
+          "statement": "Record CPU and GPU frame time including frame-time distribution where available, submissions or draw calls and their counting scope, GPU texture and geometry memory, asset/package sizes and transparency/overdraw where available. Report platform tool limitations and distinguish stored bytes, decoded memory and GPU residency; record before/after under matched conditions and visual acceptance separately. Do not infer runtime allocation, speed or installed size from packed file size alone."
+        },
+        {
+          "id": "ZEU-VIS-PERF-007",
+          "statement": "Before implementation or adoption of an executable normative decision, map its stable rule and scenario identifiers to SpecificationCore object, policy boundary, call site and meaningful test. Unimplemented mappings remain planned; validation of this document is not evidence of implemented runtime behavior."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A representative scene and camera workload are measured against a versioned platform profile with explicit metrics, units, capture conditions and evidence status; an absent budget is reported as undetermined."
+        },
+        {
+          "statement": "Assets with compatible visual and technical requirements reuse shared texture and material resources where supported and beneficial; incompatible sampling, color interpretation, transparency or variants remain distinct."
+        },
+        {
+          "statement": "Repeated compatible visual objects can share geometry and be submitted as instances or equivalent batches when this preserves appearance, picking and independent state; savings are established by measurement."
+        },
+        {
+          "statement": "Detail may change with projected size and camera position while preserving readable silhouettes, important landmarks, picking identity and stable transitions over all allowed views."
+        },
+        {
+          "statement": "Optimizations preserve authoritative world identity, occupancy, simulation, command results, save and replay behavior; cosmetic variation has no effect on gameplay randomness."
+        },
+        {
+          "statement": "Evaluation separately reports visual acceptance, draw or submission work, CPU and GPU frame cost, texture and geometry memory, package size and relevant overdraw when measurable, without treating one metric as proof of another."
+        },
+        {
+          "statement": "Each adopted policy has stable rule and scenario identifiers and a planned executable policy boundary, call site and test mapping; unimplemented checks and unavailable metrics remain explicitly unverified."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0034.yaml",
+      "source_sha256": "87d195d053b5fc0668f3699c0d9c640d8c29e6faded1ac97a0799205a0ebcf71"
+    },
+    {
+      "id": "ZEU-SPEC-0035",
+      "title": "Recognizable Building Appearance Variation",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify reusable cosmetic variation for buildings with stable, readable housing variants and unchanged resource displays.",
+      "requirements": [
+        {
+          "id": "ZEU-BUILDING-VARIATION-001",
+          "statement": "A supported building stage may offer distinct visual appearances that retain recognizable stage, function and important features."
+        },
+        {
+          "id": "ZEU-BUILDING-VARIATION-002",
+          "statement": "For a building identity, the selected appearance is stable across redraw and save or load; compatible appearance characteristics persist across stage changes."
+        },
+        {
+          "id": "ZEU-BUILDING-VARIATION-003",
+          "statement": "Housing resource displays retain the material requirement types for the current level and their placement across visual variants; they do not represent current stock or next-stage requirements."
+        },
+        {
+          "id": "ZEU-BUILDING-VARIATION-004",
+          "statement": "Cosmetic variation preserves building identity, occupied footprint, selection and gameplay state and does not consume simulation randomness."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Buildings of the same kind and stage may have recognizable visual variation without concealing their stage or important features."
+        },
+        {
+          "statement": "The appearance of a building is stable across redraw and save or load, and compatible characteristics persist as it evolves."
+        },
+        {
+          "statement": "Housing resource displays retain the material requirement types for the current level and their placement across visual variants; they do not represent current stock or next-stage requirements."
+        },
+        {
+          "statement": "Appearance variation preserves building identity, footprint, selection and gameplay state and does not consume simulation randomness."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0035.yaml",
+      "source_sha256": "b8ab378ab48a62a7201366b6570bc1d5e4fdca3c75bb451b81d4da63d288ead8"
+    },
+    {
+      "id": "ZEU-SPEC-0036",
+      "title": "Wheat Farm Growth and Field Presentation",
+      "kind": "spec",
+      "status": "frozen",
+      "maturity": 0.9,
+      "description": "Specify a source-informed wheat farm and staggered five-section crop presentation without changing demo balance.",
+      "requirements": [
+        {
+          "id": "ZEU-WHEAT-001",
+          "statement": "The 3 by 3 wheat farm retains its existing staffing-weighted production period, food yield, storage capacity and delivery behavior. The owner retired the demo 2 by 2 farm on 2026-11-29."
+        },
+        {
+          "id": "ZEU-WHEAT-002",
+          "statement": "Five ordered visible field sections derive their growth from the same persisted wheat farm production progress. A review pilot uses q = clamp((t - 0.15 * i) / 0.40, 0, 1) for section i from 0 through 4 and normalized cycle progress t. The offsets are Zeusus visual parameters, not eZeus facts."
+        },
+        {
+          "id": "ZEU-WHEAT-003",
+          "statement": "For each section q=clamp((t - 0.15 * i) / 0.40, 0, 1). At q=0 it is soil; 0<q<0.25 displays dense green grass without ears; 0.25<=q<0.75 displays dense green wheat with immature ears; q>=0.75 displays golden ears. Named SpecificationCore decision wheat_crop_height_fraction returns h=min(q/0.75,1); vegetative height growth ends at q=0.75. Green and golden ears share image, geometry, UV extent, full height and alpha silhouette; transition changes material color only and preserves placement, silhouette and density until harvest. Dense alpha-cutout rows retain transparent gaps. Named decision wheat_young_soil_tint_opacity returns 0.45*(1-h) only for 0<q<0.75; opacity is zero at q=0 and q>=0.75 and ordinary soil returns after harvest. Tint is crop presentation, not terrain state."
+        },
+        {
+          "id": "ZEU-WHEAT-004",
+          "statement": "Crop geometry and ground tint use the same crop-soil clearance footprint. Bases remain on soil inside the inner curb boundary, preserving clearance for entrances, stairs and jars. Neither geometry nor tint covers curb, entrances, stairs, jars or neighboring tiles. Tint never changes simulation terrain data. Presentation does not alter footprint, collision, selection or world identity."
+        },
+        {
+          "id": "ZEU-WHEAT-005",
+          "statement": "A paused or unstaffed farm does not advance production or crop progress. Save and restore, replay and equivalent supported time partitions produce the same crop presentation from the same simulation state, without wall-clock or renderer-frame inputs."
+        },
+        {
+          "id": "ZEU-WHEAT-006",
+          "statement": "Before implementation map each accepted rule and scenario to concrete SpecificationCore policy objects, call sites and BDD tests; distinguish source evidence, tests, simulator, device and visual acceptance."
+        },
+        {
+          "id": "ZEU-WHEAT-007",
+          "statement": "Row-level UV shift, horizontal reflection and small height variation may reduce repetition. They are stable for farm identity, section and row, preserve stage readability and ground contact, and do not consume simulation randomness or alter gameplay, footprint, save or replay outcomes."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Wheat farming retains the existing demo production, staffing, storage and delivery balance."
+        },
+        {
+          "statement": "The five field sections emerge sequentially from one persisted simulation production cycle and do not use renderer time."
+        },
+        {
+          "statement": "Crop sections follow q=0 soil; 0<q<0.25 dense green grass without ears; 0.25<=q<0.75 dense green wheat with immature ears; and q>=0.75 golden ears. Green/gold share image and silhouette; yellowing changes color only. Young soil tint opacity is 0.45*(1-h), h=min(q/0.75,1), and is absent on soil, ripe and harvested sections."
+        },
+        {
+          "statement": "Crop geometry and tint share the same crop-soil clearance footprint, preserving curb, entrances, stairs, jars and selection; tint changes no neighboring tiles or simulation terrain."
+        },
+        {
+          "statement": "Pausing, zero staffing, saves, replay and differently partitioned simulation advancement preserve deterministic progress and appearance."
+        },
+        {
+          "statement": "Subtle row variation remains stable and does not affect gameplay state or simulation randomness."
+        },
+        {
+          "statement": "Every normative policy and scenario has an executable SpecificationCore and test mapping before implementation."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0036.yaml",
+      "source_sha256": "331d781a0016631714a7547a9fbe9fffaf4df8fc6bcd7e00ffeea430ac3572de"
+    },
+    {
+      "id": "ZEU-SPEC-0037",
+      "title": "Granary Footprint and Civic Asset Orientation",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.5,
+      "description": "Match the owner-provided civic composition; the owner explicitly retires old granary compatibility.",
+      "requirements": [
+        {
+          "id": "ZEU-CIVIC-005",
+          "statement": "Variant C places the front wall of its tower against the outer rear rim of its basin. Its spout and bird follow the tower, and the stream reaches the center of the water surface for each supported spout. Other fountain variants retain their existing layout."
+        },
+        {
+          "id": "ZEU-GRANARY-001",
+          "statement": "Granary placements use 4 by 4 cells. All other definition properties remain unchanged."
+        },
+        {
+          "id": "ZEU-GRANARY-002",
+          "statement": "Save restoration rejects historical 3 by 3 catalogs and a non-null retired legacyGranaryCommandLimit marker. No per-entity footprint override or migration is supported. Other catalog mismatches remain errors. Rejection does not edit the supplied save file."
+        },
+        {
+          "id": "ZEU-GRANARY-003",
+          "statement": "Current commands use the current 4 by 4 definition, including composite roots. Save restoration and replay reproduce the same world. Historical replay catalogs and retired migration markers are rejected, rather than reinterpreted."
+        },
+        {
+          "id": "ZEU-CIVIC-001",
+          "statement": "Tax office and granary architecture retain positive ten-degree Blender Z yaw. Ground stays grid-aligned. Tax office scale is unchanged. Granary architecture is uniformly enlarged 1.28 times about the platform height 0.09; its lot remains 4 by 4 with at least 0.05 clearance from the lot edge. Runtime does not fit the model to historical smaller lots."
+        },
+        {
+          "id": "ZEU-CIVIC-002",
+          "statement": "The fountain monument rotates positive forty-five degrees about its lot center in Y-up game coordinates. Its base steps, basin, rear wall or tower, roof, spout, stream and attached ornaments rotate together. Plaza paving, ground decals and perimeter decorations retain their original positions and orientations. Component scales and heights remain unchanged except the stream reach in variant C. All three variants and placement previews use the same recipe; the logical footprint remains 2 by 2."
+        },
+        {
+          "id": "ZEU-CIVIC-003",
+          "statement": "The granary has two stair flights along the front storage wall, rising from opposite sides toward a shared central landing. A solid stone pier fills the gap beneath that landing. The colonnade has eight columns per wing, sixteen total. A central entrance remains uncovered; each wing turns outward at that entrance with a supporting column."
+        },
+        {
+          "id": "ZEU-CIVIC-004",
+          "statement": "Ground, courtyard and entrance platform use the existing fountain ZH_Paving image, projected consistently in final world XY at 1.2 cells per repeat. The two authored cypress anchors use Terrain_Card_Pawcypress_A through the landscape renderer's shared mesh and texture caches, double-sided leaf cutouts and canopy shading. Preview cards are excluded from the building USDZ; only anchors are exported. Each tree is 1.6 units before the anchor's 1.28 authored enlargement."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Granaries occupy a grid-aligned 4 by 4 footprint with unchanged economic capabilities."
+        },
+        {
+          "statement": "Historical 3 by 3 catalogs and retired migration markers are rejected, without compatibility conversion."
+        },
+        {
+          "statement": "Current 4 by 4 commands, save restoration and replay reproduce the same world."
+        },
+        {
+          "statement": "The enlarged granary has two wall-parallel stairs and two eight-column wings separated by an entrance."
+        },
+        {
+          "statement": "The whole granary site reuses fountain paving and its two cypresses reuse landscape resources."
+        },
+        {
+          "statement": "Tax office and granary retain ten-degree authored yaw; the fountain monument retains forty-five-degree yaw."
+        },
+        {
+          "statement": "Fountain variant C's tower touches the rear edge of the basin and its stream reaches the basin center."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0037.yaml",
+      "source_sha256": "f44e3e0c3a98463959c085329a94918c1e701787508eed112914f245022ea5d7"
+    },
+    {
+      "id": "ZEU-SPEC-0038",
+      "title": "Common and Grand Agora",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify two source-informed agora layouts and separately placed vendors; implementation is deferred.",
+      "requirements": [
+        {
+          "id": "ZEU-AGORA-001",
+          "statement": "Common Agora has three vendor spaces on one side of its road; Grand Agora has six spaces, three on each side of its road. The eZeus-derived footprint candidates including the road are 3 by 6 and 5 by 6 cells respectively, with width and height exchanged when rotated. Verify against the original before treating those dimensions as original-game fact."
+        },
+        {
+          "id": "ZEU-AGORA-002",
+          "statement": "Placement requires an existing six-cell road along the long edge of Common Agora or the center of Grand Agora, plus unobstructed land for its vendor spaces. The road remains traversable and retains its road identity. Invalid placement changes neither the road nor the world."
+        },
+        {
+          "id": "ZEU-AGORA-003",
+          "statement": "Agora and its vendor establishments are separate. A player installs a vendor in an empty 2 by 2 vendor space belonging to the agora; no two vendors for the same resource type share one agora. Vendor availability, staffing and other types beyond food are future scope unless separately specified."
+        },
+        {
+          "id": "ZEU-AGORA-004",
+          "statement": "A staffed food vendor obtains food from a connected granary for the agora; a peddler distributes available food to eligible houses via roads. No food is distributed before acquisition. Quantities, timing, maximum distances and detailed eligibility are deferred."
+        },
+        {
+          "id": "ZEU-AGORA-005",
+          "statement": "Removing a vendor vacates its agora space. Removing an agora removes its attached vendors and releases its land while preserving the underlying road. Exact refund and in-flight cargo policies require separate decisions before implementation."
+        },
+        {
+          "id": "ZEU-AGORA-006",
+          "statement": "Map every accepted normative rule and scenario to SpecificationCore policy objects, call sites and headless BDD tests before implementing it. This draft does not claim that mapping exists."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Common and Grand agoras have distinct road layouts and three and six vendor spaces respectively."
+        },
+        {
+          "statement": "Placement requires the appropriate existing road and clear vendor areas and preserves the road."
+        },
+        {
+          "statement": "Each vendor occupies an available agora space and is a separate establishment from the agora."
+        },
+        {
+          "statement": "A food vendor obtains food from a connected granary for distribution to eligible houses."
+        },
+        {
+          "statement": "Removing a vendor restores its space; removing an agora retains the existing road."
+        },
+        {
+          "statement": "The specification distinguishes source evidence, unresolved choices and unimplemented behavior."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0038.yaml",
+      "source_sha256": "c6e9b98aa57e1f1316642bf4e09011b35204a90c0d064b675591cc3cc6a9d6ca"
+    },
+    {
+      "id": "ZEU-SPEC-0039",
+      "title": "Sheep husbandry and fleece supply",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify how a player establishes a flock and how fleece reaches the agora.",
+      "requirements": [
+        {
+          "id": "ZEU-SHEEP-001",
+          "statement": "The player places a 2×2 Carding Shed on buildable land and buys individual sheep on free fertile meadow. Each built shed adds eight places to the citywide flock limit regardless of staffing. At or above the limit, a placement fails atomically. Removing a shed reduces future placement capacity while existing sheep survive. Sheep numbers increase only through explicit placement in this slice."
+        },
+        {
+          "id": "ZEU-SHEEP-002",
+          "statement": "A sheep can move between accessible meadow patches near its placement. Grazing depletes a patch for all animals until vegetation recovers in simulation time. Exhaustion changes grazing availability only. An otherwise free grazed meadow remains fertile for farming or planting an orchard. An individual animal varies its choice among eligible directions. On open meadow it can cross diagonally when both sides of the corner are traversable."
+        },
+        {
+          "id": "ZEU-SHEEP-003",
+          "statement": "A staffed shed with road access dispatches a shepherd. Field work requires an accessible path across walkable land to the sheep. A newly placed or shorn sheep starts with no collectible fleece. Each completed care visit advances its recorded care. After care, an empty-handed shepherd selects the next reachable unreserved task from its current cell. It returns when no task is available or after collecting fleece. The configured threshold makes one fleece lot ready. Further care on a ready sheep cannot accumulate a second lot."
+        },
+        {
+          "id": "ZEU-SHEEP-004",
+          "statement": "Only one shepherd can finish a shearing on the same ready sheep. Completion transfers the lot to the shepherd, returns the same animal to shorn with zero care, and releases it to graze again. Returning to the shed transfers only the accepted amount into fleece stock. Undelivered cargo stays with the carrier while the shed has no space."
+        },
+        {
+          "id": "ZEU-SHEEP-005",
+          "statement": "A cart can deliver shed fleece by road to a storehouse accepting fleece with available space. A staffed agora fleece vendor collects available fleece from a road-connected storehouse and returns it to the stall. A peddler can then supply eligible homes. Each handoff debits the source by exactly the quantity accepted. A food granary is ineligible for fleece."
+        },
+        {
+          "id": "ZEU-SHEEP-006",
+          "statement": "Grazing recovery, care, shearing, reservations, actor movement and cargo use simulation time and stable world identities. Pausing freezes work. Saving and resuming or replaying an equivalent sequence of commands and elapsed game time preserves stocks, flock identities and pending jobs. Shepherds vary their choice among equally short reachable routes on each trip. The seed and simulation history reproduce the same variation."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A player can establish a flock on meadow up to the city's shed capacity."
+        },
+        {
+          "statement": "Sheep graze, receive care, grow fleece and survive repeated shearing."
+        },
+        {
+          "statement": "Each shearing yields a single load that must physically reach a shed, storehouse and vendor."
+        },
+        {
+          "statement": "A paused or restored simulation preserves animal, meadow and cargo state."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0039.yaml",
+      "source_sha256": "60440fd97ca42ddc61c2ac7791c006a6f984ca373132daa2469fb2f0959fa0cf"
+    },
+    {
+      "id": "ZEU-SPEC-0040",
+      "title": "Olive orchards, crop readiness and oil production",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify how pruning and recurring ripe crops supply raw olives to an olive press and oil to an agora.",
+      "requirements": [
+        {
+          "id": "ZEU-OLIVE-001",
+          "statement": "Each olive tree occupies one free meadow cell. The player may plant before building a Growers' Lodge. A 2×2 lodge on buildable land needs staffing and road access to operate. Each month an operating lodge can send a pruner to reachable trees. Pruners and pickers can cross walkable land without a road beside each tree. An operating lodge may send pickers for ready crops at any time."
+        },
+        {
+          "id": "ZEU-OLIVE-002",
+          "statement": "A young tree's growth and an adult tree's fruit development depend on time since its last completed pruning. Recent care gives the fastest rate, older care a lower positive rate, and a tree never tended or neglected past the configured limit makes no further progress until tended. Care resumes existing progress. The engine distinguishes sapling, developing tree and adult canopy, and on adults distinguishes bare of fruit, flowering and fruit-bearing states."
+        },
+        {
+          "id": "ZEU-OLIVE-003",
+          "statement": "A tended adult tree develops a crop according to its growth and care state. A ripe crop remains available across calendar boundaries until picked, and is eligible for collection regardless of month. After collection the same adult tree grows another crop at its configured pace."
+        },
+        {
+          "id": "ZEU-OLIVE-004",
+          "statement": "A completed pick on a reachable ripe tree transfers one raw olive lot to one picker and clears the crop. A second picker cannot collect the same crop. On return to the lodge only the accepted amount leaves the picker; collected cargo is independent of later crop growth."
+        },
+        {
+          "id": "ZEU-OLIVE-005",
+          "statement": "Road transport can move raw olives from the lodge directly to an accepting Olive Press or to an accepting storehouse. A press can receive raw olives from a connected storehouse. A staffed, road-served 2×2 press completes one processing batch by exchanging one raw lot for one oil lot if it can store the output. A full output store, missing input or missing workers cannot consume input or create oil. Raw olives and olive oil use distinct inventory keys."
+        },
+        {
+          "id": "ZEU-OLIVE-006",
+          "statement": "A press cart delivers finished oil to a connected storehouse that accepts oil. A staffed oil vendor at an agora can collect available oil there and supply it to the stall on return for distribution by a peddler. A granary, raw olives at any location or oil still in transit cannot supply an oil request from the stall. Each transfer moves only the amount accepted."
+        },
+        {
+          "id": "ZEU-OLIVE-007",
+          "statement": "Orchard age, pruning, crop readiness and collection claims, raw and finished cargo and press work are authoritative simulation state. Pausing freezes work. Saving, restoring or replaying preserves outcomes under equivalent elapsed game time, including saves made before this rule change."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "The player plants individual trees on meadow and pruners reach them across walkable land."
+        },
+        {
+          "statement": "Care recency changes growth and an adult tree retains its identity across repeated harvests."
+        },
+        {
+          "statement": "A reachable ripe crop can be picked once at any time and an unpicked crop remains available."
+        },
+        {
+          "statement": "Road deliveries, pressing and vendor collection conserve the respective raw and finished inventories."
+        },
+        {
+          "statement": "Tree state and in-flight work survive pause and restoration."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0040.yaml",
+      "source_sha256": "0bd87c63c95d32e06a119b667c3ab699c32f661d288e6e5246039eeb3cced906"
+    },
+    {
+      "id": "ZEU-SPEC-0041",
+      "title": "Demo house resource progression",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Allow the demo to show house evolution through resources already available in the game.",
+      "requirements": [
+        {
+          "id": "ZEU-DEMO-HOUSE-001",
+          "statement": "The demo uses the existing level zero through two requirements. With those requirements met, fleece enables level three and fleece together with oil enables level four. The inspector reports the first missing resource. Additional culture categories and appeal are not prerequisites in the demo."
+        },
+        {
+          "id": "ZEU-DEMO-HOUSE-002",
+          "statement": "Existing transition timing applies. New cities use the demo eligibility policy from tick one. Old saves migrate at the saved tick without changing the house at load. Historical replays use the old eligibility policy; new replays record and validate the last old-policy tick."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Existing food, water and culture requirements remain in force; fleece opens level three and fleece plus oil opens level four."
+        },
+        {
+          "statement": "Housing progression preserves its existing timing and old replays retain their former eligibility rules."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0041.yaml",
+      "source_sha256": "cac0e69ee1f4c69100d480d0f656f49e20dd44901b68b0a12adcf943150677af"
+    },
+    {
+      "id": "ZEU-SPEC-0042",
+      "title": "Recent vendor stock presentation",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Make short-lived vendor stock perceptible without changing resource inventories.",
+      "requirements": [
+        {
+          "id": "ZEU-VENDOR-VIS-001",
+          "statement": "An oil, food or wool vendor displays its merchandise while it has positive stock or for 140 simulation ticks after its most recent successful provider dispatch. Only events for that vendor count. The display is presentation only, freezes while simulation is paused and cannot add stock or affect delivery."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Oil, food and wool merchandise remains visible briefly after its vendor dispatches stock even if the actual inventory is already empty."
+        },
+        {
+          "statement": "The indicator expires in simulation time and does not alter inventory, delivery or save state."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0042.yaml",
+      "source_sha256": "498dc99b5eb817aad0f2fb80c5014bcec5c6862f0c1148bed7076cce42eeaeb6"
+    },
+    {
+      "id": "ZEU-SPEC-0043",
+      "title": "Agricultural placement at fertile field edges",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Adapt the eZeus footprint fertility requirement while preserving existing cities and historical command replays.",
+      "requirements": [
+        {
+          "id": "ZEU-FERTILE-PLACE-001",
+          "statement": "Fertile-dependent buildings require at least one fertile cell in their footprint. Every footprint cell must also independently satisfy water, occupancy, road and relief constraints. A one-cell olive tree therefore still requires fertile ground. When no cell is fertile, the assessment reports the missing fertility alongside other applicable rejections."
+        },
+        {
+          "id": "ZEU-FERTILE-PLACE-002",
+          "statement": "Placement previews and commands use the same policy, including at a paused command boundary. Old saves migrate without changing existing sites, and historical replays retain the old all-cells-fertile rule. New replays carry the last old-policy command sequence. Saved mixed-footprint farms can be restored."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A fertile-dependent footprint is eligible if at least one footprint cell is fertile and all other placement constraints pass."
+        },
+        {
+          "statement": "Preview, command execution, save restoration and replay apply consistent versioned rules."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0043.yaml",
+      "source_sha256": "0918c19e024713a16b69cfe901bf527e41756f6d36c13b947645b7b7023dbbc9"
+    },
+    {
+      "id": "ZEU-SPEC-0044",
+      "title": "Fertile meadows independent of water",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Generate coherent fertile meadow regions independently of water and retain old map sources exactly.",
+      "requirements": [
+        {
+          "id": "ZEU-MEADOW-001",
+          "statement": "Terrain source version three assigns fertile terrain only on flat land using a deterministic seed-based spatial field and a fixed threshold. The field does not use water distance. The current relief and water geometry is unchanged. Adjacent cells form coherent meadow patches."
+        },
+        {
+          "id": "ZEU-MEADOW-002",
+          "statement": "Terrain source versions one and two retain their existing derivation unchanged. The source version and seed are persisted and replayed; unknown versions fail closed. Versions one through three retain their existing layers; new cities use version four while old cities remain on their stored source."
+        },
+        {
+          "id": "ZEU-MEADOW-003",
+          "statement": "Version four starts from the version-three fertile field and retains an entire maximal four-connected fertile component only if it contains a 3×3 block of fertile flat cells at one level, clear of the generated entry road. Otherwise its cells become ordinary land. This makes every retained meadow farm-sized, does not inspect water distance, and never modifies the relief or terrain of older sources."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "New maps derive coherent fertile meadows from a seeded land pattern rather than distance to water."
+        },
+        {
+          "statement": "Existing terrain sources continue to reproduce their old fertile and relief layers across save and replay."
+        },
+        {
+          "statement": "Every four-connected fertile meadow on a new version-four map contains a same-level, flat 3×3 fertile farm site."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0044.yaml",
+      "source_sha256": "4311c0533ae3c4e5daf8ca59ef7b8bf543c82d89663a7b364bcee97c889300ff"
+    },
+    {
+      "id": "ZEU-SPEC-0045",
+      "title": "Visible fertile meadow terrain",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Make the authoritative fertile meadow visible as flowered ground in normal play.",
+      "requirements": [
+        {
+          "id": "ZEU-MEADOW-VIS-001",
+          "statement": "A ground texture shows small lilac flower clusters only on the cells identified as fertile by the current authoritative world. The generated pattern is deterministic and visible in normal map presentation, regardless of terrain-source version. It is presentation only and cannot change gameplay state. Roads and buildings may cover the ground treatment. The flower marks have organic petal shapes and irregular locations rather than solid square tiles or a visible lattice."
+        },
+        {
+          "id": "ZEU-MEADOW-VIS-003",
+          "statement": "The renderer omits generated landscape tree instances rooted in authoritative fertile cells. Non-fertile cells keep their landscape trees, and player-owned trees remain unchanged. This presentation rule does not alter world terrain, pathfinding, placement or save data."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Fertile cells have a visible flowered ground treatment aligned to the authoritative fertile layer; ordinary land and water are not marked."
+        },
+        {
+          "statement": "The treatment works on old and new maps without changing terrain, resources or placement eligibility."
+        },
+        {
+          "statement": "Fertile meadow excludes generated landscape trees, while player-planted trees remain unchanged."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0045.yaml",
+      "source_sha256": "c6bd3d514500fe8b3e7b7c7eeb6afe2d33036162f18e1919b9e10dcf7ffad502"
+    },
+    {
+      "id": "ZEU-SPEC-0046",
+      "title": "Sheep placement plots",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Adopt the eZeus sheep purchase plot while retaining mobile animals and old save compatibility.",
+      "requirements": [
+        {
+          "id": "ZEU-SHEEP-PLOT-001",
+          "statement": "A newly purchased sheep requires a clear buildable plot of one column and two rows with at least one fertile cell. Existing flock-capacity rules still apply. The player previews both cells and all normal restrictions apply independently to each. Existing sheep without a recorded plot remain valid."
+        },
+        {
+          "id": "ZEU-SHEEP-PLOT-002",
+          "statement": "The purchase plot remains occupied while the sheep roams and is released on demolition. Its identity and pasture persist in save and replay. The agricultural command-sequence cutover preserves old replay behavior and new placement rules start at the next command, including while paused."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Buying a sheep checks and reserves a clear buildable 1 by 2 plot with at least one fertile cell and available flock capacity."
+        },
+        {
+          "statement": "The sheep can roam while its plot remains occupied; save, replay and demolition preserve or release its plot."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0046.yaml",
+      "source_sha256": "32e85d2083dcf6989b9884ee915c290f8de3796c28ad75ed3c88b7cad79abba2"
+    },
+    {
+      "id": "ZEU-SPEC-0047",
+      "title": "Reusable sheep spawn sites",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Allow repeated purchases from the same pasture location once earlier sheep move away, while preserving old replays.",
+      "requirements": [
+        {
+          "id": "ZEU-SHEEP-SPAWN-001",
+          "statement": "A sheep purchase still checks a clear 1 by 2 placement area containing at least one fertile cell and the existing flock capacity. The placement area is not permanently reserved; live sheep and other actual obstructions block their current occupied cells. Once clear it can be used again. No land-area-based flock limit is introduced without an adopted rule."
+        },
+        {
+          "id": "ZEU-SHEEP-SPAWN-002",
+          "statement": "Loading an older city switches to reusable spawn sites without deleting sheep or changing their positions. Historical replays retain the static-plot behavior through their recorded policy boundary. A migrated city's replay reproduces old and new behavior, including commands on a paused tick, using explicit cutover data."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A sheep may be purchased again at a valid location after previously spawned animals leave its placement area."
+        },
+        {
+          "statement": "Existing cities release artificial plot reservations without losing their sheep; historical replays retain their recorded behavior."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0047.yaml",
+      "source_sha256": "d5329b29073e0146e6c5dacebdeb6a22737d2fcb90dbbe4b41e3af96639a9e09"
+    },
+    {
+      "id": "ZEU-SPEC-0048",
+      "title": "Storehouse cargo presentation",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Show approximate storehouse inventories as small goods arranged in rows.",
+      "requirements": [
+        {
+          "id": "ZEU-STORE-VIS-001",
+          "statement": "For each supported resource, the storehouse independently displays a row of small representative goods based on the current local stock and that resource's own configured storage capacity. Empty stock displays none. Supported resources are fleece, olives and oil. Changes are presentation only and cannot affect inventory, logistics or save data."
+        },
+        {
+          "id": "ZEU-STORE-VIS-002",
+          "statement": "Each resource row contains up to eight visible representative items. Positive stock displays the smallest whole number of items whose fraction of eight covers the stock's fraction of capacity, clamped to eight. Invalid or absent capacity displays no items. The exact amount remains the inventory value, not the displayed item count."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "An empty storehouse shows no cargo; each supported resource appears independently as its own inventory increases."
+        },
+        {
+          "statement": "The number of items approximates that resource's proportion of its own capacity without changing the inventory."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0048.yaml",
+      "source_sha256": "402189fb1542be2c8bdb938295e624b945c37a348b339e98d863c6a04bbfdb1b"
+    },
+    {
+      "id": "ZEU-SPEC-0049",
+      "title": "Deterministic scheduling of simulation checks",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Reduce repeated simulation checks by scheduling deterministic work for a rule and an owner in game ticks.",
+      "requirements": [
+        {
+          "id": "ZEU-TICK-SCHED-001",
+          "statement": "A check belongs to a rule and a stable owner identity. Evaluate it at the first applicable slot following input invalidation, at the exact gameplay deadline, or at its maximum check interval, whichever comes first. A check interval is independent of a gameplay duration. Multiple reasons for the same slot cause one check. Remove pending work when its owner is removed."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-002",
+          "statement": "Use integer simulation ticks. Preserve command order, phase order and the ordering within each phase. Changes made in an earlier phase are visible in later phases of the same tick. Accumulate using the existing rate and preserve the remainder, the exact threshold tick, and the effects of the rule. Apply a rate change in the same slot as in the baseline. A 16-tick runtime batch has the same gameplay boundaries as sixteen individual advances."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-003",
+          "statement": "Paused command application can invalidate checks and preserves time. Save and replay preserve canonical counters, cutovers, events and RNG. Derived check state is rebuilt from the restored world. Reads of saved counters expose progress through the current tick."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-004",
+          "statement": "Baseline remains the default. Scheduled runs enable supported rules using a fixed profile. Shadow runs independently advance baseline and scheduled engines from the same state and commands, compare the complete world at tick boundaries and report the first divergence. Measurements and audit costs do not affect the world or choose the profile during a run."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-005",
+          "statement": "The first supported owner is occupied housing. Water and culture checks use their existing separate periods and preserve progress through vacancy. Gradual housing checks use the same eligibility, exact transition threshold and reset behavior as ZEU-SPEC-0032. Extend scheduling to production when worker and inventory dependencies can be accounted for. Extend it to service and logistics actors when routes, targets, reservations and phase order can be accounted for. Select check intervals by state parity and separate Release timings."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-006",
+          "statement": "Commit derived owner changes at the same atomic boundary as the command. Single and area removals cancel each removed house's schedule and cached assessments. Preserve surviving owners' progress and pending checks. A rejected or rolled back root leaves those entries intact."
+        },
+        {
+          "id": "ZEU-TICK-SCHED-007",
+          "statement": "When phase indexing is explicitly enabled for a scheduled engine or a shadow candidate, derive ascending entity IDs after command flush. Include providers with positive job capacity in service dispatch, housing or production in economy, and presses, carding sheds and growers' lodges in the husbandry site loop. Membership may overlap. Retain all owners for logistics cleanup and daily employment. Reuse IDs only while membership is unchanged. Invalidate on insertion (including vendors), removal, profile change or world replacement. Use current facts at each slot, including staffing, inventory, route availability and reservations. Keep actor iteration, daily and monthly work and RNG order intact. Baseline retains its independent full scans."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A scheduled check runs by its exact deadline, on a relevant input change, or when its configured check interval expires."
+        },
+        {
+          "statement": "Scheduled rules preserve the baseline phase order, entity order, elapsed progress and authoritative results."
+        },
+        {
+          "statement": "A paused command or saved city preserves the exact progress used to derive the next scheduled check."
+        },
+        {
+          "statement": "Baseline, scheduled and shadow runs can be selected with a configuration fixed for the run."
+        },
+        {
+          "statement": "Owners opt in by rule and capability after parity and timing evidence."
+        },
+        {
+          "statement": "Only a committed command removes derived work for demolished owners, including area demolition."
+        },
+        {
+          "statement": "An opt-in phase index selects owners by capability in stable order and refreshes on membership changes."
+        },
+        {
+          "statement": "At speed 16 a single publication covers sixteen individually verified simulation boundaries."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0049.yaml",
+      "source_sha256": "45ba0f0d458d183bc110a9d4bb63336d35f620ee6435b24e38af098e7d182382"
+    },
+    {
+      "id": "ZEU-SPEC-0050",
+      "title": "Free camera touch orbit around the visible landscape",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Keep the landscape under the centre of the touch viewport in view during rotation while preserving the existing pinch response verified by the owner on Air.",
+      "requirements": [
+        {
+          "id": "ZEU-TOUCH-CAMERA-001",
+          "statement": "For a one-finger orbit or two-finger twist, capture the terrain or water point on the centre ray of the receiving ARView at gesture start. Keep that point at the centre within one logical point while the orbit changes yaw or elevation, including after panning. Keep the existing focus on a miss. Starting a gesture must preserve the current view."
+        },
+        {
+          "id": "ZEU-TOUCH-CAMERA-002",
+          "statement": "Preserve the existing immediate pinch response and camera-specific bounds. Within those bounds a magnification of 1.25 followed by 0.8 restores the original zoom."
+        },
+        {
+          "id": "ZEU-TOUCH-CAMERA-003",
+          "statement": "A cancelled gesture, preset or mode switch clears obsolete motion. The next gesture starts at the displayed pose. Legacy rotation stays disabled and its existing zoom policy is preserved."
+        },
+        {
+          "id": "ZEU-TOUCH-CAMERA-004",
+          "statement": "While direct touch is twisting, suppress competing pan translation. Discard accumulated translation before resuming. Keep standalone two-finger pan and one-finger road input available."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A touch orbit keeps the initial centre surface point centred through yaw and tilt."
+        },
+        {
+          "statement": "Standalone pinch retains its current sensitivity, timing and zoom limits."
+        },
+        {
+          "statement": "Cancelled or superseded gestures leave no stale movement in the next view."
+        },
+        {
+          "statement": "Rotation does not accidentally pan the map or take over road editing."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0050.yaml",
+      "source_sha256": "6d31cb6fe4270e0b1129746f63d395aa9d1f87f8541f9f103ed0772f50275e87"
+    },
+    {
+      "id": "ZEU-SPEC-0052",
+      "title": "Build the seven Krokeia religious sites directly",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.5,
+      "description": "Add all seven authored Krokeia religious sites to ordinary city construction with one Religion submenu.",
+      "requirements": [
+        {
+          "id": "ZEU-RELIGION-001",
+          "statement": "Complete the religious site immediately after ordinary placement and payment. Charge drachmas once. Construction and the finished site require no marble, sculpture cargo, architect guild, workers, road or upkeep. Divine effects and new victory conditions are outside this slice."
+        },
+        {
+          "id": "ZEU-RELIGION-002",
+          "statement": "Mark the entire level rectangular footprint as occupied until demolition. The small temple is 5 by 5 and costs 180 drachmas. Each of the three large temples is 6 by 8 and costs 300. The sanctuaries of Apollo, Zeus and Poseidon are 10 by 16 for 920, 16 by 24 for 2920, and 14 by 21 for 2480 respectively. Standard terrain, occupancy and treasury rules apply. Multiple sites use the same ordinary placement rules."
+        },
+        {
+          "id": "ZEU-RELIGION-003",
+          "statement": "Keep the current exact catalog and allow only the two compatible predecessor demo catalogs whose existing definitions are unchanged. Replay old commands under their recorded catalog; use the active catalog for resumed play. Other catalog edits retain strict validation."
+        },
+        {
+          "id": "ZEU-RELIGION-004",
+          "statement": "Show Small Temple, Temple of Apollo, Temple of Demeter, Temple of Aphrodite, Sanctuary of Apollo, Sanctuary of Zeus and Sanctuary of Poseidon in that order in Build then Religion. Each selection starts the existing ordinary build flow with its title, footprint and quote."
+        },
+        {
+          "id": "ZEU-RELIGION-005",
+          "statement": "Load the matching authored Krokeia model for a site when previewed or placed. Align it to the footprint centre and the ground using the Krokeia conversion of 1.8 study units per game cell. The independent Architecture gallery keeps its existing entries and camera."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "All seven religious sites are completed in one construction command for their quoted drachma cost."
+        },
+        {
+          "statement": "The entire accepted lot is occupied and ordinary demolition releases its cells."
+        },
+        {
+          "statement": "Saved cities and replays from either predecessor catalog keep their city and history."
+        },
+        {
+          "statement": "One Religion submenu lists all seven items and selects the ordinary placement preview."
+        },
+        {
+          "statement": "The preview and finished building reuse the matching Krokeia resource at game scale."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0052.yaml",
+      "source_sha256": "87f3624397bb850216c0bb9a38b0756baa529b8332fb40d3ce3bd3c2c968638c"
+    },
+    {
+      "id": "ZEU-SPEC-0053",
+      "title": "Build and remove civic decorations",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify civic decorations as player-built city objects with costs, footprints, lifecycle and persistence.",
+      "requirements": [
+        {
+          "id": "ZEU-DECOR-001",
+          "statement": "A civic decoration definition supplies a stable content key, footprint, drachma cost, terrain eligibility and any appeal profile. The first catalog proposes Park (1 by 1), Bench (1 by 1), Flower Garden (2 by 2) and Gazebo (2 by 2). They are single-command purchases with no staffing, road-access or ongoing supply requirement. Existing catalog and quote rules govern availability and payment."
+        },
+        {
+          "id": "ZEU-DECOR-002",
+          "statement": "Use ordinary placement and composite-command rules. Initial decorations require clear, flat, same-level land across the footprint. A building, road, other occupying object, water or a protected cell cannot be overwritten by ordinary decoration placement. Failed affordability or invalid placement leaves treasury, occupancy and appeal unchanged. A successful command occupies the complete footprint under one stable entity identity and charges the confirmed cost once."
+        },
+        {
+          "id": "ZEU-DECOR-003",
+          "statement": "Civic decorations are building-like demolition targets identified by entity ID. Selecting any occupied cell addresses the same decoration. Apply existing eligibility, deduplication, freshness and all-or-none rules. Successful demolition releases the entire footprint and removes the garden from the authoritative appeal source set in the same committed action. ZEU-SPEC-0054 governs the background publication. This feature grants no additional refund."
+        },
+        {
+          "id": "ZEU-DECOR-004",
+          "statement": "Persist the definition key, placed entity identity and footprint through the existing world and catalog compatibility contracts. A compatible older city with no decoration entities opens without newly created decoration effects. Replays use their recorded catalog and rules. A saved decoration retains its identity and has exactly one contribution after loading."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Each offered decoration has a catalog definition and a quoted construction cost."
+        },
+        {
+          "statement": "Construction revalidates the full footprint and commits occupation and payment together."
+        },
+        {
+          "statement": "Ordinary demolition removes the complete decoration and its effect once."
+        },
+        {
+          "statement": "Save and replay preserve decorations and the outcomes of historical commands."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0053.yaml",
+      "source_sha256": "121204df3c47918665bde6c4ea6f25b4eaff3a0ebe0298e7026e665eb4ccf0f7"
+    },
+    {
+      "id": "ZEU-SPEC-0054",
+      "title": "Calculate local appeal from civic decorations",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Define the local appeal field produced by city decorations and the deterministic state consumers can observe.",
+      "requirements": [
+        {
+          "id": "ZEU-APPEAL-001",
+          "statement": "An appeal profile is a list of signed integer contributions indexed by nonnegative distance band. Distance is the minimum Chebyshev distance from the queried cell to any cell in the source footprint; footprint cells use band zero. Each source contributes exactly once per queried cell, including for a multi-cell footprint. Beyond the last band its contribution is zero. Evaluate only in-bounds cells; clip at the map boundary."
+        },
+        {
+          "id": "ZEU-APPEAL-002",
+          "statement": "Sum contributions from all committed sources for each cell. The first civic definitions may supply positive profiles; negative profiles require an explicitly specified source and are not inferred from other city activity. Successful construction and demolition update the authoritative source set and advance the appeal input revision when the city command commits, including while paused. Rejected commands leave the source set and appeal input revision unchanged."
+        },
+        {
+          "id": "ZEU-APPEAL-003",
+          "statement": "The appeal field is derived from committed city facts and the active recorded rules, without frame time or render state. Rebuilding it from saved or replayed sources gives the same cell values. The city exposes cell appeal for a city read model and downstream consumers."
+        },
+        {
+          "id": "ZEU-APPEAL-004",
+          "statement": "Expose cell appeal independently of house progression. Applying it as a house upgrade or downgrade requirement needs its own eligibility, timing and migration decision. ZEU-SPEC-0041 continues to govern the current demo."
+        },
+        {
+          "id": "ZEU-APPEAL-005",
+          "statement": "Calculate the field in the background from an immutable snapshot tagged with the city and appeal input revision. Work may be coalesced across edits. Publish the newest matching complete field atomically, including while paused. A result from a superseded revision or previous city has no effect. Decorative consumers may show the last complete view for that same city while the new result is pending. An authoritative simulation policy that requires current appeal must use the result for its prescribed logical input revision under ZEU-SPEC-0058."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "A completed decoration adds a local contribution determined by its footprint and each distance band."
+        },
+        {
+          "statement": "Independent sources stack, and commands immediately update the inputs for background calculation."
+        },
+        {
+          "statement": "Appeal is reproducible from city state in headless play, saves and replay."
+        },
+        {
+          "statement": "Current demo house eligibility remains governed by the adopted housing contract."
+        },
+        {
+          "statement": "Only a complete background result for the current city and appeal revision can replace the published field."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0054.yaml",
+      "source_sha256": "d34c2883a6425c2fbf302a8027998b1ca00cf955f8eb8246d310757f49e89aa6"
+    },
+    {
+      "id": "ZEU-SPEC-0055",
+      "title": "Beautify existing streets and place road trim",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Specify how nearby appeal beautifies existing streets and how a player explicitly adds decorative road trim.",
+      "requirements": [
+        {
+          "id": "ZEU-STREET-001",
+          "statement": "Ordinary land-road cells expose a default or beautified appearance based on the last complete appeal result for that city, compared with a threshold from the city rules. A cell at or above the threshold is beautified. The classification can revert as appeal falls. The existing road's identity, connectivity, traversal and cost are preserved by automatic beautification."
+        },
+        {
+          "id": "ZEU-STREET-002",
+          "statement": "The first attached decoration is paving trim such as a stone border. It has a stable content key, an applicability rule and a quoted cost. A valid confirmation attaches it to a current ordinary land-road cell without occupying neighboring land. A cell allows one trim. Adding trim to an empty cell, bridge deck, agora mosaic or already trimmed cell is rejected without charge. Removing trim leaves the host road intact. Trim in this first slice does not contribute additional appeal."
+        },
+        {
+          "id": "ZEU-STREET-003",
+          "statement": "Removing the host road removes its attached trim within the same committed road action. A stale trim command against a removed host cannot affect a replacement road. Save and replay preserve authored trim on the correct road. Older compatible cities begin without new trim records."
+        },
+        {
+          "id": "ZEU-STREET-004",
+          "statement": "The street read model exposes the road cell, ordinary-road connections, automatic appearance class and any chosen trim. A renderer maps these facts to available assets, including rotated joins and border motifs. Changes to atlas packing or renderer cannot alter the city state. Landscape footpaths, distinct road grades and Avenue service relay require their own rules."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "An eligible street changes its default presentation when its appeal crosses the configured threshold."
+        },
+        {
+          "statement": "A player can add or remove one catalog-defined trim on a supported road cell."
+        },
+        {
+          "statement": "Road demolition clears its trim in the same city command and current data round trips."
+        },
+        {
+          "statement": "The city provides stable appearance facts independently of rendering and road topology changes."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0055.yaml",
+      "source_sha256": "321c87b1f4f742b4eec16ca58313446401fe024fcdeb0a09a2c65c5b0bceaa56"
+    },
+    {
+      "id": "ZEU-SPEC-0056",
+      "title": "Build and traverse avenues",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Propose the Avenue as a separately placed civic object with explicit traversal.",
+      "requirements": [
+        {
+          "id": "ZEU-AVENUE-001",
+          "statement": "An Avenue is a separately placed one-cell civic object. Its cell must pass ordinary placement and payment rules and be dry, flat city land. At least one of the eight neighboring cells must be an ordinary land-road cell at the same level. The target cannot replace any occupier, including a road. Failed placement changes neither payment nor occupation."
+        },
+        {
+          "id": "ZEU-AVENUE-002",
+          "statement": "An Avenue becomes an eligible traversal cell for an explicit road-and-Avenue route policy. Road-only route policies keep their existing behavior. Adjacency for construction does not bypass route policy, connectivity or terrain rules. Path weights are supplied by the selected policy; this proposal does not assign the source's guided-movement weights."
+        },
+        {
+          "id": "ZEU-AVENUE-003",
+          "statement": "An Avenue follows ordinary typed demolition and atomicity rules. Committing removal releases its own footprint and removes it from Avenue-eligible traversal. Neighboring road cells remain intact. The deletion revalidates any active route through the removed cell according to that route's existing cancellation or replanning policy."
+        },
+        {
+          "id": "ZEU-AVENUE-004",
+          "statement": "Persist a placed Avenue as its own catalog object. Compatible cities without Avenue data retain existing roads and road trims. A restored Avenue reconstructs its placement and route facts from its saved identity and rules."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Avenue placement requires a vacant eligible cell next to an ordinary road."
+        },
+        {
+          "statement": "Only a route policy that admits avenues can cross an Avenue."
+        },
+        {
+          "statement": "Demolishing an Avenue releases its own cell and updates relevant routes."
+        },
+        {
+          "statement": "Save and replay preserve Avenue identity and separate ordinary-road behavior."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0056.yaml",
+      "source_sha256": "3c7cdb057fc1f40743e985c27e542b4a1af233e1f7453861aedfe328833fdffc"
+    },
+    {
+      "id": "ZEU-SPEC-0057",
+      "title": "Relay Agora provision through an Avenue",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Propose an opt-in Agora goods relay through a placed Avenue with deterministic stock accounting.",
+      "requirements": [
+        {
+          "id": "ZEU-AVENUE-RELAY-001",
+          "statement": "A relay begins when a stocked peddler with a valid source Agora reaches an eligible Avenue through the normal service action. The ordinary housing service path continues to apply. The Avenue is a relay endpoint for this action; it does not stock, produce or subscribe to goods."
+        },
+        {
+          "id": "ZEU-AVENUE-RELAY-002",
+          "statement": "The relay considers accepting houses whose footprint includes at least one cell in the Avenue's 3 by 3 neighborhood. Deduplicate by house identity, visit in ascending stable entity order and apply ordinary house acceptance for the offered good. Adjacent Avenues, nonhousing buildings, vacant houses and houses outside the neighborhood cannot receive this relay."
+        },
+        {
+          "id": "ZEU-AVENUE-RELAY-003",
+          "statement": "Relay the offered units through the existing Agora stock transaction. The total accepted cannot exceed the available offer. Unaccepted goods remain at the source. A missing Agora association, absent stock, an invalidated relay or zero eligible demand leaves inventory and city state unchanged."
+        },
+        {
+          "id": "ZEU-AVENUE-RELAY-004",
+          "statement": "The service extension applies only where its adopted catalog and rules support Avenues. Existing direct Agora delivery remains available with the same eligibility. Historical replays use recorded service policy; a compatible city with no Avenues keeps its existing routing and service behavior."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "Only an eligible Agora delivery can initiate an Avenue relay."
+        },
+        {
+          "statement": "The relay reaches eligible nearby houses once per delivery and never chains through Avenues."
+        },
+        {
+          "statement": "The source is charged only for accepted quantities."
+        },
+        {
+          "statement": "Ordinary service and the current demo rules remain independently testable."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0057.yaml",
+      "source_sha256": "386e8da253d733200bbd323cb7453c0304fed21683bb098fc4a9fd38586582a2"
+    },
+    {
+      "id": "ZEU-SPEC-0058",
+      "title": "Keep city simulation and expensive calculations off the UI executor",
+      "kind": "spec",
+      "status": "specified",
+      "maturity": 0.3,
+      "description": "Keep city computation responsive while preserving authoritative command order and deterministic simulation.",
+      "requirements": [
+        {
+          "id": "ZEU-BG-CITY-001",
+          "statement": "Runtime owns the authoritative city and executes simulation steps and committed city commands off the UI executor as ordered transitions. Observers receive complete state. The UI submits intents and performs presentation and platform-affine work. Moving a calculation off the UI executor preserves accepted pause, command ordering, atomicity and persistence rules."
+        },
+        {
+          "id": "ZEU-BG-CITY-002",
+          "statement": "Expensive separable jobs, including appeal, route planning and derived spatial or presentation data, work from immutable inputs. Each request identifies the city generation and the relevant dependency revision. Workers return data only. The receiving owner decides if the result is still applicable. Superseded advisory jobs may be coalesced or cancelled. The coordinator bounds concurrent work so queued requests cannot indefinitely starve game input or the simulation."
+        },
+        {
+          "id": "ZEU-BG-CITY-003",
+          "statement": "An authoritative consumer applies only a result for the input and logical boundary prescribed by its policy. An early response waits for that boundary. A late response can delay the dependent transition without blocking the UI executor or granting permission to commit it with stale data. Completion order alone never picks a winning command or changes a recorded decision. Equivalent ordered input and logical time produce the same authoritative outcome across worker schedules, saves and replay."
+        },
+        {
+          "id": "ZEU-BG-CITY-004",
+          "statement": "Publish each result as a coherent version. An advisory view may retain the last complete result for that city while current work is pending. Switching or replacing a city invalidates pending results from its previous generation. A paused city can flush already authorized commands and publish matching derived results without advancing its logical clock. This rule applies to computation during an active app session. Platform lifecycle rules still control what happens when the app leaves the foreground."
+        },
+        {
+          "id": "ZEU-BG-CITY-005",
+          "statement": "Profile startup and map switches first. Run expensive initial terrain and city construction, save decoding or encoding, and application-owned blocking file work outside the UI executor. City setup publishes a complete initialized city for the latest load or new-game request. While preparation is pending, the UI can show progress and handle input. Save and replay semantics remain those of the existing engine."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "City simulation runs outside the UI executor and serializes committed mutations."
+        },
+        {
+          "statement": "Expensive separable jobs run in the background over immutable inputs identified by their dependencies."
+        },
+        {
+          "statement": "Authoritative decisions use a defined logical boundary and are reproducible despite different worker timing."
+        },
+        {
+          "statement": "Published views remain coherent, and pause or city replacement handles pending work explicitly."
+        },
+        {
+          "statement": "City setup and persistence preparation keep expensive synchronous work off the UI executor."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0058.yaml",
+      "source_sha256": "acaad9766aa2c6743a784a507d7f78e834b20b6346b4031892042ef51cc981e6"
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "ZEU-SPEC-0003",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0005",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0006",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0007",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0009",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0006"
+    },
+    {
+      "source_id": "ZEU-SPEC-0010",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0009"
+    },
+    {
+      "source_id": "ZEU-SPEC-0011",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0009"
+    },
+    {
+      "source_id": "ZEU-SPEC-0012",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0009"
+    },
+    {
+      "source_id": "ZEU-SPEC-0013",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0009"
+    },
+    {
+      "source_id": "ZEU-SPEC-0015",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0009"
+    },
+    {
+      "source_id": "ZEU-SPEC-0016",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0015"
+    },
+    {
+      "source_id": "ZEU-SPEC-0017",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0024",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0004"
+    },
+    {
+      "source_id": "ZEU-SPEC-0026",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0024"
+    },
+    {
+      "source_id": "ZEU-SPEC-0027",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0026"
+    },
+    {
+      "source_id": "ZEU-SPEC-0028",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0005"
+    },
+    {
+      "source_id": "ZEU-SPEC-0029",
+      "edge_kind": "refines",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0030",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0004"
+    },
+    {
+      "source_id": "ZEU-SPEC-0030",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0013"
+    },
+    {
+      "source_id": "ZEU-SPEC-0031",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0031",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0029"
+    },
+    {
+      "source_id": "ZEU-SPEC-0032",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0001"
+    },
+    {
+      "source_id": "ZEU-SPEC-0033",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0026"
+    },
+    {
+      "source_id": "ZEU-SPEC-0033",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0032"
+    },
+    {
+      "source_id": "ZEU-SPEC-0034",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0025"
+    },
+    {
+      "source_id": "ZEU-SPEC-0034",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0026"
+    },
+    {
+      "source_id": "ZEU-SPEC-0034",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0033"
+    },
+    {
+      "source_id": "ZEU-SPEC-0035",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0026"
+    },
+    {
+      "source_id": "ZEU-SPEC-0035",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0033"
+    },
+    {
+      "source_id": "ZEU-SPEC-0036",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0026"
+    },
+    {
+      "source_id": "ZEU-SPEC-0036",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0031"
+    },
+    {
+      "source_id": "ZEU-SPEC-0037",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0035"
+    },
+    {
+      "source_id": "ZEU-SPEC-0038",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0037"
+    },
+    {
+      "source_id": "ZEU-SPEC-0039",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0039",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0038"
+    },
+    {
+      "source_id": "ZEU-SPEC-0040",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0040",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0038"
+    },
+    {
+      "source_id": "ZEU-SPEC-0041",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0032"
+    },
+    {
+      "source_id": "ZEU-SPEC-0042",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0041"
+    },
+    {
+      "source_id": "ZEU-SPEC-0043",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0043",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0040"
+    },
+    {
+      "source_id": "ZEU-SPEC-0044",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0044",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0031"
+    },
+    {
+      "source_id": "ZEU-SPEC-0044",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0043"
+    },
+    {
+      "source_id": "ZEU-SPEC-0045",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0044"
+    },
+    {
+      "source_id": "ZEU-SPEC-0046",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0039"
+    },
+    {
+      "source_id": "ZEU-SPEC-0046",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0043"
+    },
+    {
+      "source_id": "ZEU-SPEC-0047",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0046"
+    },
+    {
+      "source_id": "ZEU-SPEC-0048",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0040"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0007"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0032"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0036"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0038"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0039"
+    },
+    {
+      "source_id": "ZEU-SPEC-0049",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0040"
+    },
+    {
+      "source_id": "ZEU-SPEC-0050",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0025"
+    },
+    {
+      "source_id": "ZEU-SPEC-0050",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0030"
+    },
+    {
+      "source_id": "ZEU-SPEC-0052",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0052",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0029"
+    },
+    {
+      "source_id": "ZEU-SPEC-0053",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0053",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0005"
+    },
+    {
+      "source_id": "ZEU-SPEC-0053",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0053",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0053",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0052"
+    },
+    {
+      "source_id": "ZEU-SPEC-0054",
+      "edge_kind": "depends_on",
+      "target_id": "ZEU-SPEC-0053"
+    },
+    {
+      "source_id": "ZEU-SPEC-0054",
+      "edge_kind": "depends_on",
+      "target_id": "ZEU-SPEC-0058"
+    },
+    {
+      "source_id": "ZEU-SPEC-0054",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0032"
+    },
+    {
+      "source_id": "ZEU-SPEC-0054",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0041"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "depends_on",
+      "target_id": "ZEU-SPEC-0053"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "depends_on",
+      "target_id": "ZEU-SPEC-0054"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0015"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0029"
+    },
+    {
+      "source_id": "ZEU-SPEC-0055",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0052"
+    },
+    {
+      "source_id": "ZEU-SPEC-0056",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0005"
+    },
+    {
+      "source_id": "ZEU-SPEC-0056",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0015"
+    },
+    {
+      "source_id": "ZEU-SPEC-0056",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0056",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0028"
+    },
+    {
+      "source_id": "ZEU-SPEC-0056",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0055"
+    },
+    {
+      "source_id": "ZEU-SPEC-0057",
+      "edge_kind": "depends_on",
+      "target_id": "ZEU-SPEC-0056"
+    },
+    {
+      "source_id": "ZEU-SPEC-0057",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0038"
+    },
+    {
+      "source_id": "ZEU-SPEC-0057",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0055"
+    },
+    {
+      "source_id": "ZEU-SPEC-0058",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0003"
+    },
+    {
+      "source_id": "ZEU-SPEC-0058",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0007"
+    },
+    {
+      "source_id": "ZEU-SPEC-0058",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0015"
+    },
+    {
+      "source_id": "ZEU-SPEC-0058",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0054"
+    }
+  ]
+}

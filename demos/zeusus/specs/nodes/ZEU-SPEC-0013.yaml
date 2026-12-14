@@ -1,0 +1,179 @@
+id: ZEU-SPEC-0013
+title: Valid Road-Stroke Preview to Composite Command
+kind: spec
+created_at: '2026-09-26T17:14:00Z'
+updated_at: '2026-09-26T17:24:00Z'
+status: specified
+maturity: 0.3
+refines:
+- ZEU-SPEC-0009
+inputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+- specs/nodes/ZEU-SPEC-0003.yaml
+- specs/nodes/ZEU-SPEC-0005.yaml
+- specs/nodes/ZEU-SPEC-0006.yaml
+- specs/nodes/ZEU-SPEC-0010.yaml
+- specs/nodes/ZEU-SPEC-0011.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0013.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0013.yaml
+acceptance:
+- Only a valid complete road-stroke preview is converted into a root command; an invalid preview submits
+  no root, as required by ZEU-SPEC-0010.
+- One valid stroke with at least one new placement produces one ordered composite root whose batch members
+  follow route order and are expanded under ZEU-SPEC-0006; preview generation itself does not mutate authoritative
+  world state.
+- Before application, ZEU-SPEC-0005 revalidates every effectful placement leaf against the transaction
+  view, and ZEU-SPEC-0003 revalidates each complementary entry against its tile-intent satisfaction rule.
+  Any stale or invalid batch member rejects the entire root atomically with no prefix effects.
+- Each empty road-buildable candidate emits an effectful placement leaf. Each existing road that already
+  satisfies the road-tile intent emits a non-mutating complementary tile entry at its route position,
+  not a placement leaf. Other route cells that cannot satisfy either member form invalidate the preview.
+  If no effectful leaves remain, no root is submitted.
+acceptance_evidence:
+- criterion: Only a valid complete road-stroke preview is converted into a root command; an invalid preview
+    submits no root, as required by ZEU-SPEC-0010.
+  evidence: specification.submission_gate requires preview validity before root creation and delegates
+    occupied terminal invalidation to ZEU-SPEC-0010.
+- criterion: One valid stroke with at least one new placement produces one ordered composite root whose
+    batch members follow route order and are expanded under ZEU-SPEC-0006; preview generation itself does
+    not mutate authoritative world state.
+  evidence: specification.command_expansion defines one root per valid stroke with effectful and complementary
+    members in route order, and no world mutation during preview.
+- criterion: Before application, ZEU-SPEC-0005 revalidates every effectful placement leaf against the
+    transaction view, and ZEU-SPEC-0003 revalidates each complementary entry against its tile-intent satisfaction
+    rule. Any stale or invalid batch member rejects the entire root atomically with no prefix effects.
+  evidence: specification.authoritative_application delegates placement-leaf preflight to ZEU-SPEC-0005,
+    complementary-entry satisfaction revalidation and atomic root outcome to ZEU-SPEC-0003, with no partial
+    effects.
+- criterion: Each empty road-buildable candidate emits an effectful placement leaf. Each existing road
+    that already satisfies the road-tile intent emits a non-mutating complementary tile entry at its route
+    position, not a placement leaf. Other route cells that cannot satisfy either member form invalidate
+    the preview. If no effectful leaves remain, no root is submitted.
+  evidence: specification.command_expansion maps empty candidates to effectful leaves and matching existing
+    roads to ordered complementary entries; submission_gate forbids roots with no effectful leaves.
+prompt: Define only the boundary that converts a valid road-stroke preview into one ordered composite
+  command and submits it. Invalid previews submit no root; valid previews do not mutate the world before
+  application; application revalidates placement leaves under ZEU-SPEC-0005, complementary entries under
+  ZEU-SPEC-0003, and accepts or rejects the root atomically under ZEU-SPEC-0003. Keep path search, route-view
+  classification and occupied-target preview semantics in ZEU-SPEC-0011, ZEU-SPEC-0012 and ZEU-SPEC-0010.
+  Map existing roads that satisfy road intent to complementary tile entries, and empty candidates to effectful
+  leaves; derive ordered members from the immutable route-view snapshot and revalidate them against the
+  ordered transaction view at application. Do not implement code or claim original-Zeus compatibility.
+specification:
+  objective: Define the input-adapter boundary from a valid road-stroke preview to an atomic composite
+    root command.
+  scope:
+    in:
+    - Validity gate before command creation.
+    - One-stroke-to-one-root conversion and deterministic ordered leaf expansion.
+    - Separation between non-authoritative preview and authoritative application.
+    - Delegation to complete-footprint preflight and atomic command composition.
+    out:
+    - Path search under ZEU-SPEC-0011.
+    - Route-view cell classification under ZEU-SPEC-0012.
+    - Occupied-terminal preview invalidation under ZEU-SPEC-0010.
+    - Complete-footprint validation under ZEU-SPEC-0005.
+    - Composite preflight, result and atomic commit under ZEU-SPEC-0003.
+  submission_gate:
+    invalid_preview_root_submissions: 0
+    valid_preview_creates_one_root_per_stroke: true
+    empty_or_noop_root_submission: forbidden
+  command_expansion:
+    member_order: route_order
+    leaf_command_owner: ZEU-SPEC-0006
+    member_mapping:
+      empty_road_buildable_candidate: effectful_placement_leaf
+      existing_road_satisfying_intent: complementary_tile_entry_no_mutation
+      other_or_stale_non_complementary_cell: invalid_preview
+    complementary_entry_included_at_original_route_position: true
+    complementary_entry_revalidated_against_application_transaction_view: true
+    leaf_emission: only_empty_road_buildable_candidates_from_route_view
+    preview_mutates_authoritative_world: false
+    route_view_source: ZEU-SPEC-0012
+  existing_road_member_behavior:
+    route_connector_classification: traversable_under_ZEU-SPEC-0012
+    matching_intent_mapping: complementary_tile_entry
+    placement_leaf_emission: omitted_for_existing_road_cells
+    complementary_entry_effect: satisfied_without_entity_creation_cost_or_world_mutation
+    candidate_generation_basis: immutable_route_view_snapshot_under_ZEU-SPEC-0012
+    application_revalidation_basis: ordered_transaction_view_under_ZEU-SPEC-0005
+  authoritative_application:
+    transaction_preflight: ZEU-SPEC-0005
+    atomic_composition: ZEU-SPEC-0003
+    complementary_entry_revalidation: tile_intent_satisfaction_rule_under_ZEU-SPEC-0003
+    preflight_scope: every_ordered_batch_member
+    any_failed_leaf: reject_entire_root
+    any_failed_complementary_entry: reject_entire_root
+    partial_prefix_effects: forbidden
+    stale_preview_requires_revalidation: true
+  bdd_scenarios:
+  - id: ZEU-ROAD-COMMAND-001
+    scenario: Expand one valid preview into one ordered composite root
+    steps:
+    - Given a complete road-stroke preview is valid and contains ordered placement candidates
+    - When the input adapter converts the stroke for submission
+    - Then it creates one root with leaves in route order under ZEU-SPEC-0006
+    - And it does not mutate authoritative world state during preview
+  - id: ZEU-ROAD-COMMAND-002
+    scenario: Suppress root creation for an invalid preview
+    steps:
+    - Given the complete preview is invalid under ZEU-SPEC-0010
+    - When the player confirms the stroke
+    - Then the input adapter submits no root and no valid prefix
+  - id: ZEU-ROAD-COMMAND-003
+    scenario: Atomically reject a stale preview at application
+    steps:
+    - Given a valid preview was converted to a root but world state changes before application
+    - And at least one leaf now fails ZEU-SPEC-0005 transaction preflight
+    - When the root is applied under ZEU-SPEC-0003
+    - Then the entire root is rejected
+    - And no leaf prefix or partial world effect is applied
+  - id: ZEU-ROAD-COMMAND-004
+    scenario: Preserve matching existing roads as ordered complementary batch members
+    steps:
+    - Given the selected route contains both empty road-buildable cells and an existing road connector
+    - When the input adapter maps the route to batch members
+    - Then it emits the existing road as a complementary tile entry and empty cells as placement leaves
+    - And members preserve route order and every member is revalidated against the transaction view at
+      application time
+  - id: ZEU-ROAD-COMMAND-005
+    scenario: Avoid submitting a root with no new placement leaves
+    steps:
+    - Given route expansion produces no placement leaves
+    - When the input adapter prepares submission
+    - Then it submits no empty or no-op root
+  - id: ZEU-ROAD-COMMAND-006
+    scenario: Reject a stale complementary entry with the whole batch
+    steps:
+    - Given a valid road-stroke preview contains a matching existing-road complementary entry
+    - And before application that cell no longer satisfies the road-tile intent
+    - When ZEU-SPEC-0003 preflights the composite root
+    - Then the entire root is rejected with no placement leaf applied
+    - And the result identifies the invalid complementary entry and affected cell
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0-or-later
+    authority: comparative_provenance_only
+    observations:
+    - widgets/egamewidgetbuild.cpp:757-780 applies route cells individually and ignores build outcomes;
+      this contract instead delegates an all-or-nothing root to ZEU-SPEC-0003.
+    - engine/egameboard.cpp:3718,3768-3784 rejects occupied tiles through the generic placement guard;
+      Zeusus adapts this by representing a matching existing road as a non-mutating complementary entry,
+      not a placement leaf. This is an authored Zeusus command contract, not an eZeus behavior claim.
+    policy_authority: does_not_establish_Zeusus_policy_or_original_Zeus_compatibility
+    copied_source_or_assets: false
+  authority_and_evidence:
+    authority_class: authored_candidate
+    implementation_evidence: absent
+    command_composition_authority: ZEU-SPEC-0003
+    placement_eligibility_authority: ZEU-SPEC-0005
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-26T17:14:00Z'
+  notes: Defines the preview-to-composite-command boundary; a matching existing road is a complementary
+    batch entry, while empty route cells produce placement leaves.

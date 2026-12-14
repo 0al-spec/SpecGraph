@@ -1,0 +1,61 @@
+id: ZEU-SPEC-0047
+title: Reusable sheep spawn sites
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T07:48:00Z'
+updated_at: '2026-11-30T07:48:00Z'
+relates_to:
+- ZEU-SPEC-0046
+inputs:
+- docs/evidence/sheep-placement-plots.md
+outputs:
+- specs/nodes/ZEU-SPEC-0047.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0047.yaml
+prompt: Allow repeated purchases from the same pasture location once earlier sheep move away, while preserving
+  old replays.
+acceptance:
+- A sheep may be purchased again at a valid location after previously spawned animals leave its placement
+  area.
+- Existing cities release artificial plot reservations without losing their sheep; historical replays
+  retain their recorded behavior.
+acceptance_evidence:
+- criterion: A sheep may be purchased again at a valid location after previously spawned animals leave
+    its placement area.
+  evidence: ZEU-SHEEP-SPAWN-001 and ZEU-SHEEP-SPAWN-SCN-001.
+- criterion: Existing cities release artificial plot reservations without losing their sheep; historical
+    replays retain their recorded behavior.
+  evidence: ZEU-SHEEP-SPAWN-002 and ZEU-SHEEP-SPAWN-SCN-002.
+specification:
+  rules:
+    ZEU-SHEEP-SPAWN-001: A sheep purchase still checks a clear 1 by 2 placement area containing at least
+      one fertile cell and the existing flock capacity. The placement area is not permanently reserved;
+      live sheep and other actual obstructions block their current occupied cells. Once clear it can be
+      used again. No land-area-based flock limit is introduced without an adopted rule.
+    ZEU-SHEEP-SPAWN-002: Loading an older city switches to reusable spawn sites without deleting sheep
+      or changing their positions. Historical replays retain the static-plot behavior through their recorded
+      policy boundary. A migrated city's replay reproduces old and new behavior, including commands on
+      a paused tick, using explicit cutover data.
+  bdd_scenarios:
+  - id: ZEU-SHEEP-SPAWN-SCN-001
+    scenario: Spawn again after the first sheep leaves
+    steps:
+    - Given a built shepherd shed with capacity for at least two sheep and a valid fertile spawn site
+    - When the first sheep moves out of the 1 by 2 area
+    - Then another sheep can be purchased at the same site
+    - And both sheep remain in the city
+  - id: ZEU-SHEEP-SPAWN-SCN-002
+    scenario: Existing sheep survive migration and historical replay
+    steps:
+    - Given an old city with a sheep whose reserved site has become empty and an old replay
+    - When the city is restored and the replay is run
+    - Then its original sheep remains and the empty site is available again
+    - And the old replay retains the prior static-plot behavior
+    - And a replay of the migrated city reproduces the transition
+  source_provenance:
+    decision: Owner reports that multiple sheep can be spawned successively from the same point after
+      moving away and corrects the prior static-plot assumption. The owner is unsure whether the population
+      limit relates to grazing area; no such limit is inferred.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is research input; its precise
+      original-game parity is unverified.

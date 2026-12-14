@@ -1,0 +1,106 @@
+id: ZEU-SPEC-0052
+title: Build the seven Krokeia religious sites directly
+kind: spec
+created_at: '2026-12-13T20:00:00Z'
+updated_at: '2026-12-13T20:04:50Z'
+status: linked
+maturity: 0.5
+relates_to:
+- ZEU-SPEC-0017
+- ZEU-SPEC-0029
+- ZEU-SPEC-0051
+inputs:
+- docs/evidence/religion-buildings.md
+outputs:
+- specs/nodes/ZEU-SPEC-0052.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0052.yaml
+prompt: Add all seven authored Krokeia religious sites to ordinary city construction with one Religion
+  submenu.
+acceptance:
+- All seven religious sites are completed in one construction command for their quoted drachma cost.
+- The entire accepted lot is occupied and ordinary demolition releases its cells.
+- Saved cities and replays from either predecessor catalog keep their city and history.
+- One Religion submenu lists all seven items and selects the ordinary placement preview.
+- The preview and finished building reuse the matching Krokeia resource at game scale.
+acceptance_evidence:
+- criterion: All seven religious sites are completed in one construction command for their quoted drachma
+    cost.
+  evidence: ZEU-RELIGION-001 and ZEU-RELIGION-SCN-001 confirm that one construction command completes
+    each of the seven sites and charges exactly the quoted drachma cost. Runtime assertion ReligionConstructionTests.constructReligionBuildings.
+- criterion: The entire accepted lot is occupied and ordinary demolition releases its cells.
+  evidence: ZEU-RELIGION-002 and ZEU-RELIGION-SCN-002 confirm the entire accepted lot blocks overlapping
+    construction and ordinary demolition releases its cells.
+- criterion: Saved cities and replays from either predecessor catalog keep their city and history.
+  evidence: ZEU-RELIGION-003 and ZEU-RELIGION-SCN-003 confirm saved cities and replays from both predecessor
+    catalogs keep their city state and recorded history.
+- criterion: One Religion submenu lists all seven items and selects the ordinary placement preview.
+  evidence: ZEU-RELIGION-004 and ZEU-RELIGION-SCN-004 confirm the single Religion submenu lists all seven
+    items and selection enters ordinary placement preview.
+- criterion: The preview and finished building reuse the matching Krokeia resource at game scale.
+  evidence: ZEU-RELIGION-005 and ZEU-RELIGION-SCN-005 confirm both the preview and finished building load
+    the matching Krokeia resource and fit the game-scale lot.
+specification:
+  rules:
+    ZEU-RELIGION-001: Complete the religious site immediately after ordinary placement and payment. Charge
+      drachmas once. Construction and the finished site require no marble, sculpture cargo, architect
+      guild, workers, road or upkeep. Divine effects and new victory conditions are outside this slice.
+    ZEU-RELIGION-002: Mark the entire level rectangular footprint as occupied until demolition. The small
+      temple is 5 by 5 and costs 180 drachmas. Each of the three large temples is 6 by 8 and costs 300.
+      The sanctuaries of Apollo, Zeus and Poseidon are 10 by 16 for 920, 16 by 24 for 2920, and 14 by
+      21 for 2480 respectively. Standard terrain, occupancy and treasury rules apply. Multiple sites use
+      the same ordinary placement rules.
+    ZEU-RELIGION-003: Keep the current exact catalog and allow only the two compatible predecessor demo
+      catalogs whose existing definitions are unchanged. Replay old commands under their recorded catalog;
+      use the active catalog for resumed play. Other catalog edits retain strict validation.
+    ZEU-RELIGION-004: Show Small Temple, Temple of Apollo, Temple of Demeter, Temple of Aphrodite, Sanctuary
+      of Apollo, Sanctuary of Zeus and Sanctuary of Poseidon in that order in Build then Religion. Each
+      selection starts the existing ordinary build flow with its title, footprint and quote.
+    ZEU-RELIGION-005: Load the matching authored Krokeia model for a site when previewed or placed. Align
+      it to the footprint centre and the ground using the Krokeia conversion of 1.8 study units per game
+      cell. The independent Architecture gallery keeps its existing entries and camera.
+  bdd_scenarios:
+  - id: ZEU-RELIGION-SCN-001
+    scenario: Complete a religious site without supply chains
+    steps:
+    - Given enough drachmas and a level clear lot without workers or building supplies
+    - When the player confirms any of the seven religious buildings
+    - Then the complete building exists immediately and the quoted drachmas are charged once
+  - id: ZEU-RELIGION-SCN-002
+    scenario: Occupy and release the full lot
+    steps:
+    - Given space for the Sanctuary of Zeus within the map
+    - When it is built and the player tries to place another building on its far corner
+    - Then the overlap is rejected
+    - And demolition from that corner releases the entire lot
+  - id: ZEU-RELIGION-SCN-003
+    scenario: Open a city saved before Religion
+    steps:
+    - Given a save and replay with the demo catalog before Religion or before the City Council
+    - When the game opens that save or replay
+    - Then the city and its historical command outcomes are kept
+    - And active play offers the seven new buildings
+  - id: ZEU-RELIGION-SCN-004
+    scenario: Choose a religious site from the build menu
+    steps:
+    - Given the ordinary building menu in a city
+    - When the player opens Religion
+    - Then all seven buildings are in that submenu
+    - And choosing one opens its ordinary placement flow
+  - id: ZEU-RELIGION-SCN-005
+    scenario: See the authored model during construction and afterwards
+    steps:
+    - Given an available religious site definition
+    - When the player previews and places it on its lot
+    - Then both views use the corresponding authored model centred within its game footprint
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261213T200312Z-ZEU-SPEC-0052-5c8cbb6b
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: The formatted candidate links unchanged construction criterion to the existing ReligionConstructionTests.constructReligionBuildings
+  assertion. The other acceptance criteria, BDD scenarios, costs and graph edges are unchanged.
+last_gate_at: '2026-12-13T20:04:50.140945+00:00'

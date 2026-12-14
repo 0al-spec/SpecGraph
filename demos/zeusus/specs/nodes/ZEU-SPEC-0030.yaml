@@ -1,0 +1,137 @@
+id: ZEU-SPEC-0030
+title: Map Activation of Construction Drafts
+kind: spec
+created_at: '2026-11-26T10:55:00Z'
+updated_at: '2026-12-03T07:00:39Z'
+status: linked
+maturity: 0.6
+relates_to:
+- ZEU-SPEC-0004
+- ZEU-SPEC-0013
+inputs:
+- specs/nodes/ZEU-SPEC-0004.yaml
+- specs/nodes/ZEU-SPEC-0013.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0030.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0030.yaml
+acceptance:
+- A direct-touch or Pencil double tap, or a primary pointer click, places the selected building, agora,
+  or vendor at the activated cell when its current assessment permits confirmation.
+- The gesture can assess a new cell or refresh a stale assessment as part of the same action. If the selection
+  changes while checking, discard the action. Invalid locations, inactive tools, and pending submissions
+  produce no command.
+- A double tap at the selected endpoint of a ready road stroke confirms the existing complete draft once.
+  A pointer click selects a road cell and preserves an existing route at its endpoint. Dragging from an
+  endpoint begins a new stroke.
+- The panel button and map gestures submit through the existing confirmation and authoritative revalidation
+  path.
+acceptance_evidence:
+- criterion: A direct-touch or Pencil double tap, or a primary pointer click, places the selected building,
+    agora, or vendor at the activated cell when its current assessment permits confirmation.
+  evidence: ZEU-TOUCH-001 and scenarios ZEU-TOUCH-SCN-001, ZEU-TOUCH-SCN-003, and ZEU-TOUCH-SCN-007 define
+    direct placement for touch and pointer.
+- criterion: The gesture can assess a new cell or refresh a stale assessment as part of the same action.
+    If the selection changes while checking, discard the action. Invalid locations, inactive tools, and
+    pending submissions produce no command.
+  evidence: ZEU-TOUCH-002 and ZEU-TOUCH-003 define current-assessment and selection requirements. ZEU-TOUCH-SCN-002
+    and ZEU-TOUCH-SCN-004 cover unavailable targets and inactive tools.
+- criterion: A double tap at the selected endpoint of a ready road stroke confirms the existing complete
+    draft once. A pointer click selects a road cell and preserves an existing route at its endpoint. Dragging
+    from an endpoint begins a new stroke.
+  evidence: ZEU-TOUCH-004 and scenarios ZEU-TOUCH-SCN-005 and ZEU-TOUCH-SCN-006 define the road draft
+    boundary.
+- criterion: The panel button and map gestures submit through the existing confirmation and authoritative
+    revalidation path.
+  evidence: ZEU-TOUCH-005 delegates both confirmation surfaces to the same placement command and engine
+    revalidation.
+prompt: Specify the input adapter for direct construction on the map and confirmation in the inspector.
+  Preserve authoritative placement assessment and road atomicity under the related specs.
+specification:
+  objective: Place at the cell the player activates with the input device while enforcing current authoritative
+    assessment.
+  scope:
+    in:
+    - Direct-touch and Pencil double taps, primary pointer clicks, and interaction with a road stroke.
+    out:
+    - Camera projection, gameplay eligibility and command atomicity.
+  rules:
+    ZEU-TOUCH-001: A direct-touch or Pencil double tap, or a primary pointer click, confirms a building,
+      agora, or vendor once when the activated cell has a current ready assessment.
+    ZEU-TOUCH-002: Require a current assessment before submission. Invalid, no-effect and already-submitting
+      drafts submit nothing. Cancel an assessment-triggered action when its location or tool changes.
+    ZEU-TOUCH-003: The activated cell becomes the assessment target for a building, agora, or vendor.
+      Assess it as part of the same gesture if there is no current result. With no active tool, the gesture
+      can select a cell for inspection.
+    ZEU-TOUCH-004: A double tap at the selected endpoint confirms a ready road draft. A primary pointer
+      click at that endpoint keeps the draft available for panel confirmation. A drag from the endpoint
+      starts a new draft.
+    ZEU-TOUCH-005: The inspector button and direct gestures both use the placement command and authoritative
+      revalidation of ZEU-SPEC-0004 and ZEU-SPEC-0013.
+  bdd_scenarios:
+  - id: ZEU-TOUCH-SCN-001
+    scenario: Confirm any ready building
+    steps:
+    - Given a ready selected building draft at a selected cell
+    - When that cell receives a double tap
+    - Then one confirmation is submitted for the selected building
+  - id: ZEU-TOUCH-SCN-002
+    scenario: An unavailable draft is not confirmed
+    steps:
+    - Given an invalid, already-built or already-submitting draft
+    - When its selected location receives a double tap
+    - Then no command is submitted and none is queued
+  - id: ZEU-TOUCH-SCN-003
+    scenario: A double tap places at a different location
+    steps:
+    - Given a building tool and a valid location other than the current selection
+    - When the valid location receives one double tap
+    - Then the location is selected, assessed, and used for one placement
+  - id: ZEU-TOUCH-SCN-004
+    scenario: No construction tool
+    steps:
+    - Given no construction tool is active
+    - When a location receives a double tap
+    - Then no construction command is submitted
+  - id: ZEU-TOUCH-SCN-005
+    scenario: Confirm a complete road draft
+    steps:
+    - Given a current ready road stroke with multiple cells and a selected endpoint
+    - When the endpoint receives a double tap
+    - Then the complete existing stroke is confirmed once and is not replaced by a one-cell stroke
+  - id: ZEU-TOUCH-SCN-006
+    scenario: Drag from a selected road endpoint
+    steps:
+    - Given a road draft and its selected endpoint
+    - When the player drags from that endpoint to a different cell
+    - Then a new road draft begins at the endpoint and follows the drag
+  - id: ZEU-TOUCH-SCN-007
+    scenario: A primary pointer click places without hover
+    steps:
+    - Given a building tool and a valid cell that has no current assessment
+    - When the cell receives one primary pointer click
+    - Then the cell is assessed and the building is placed there once
+  - id: ZEU-TOUCH-SCN-008
+    scenario: A changed selection cancels direct placement
+    steps:
+    - Given a direct placement gesture is awaiting a new assessment
+    - When the player changes the selected tool or origin before the assessment completes
+    - Then the pending gesture submits no command
+  source_provenance:
+    user_intent: User requests double-tap placement on touch screens and one-click placement with a cursor.
+    decision: Owner-directed Zeusus input interaction with the existing placement and road command contracts.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, widgets/egamewidget.cpp
+      mouseReleaseEvent and widgets/egamewidgetbuild.cpp buildMouseRelease show mouse release and drag
+      for roads; no touch or double-tap precedent was found. Original Zeus behavior is unverified.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261126T110029Z-ZEU-SPEC-0030-2b593822
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Reviewed candidate against user request: all construction drafts including road strokes
+  use current existing confirmation; selected-cell safety, invalid drafts and renderer-only scope are
+  preserved. Candidate only clarifies evidence wording; no gameplay policy changed.'
+last_gate_at: '2026-11-26T11:01:26.872965+00:00'

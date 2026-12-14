@@ -1,0 +1,84 @@
+id: ZEU-SPEC-0056
+title: Build and traverse avenues
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T07:21:30Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0005
+- ZEU-SPEC-0015
+- ZEU-SPEC-0017
+- ZEU-SPEC-0028
+- ZEU-SPEC-0055
+inputs:
+- docs/evidence/ezeus-beautification-source-trace.md
+outputs:
+- specs/nodes/ZEU-SPEC-0056.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0056.yaml
+prompt: Propose the Avenue as a separately placed civic object with explicit traversal.
+acceptance:
+- Avenue placement requires a vacant eligible cell next to an ordinary road.
+- Only a route policy that admits avenues can cross an Avenue.
+- Demolishing an Avenue releases its own cell and updates relevant routes.
+- Save and replay preserve Avenue identity and separate ordinary-road behavior.
+acceptance_evidence:
+- criterion: Avenue placement requires a vacant eligible cell next to an ordinary road.
+  evidence: ZEU-AVENUE-001 and ZEU-AVENUE-SCN-001 define the planned headless check.
+- criterion: Only a route policy that admits avenues can cross an Avenue.
+  evidence: ZEU-AVENUE-002 and ZEU-AVENUE-SCN-002 define the planned headless check.
+- criterion: Demolishing an Avenue releases its own cell and updates relevant routes.
+  evidence: ZEU-AVENUE-003 and ZEU-AVENUE-SCN-003 define the planned headless check.
+- criterion: Save and replay preserve Avenue identity and separate ordinary-road behavior.
+  evidence: ZEU-AVENUE-004 and ZEU-AVENUE-SCN-004 define the planned headless check.
+specification:
+  status_note: Proposed product contract for owner review. Scenarios describe future tests.
+  rules:
+    ZEU-AVENUE-001: An Avenue is a separately placed one-cell civic object. Its cell must pass ordinary
+      placement and payment rules and be dry, flat city land. At least one of the eight neighboring cells
+      must be an ordinary land-road cell at the same level. The target cannot replace any occupier, including
+      a road. Failed placement changes neither payment nor occupation.
+    ZEU-AVENUE-002: An Avenue becomes an eligible traversal cell for an explicit road-and-Avenue route
+      policy. Road-only route policies keep their existing behavior. Adjacency for construction does not
+      bypass route policy, connectivity or terrain rules. Path weights are supplied by the selected policy;
+      this proposal does not assign the source's guided-movement weights.
+    ZEU-AVENUE-003: An Avenue follows ordinary typed demolition and atomicity rules. Committing removal
+      releases its own footprint and removes it from Avenue-eligible traversal. Neighboring road cells
+      remain intact. The deletion revalidates any active route through the removed cell according to that
+      route's existing cancellation or replanning policy.
+    ZEU-AVENUE-004: Persist a placed Avenue as its own catalog object. Compatible cities without Avenue
+      data retain existing roads and road trims. A restored Avenue reconstructs its placement and route
+      facts from its saved identity and rules.
+  bdd_scenarios:
+  - id: ZEU-AVENUE-SCN-001
+    scenario: Build beside a road without converting it
+    steps:
+    - Given a clear flat city cell with a same-level ordinary road on a diagonal neighbor and sufficient
+      funds
+    - When the player confirms Avenue construction
+    - Then one Avenue occupies the chosen tile and is charged once
+    - And the neighboring road is unchanged
+  - id: ZEU-AVENUE-SCN-002
+    scenario: Avenue traversal is opt-in
+    steps:
+    - Given a corridor that contains an Avenue on its only viable route
+    - When identical endpoints are evaluated by a road-only policy and a road-and-Avenue policy
+    - Then the road-only result cannot cross the Avenue and the road-and-Avenue result can
+  - id: ZEU-AVENUE-SCN-003
+    scenario: Delete an Avenue without deleting its neighbors
+    steps:
+    - Given a corridor route crosses one Avenue and both neighboring ordinary roads exist
+    - When the Avenue is demolished
+    - Then its cell is removed from eligible routes and neighboring roads remain
+    - And subsequent routing evaluates the changed corridor
+  - id: ZEU-AVENUE-SCN-004
+    scenario: Keep identity and occupancy across save and replay
+    steps:
+    - Given a city with one Avenue and an ordinary street with trim
+    - When the city is restored and its command history is replayed
+    - Then the same Avenue, ordinary road and trim remain distinct
+  source_provenance:
+    comparison: Adapted from eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0. eGameBoard::canBuildAvenue
+      requires a vacant eligible cell near an ordinary road. eWalkableObject has a separate roadAvenue
+      mode. Flat same-level land and the omission of inherited path weights are Zeusus design choices.

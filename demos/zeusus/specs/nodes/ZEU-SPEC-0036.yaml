@@ -1,0 +1,189 @@
+id: ZEU-SPEC-0036
+title: Wheat Farm Growth and Field Presentation
+kind: spec
+created_at: '2026-11-28T14:00:00Z'
+updated_at: '2026-11-28T19:19:46Z'
+status: frozen
+maturity: 0.9
+relates_to:
+- ZEU-SPEC-0026
+- ZEU-SPEC-0031
+inputs:
+- docs/evidence/wheat-farm-growth.md
+outputs:
+- specs/nodes/ZEU-SPEC-0036.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0036.yaml
+acceptance:
+- Wheat farming retains the existing demo production, staffing, storage and delivery balance.
+- The five field sections emerge sequentially from one persisted simulation production cycle and do not
+  use renderer time.
+- Crop sections follow q=0 soil; 0<q<0.25 dense green grass without ears; 0.25<=q<0.75 dense green wheat
+  with immature ears; and q>=0.75 golden ears. Green/gold share image and silhouette; yellowing changes
+  color only. Young soil tint opacity is 0.45*(1-h), h=min(q/0.75,1), and is absent on soil, ripe and
+  harvested sections.
+- Crop geometry and tint share the same crop-soil clearance footprint, preserving curb, entrances, stairs,
+  jars and selection; tint changes no neighboring tiles or simulation terrain.
+- Pausing, zero staffing, saves, replay and differently partitioned simulation advancement preserve deterministic
+  progress and appearance.
+- Subtle row variation remains stable and does not affect gameplay state or simulation randomness.
+- Every normative policy and scenario has an executable SpecificationCore and test mapping before implementation.
+acceptance_evidence:
+- criterion: Wheat farming retains the existing demo production, staffing, storage and delivery balance.
+  evidence: ZEU-WHEAT-001 and ZEU-WHEAT-SCN-004 describe retained production and bounded storage; this
+    is an authored candidate, not a test result.
+- criterion: The five field sections emerge sequentially from one persisted simulation production cycle
+    and do not use renderer time.
+  evidence: ZEU-WHEAT-002 and ZEU-WHEAT-SCN-001 specify staggered field progress; this is not runtime
+    evidence.
+- criterion: Crop sections follow q=0 soil; 0<q<0.25 dense green grass without ears; 0.25<=q<0.75 dense
+    green wheat with immature ears; and q>=0.75 golden ears. Green/gold share image and silhouette; yellowing
+    changes color only. Young soil tint opacity is 0.45*(1-h), h=min(q/0.75,1), and is absent on soil,
+    ripe and harvested sections.
+  evidence: ZEU-WHEAT-003 and ZEU-WHEAT-SCN-005 state each q interval, shared green/gold image and silhouette,
+    color-only yellowing, h=min(q/0.75,1), tint opacity 0.45*(1-h), and no tint on soil, ripe or harvested
+    sections; SCN-005 samples q=0, 0.1, 0.5, 0.75, 1.
+- criterion: Crop geometry and tint share the same crop-soil clearance footprint, preserving curb, entrances,
+    stairs, jars and selection; tint changes no neighboring tiles or simulation terrain.
+  evidence: ZEU-WHEAT-004 and ZEU-WHEAT-SCN-006 apply identical clearance to geometry and tint, preserve
+    curb/entrances/stairs/jars/selection, and prohibit neighboring-tile tint or simulation-terrain changes.
+- criterion: Pausing, zero staffing, saves, replay and differently partitioned simulation advancement
+    preserve deterministic progress and appearance.
+  evidence: ZEU-WHEAT-005 and ZEU-WHEAT-SCN-002 and ZEU-WHEAT-SCN-003 require deterministic progress and
+    appearance under pausing, zero staffing, save and restore, replay and differently partitioned simulation
+    advancement.
+- criterion: Subtle row variation remains stable and does not affect gameplay state or simulation randomness.
+  evidence: ZEU-WHEAT-007 and ZEU-WHEAT-SCN-009 specify cosmetic variation without changing simulation.
+- criterion: Every normative policy and scenario has an executable SpecificationCore and test mapping
+    before implementation.
+  evidence: ZEU-WHEAT-006 requires a mapping and does not assert its existence or passing tests.
+prompt: Specify a source-informed wheat farm and staggered five-section crop presentation without changing
+  demo balance.
+specification:
+  objective: Make wheat growth understandable through sequential field sections while preserving deterministic
+    production.
+  rules:
+    ZEU-WHEAT-001: The 3 by 3 wheat farm retains its existing staffing-weighted production period, food
+      yield, storage capacity and delivery behavior. The owner retired the demo 2 by 2 farm on 2026-11-29.
+    ZEU-WHEAT-002: Five ordered visible field sections derive their growth from the same persisted wheat
+      farm production progress. A review pilot uses q = clamp((t - 0.15 * i) / 0.40, 0, 1) for section
+      i from 0 through 4 and normalized cycle progress t. The offsets are Zeusus visual parameters, not
+      eZeus facts.
+    ZEU-WHEAT-003: For each section q=clamp((t - 0.15 * i) / 0.40, 0, 1). At q=0 it is soil; 0<q<0.25
+      displays dense green grass without ears; 0.25<=q<0.75 displays dense green wheat with immature ears;
+      q>=0.75 displays golden ears. Named SpecificationCore decision wheat_crop_height_fraction returns
+      h=min(q/0.75,1); vegetative height growth ends at q=0.75. Green and golden ears share image, geometry,
+      UV extent, full height and alpha silhouette; transition changes material color only and preserves
+      placement, silhouette and density until harvest. Dense alpha-cutout rows retain transparent gaps.
+      Named decision wheat_young_soil_tint_opacity returns 0.45*(1-h) only for 0<q<0.75; opacity is zero
+      at q=0 and q>=0.75 and ordinary soil returns after harvest. Tint is crop presentation, not terrain
+      state.
+    ZEU-WHEAT-004: Crop geometry and ground tint use the same crop-soil clearance footprint. Bases remain
+      on soil inside the inner curb boundary, preserving clearance for entrances, stairs and jars. Neither
+      geometry nor tint covers curb, entrances, stairs, jars or neighboring tiles. Tint never changes
+      simulation terrain data. Presentation does not alter footprint, collision, selection or world identity.
+    ZEU-WHEAT-005: A paused or unstaffed farm does not advance production or crop progress. Save and restore,
+      replay and equivalent supported time partitions produce the same crop presentation from the same
+      simulation state, without wall-clock or renderer-frame inputs.
+    ZEU-WHEAT-006: Before implementation map each accepted rule and scenario to concrete SpecificationCore
+      policy objects, call sites and BDD tests; distinguish source evidence, tests, simulator, device
+      and visual acceptance.
+    ZEU-WHEAT-007: Row-level UV shift, horizontal reflection and small height variation may reduce repetition.
+      They are stable for farm identity, section and row, preserve stage readability and ground contact,
+      and do not consume simulation randomness or alter gameplay, footprint, save or replay outcomes.
+  bdd_scenarios:
+  - id: ZEU-WHEAT-SCN-001
+    scenario: The field grows section by section
+    steps:
+    - Given a staffed wheat farm at the start of a production cycle
+    - When progress passes the first two section start offsets
+    - Then the first section is further grown than the second
+    - And later sections have not emerged
+  - id: ZEU-WHEAT-SCN-002
+    scenario: A farm without employees does not grow
+    steps:
+    - Given a partially grown wheat farm with no employees
+    - When simulation time advances
+    - Then its production progress and crop appearance remain unchanged
+  - id: ZEU-WHEAT-SCN-003
+    scenario: Crop state survives restoration and equivalent time partitioning
+    steps:
+    - Given the same farm state and employment
+    - When it is saved and loaded or advanced by the same simulation time in different supported batches
+    - Then the resulting production progress and section appearances are equal
+  - id: ZEU-WHEAT-SCN-004
+    scenario: Harvest retains existing production and storage rules
+    steps:
+    - Given a farm close to its existing production threshold
+    - When that threshold is crossed
+    - Then existing food yield and storage capacity rules apply
+    - And the next crop cycle begins with the existing retained remainder
+  - id: ZEU-WHEAT-SCN-005
+    scenario: Dense crop stages, color-only ripening and bounded soil tint
+    steps:
+    - Given sections sampled at q=0, 0.1, 0.5, 0.75 and 1
+    - When their appearances are rendered at ordinary phone gameplay scale
+    - Then q=0 is soil, q=0.1 is dense green grass without ears, q=0.5 is dense green wheat with immature
+      ears, and q=0.75 and q=1 are golden ears
+    - And green and golden ears share image, full height, UV extent and alpha silhouette, with yellowing
+      changing color only
+    - And tint opacity follows 0.45*(1-h), where h=min(q/0.75,1), only for 0<q<0.75 and is absent at q=0,
+      q>=0.75 and after harvest
+    - And ground or plants behind each card are visible between the stalks
+    - And neighboring sections form dense continuous rows
+  - id: ZEU-WHEAT-SCN-006
+    scenario: Crop geometry and tint share bounded soil clearance
+    steps:
+    - Given five mature sections on the authored three by three lot
+    - When crop geometry and ground tint are presented
+    - Then plant bases are grounded inside the soil-facing curb boundary
+    - And geometry and tint share the same crop-soil clearance footprint preserving entrances, stairs,
+      jars and selection footprint
+    - And neither curb nor neighboring tiles are tinted, and simulation terrain data is unchanged
+  - id: ZEU-WHEAT-SCN-007
+    scenario: Rendering cannot advance a paused farm
+    steps:
+    - Given a paused wheat farm and an unchanged snapshot
+    - When the scene redraws or the camera moves
+    - Then the crop progress and food stock remain unchanged
+  - id: ZEU-WHEAT-SCN-008
+    scenario: The two by two farm stays unchanged
+    steps:
+    - Given a two by two farm and a full wheat farm store
+    - When simulation advances or the farms are presented
+    - Then the existing two by two appearance and existing storage behavior remain intact
+  - id: ZEU-WHEAT-SCN-009
+    scenario: Row variation remains cosmetic and stable
+    steps:
+    - Given a farm identity and its crop state
+    - When it is redrawn or restored
+    - Then row variation remains stable and the growth stage remains readable
+    - And gameplay state and simulation randomness are unchanged
+  source_provenance:
+    user_intent: The owner requests sequential growth across five sections with dense green grass, dense
+      green wheat with immature ears, then golden ears; sparse seedlings are superseded. Green and gold
+      share image/silhouette and height, with color-only yellowing, plus bounded fading young-soil tint
+      using the same crop clearance and never altering terrain data.
+    comparison: eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, buildings/efarmbase.cpp and buildings/eemployingbuilding.cpp.
+      One shared ripeness value selects active overlay textures; active count depends on effectiveness.
+      No source-derived staggered growth or verified original-game behavior is claimed.
+    adaptation: Zeusus retains existing demo economy and uses staggered visual sections, dense replacement
+      stages, color-only yellowing and bounded young-soil tint. Offsets, timing, phases, height and tint
+      opacity are visual pilot parameters, not eZeus parity claims.
+    evidence: docs/evidence/wheat-farm-growth.md records source locations, anomaly, open boundaries and
+      current implementation differences.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261128T191725Z-ZEU-SPEC-0036-f8e569fb
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner Mac feedback confirms tint not readable. Exact bounded diff only changes0.22 to0.45
+  in rule003, acceptance/evidence and SCN005; clean lint; other accepted boundaries retained. Opaque probe
+  proved geometry present. Accept calibration under owner requested readability. Prior shell invocation
+  accidentally omitted python interpreter and failed before resolution; metadata-only checkpoint3dd02a0
+  was premature, not successful approval. This command performs the actual reviewed approval. Final visual/Air
+  evidence separate.
+last_gate_at: '2026-11-28T19:19:46.627375+00:00'

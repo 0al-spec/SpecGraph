@@ -1,0 +1,115 @@
+id: ZEU-SPEC-0029
+title: River Bridges on the Procedural Terrain Map and Entry Reachability
+kind: spec
+created_at: '2026-11-11T19:30:00Z'
+updated_at: '2026-11-11T19:30:00Z'
+status: specified
+maturity: 0.4
+refines:
+- ZEU-SPEC-0028
+inputs:
+- specs/nodes/ZEU-SPEC-0028.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+- docs/plans/procedural-terrain-map.md
+outputs:
+- specs/nodes/ZEU-SPEC-0029.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0029.yaml
+acceptance:
+- A road tile may stand on a water cell only where that cell lies on a straight bridge crossing of a narrow
+  river; sea, wide water and waterfall cells stay unbuildable, and buildings never stand on water.
+- Bridge tiles link only along their crossing axis, at the bank level, so a road crosses a river and cannot
+  run along it.
+- A bridge tile costs more than a road tile.
+- A procedural map is playable only when the entry road reaches its largest flat region and a farm site over
+  flat cells, ramps and bridge crossings.
+prompt: Specify only engine-owned bridge eligibility, bridge road links, bridge tile cost and the map
+  reachability playability rule. Keep bridge meshes and picking in the renderer. Do not claim original-Zeus parity.
+specification:
+  objective: Let roads cross the rivers of the procedural map so that no generated map is split into unreachable parts.
+  terms:
+    crossing_axis: east-west (x) or north-south (y)
+    water_run: the maximal straight run of water cells through a cell along one axis
+    banks: the two dry cells that close a water run at its ends
+  rules:
+    ZEU-BRIDGE-001: a water cell is a bridge cell along an axis when its water run along that axis is 1 or 2 cells long, both banks exist inside the map, are flat and stand at the same level as the run's water cells, and every run cell has water at that same level on both sides across the axis (the river continues; sea reaching the map edge, wide water and waterfall drops fail)
+    ZEU-BRIDGE-002: when a cell is a bridge cell along both axes the east-west axis is taken
+    ZEU-BRIDGE-003: a road placement on a water cell is valid only on a bridge cell; any other water cell keeps the water rejection; building footprints never accept water
+    ZEU-BRIDGE-004: two orthogonally adjacent road cells of which one or both are bridge cells are connected only when their offset lies on every such cell's crossing axis and their levels are equal (rejection reliefStep)
+    ZEU-BRIDGE-005: a road tile on a bridge cell costs 10 drachmas instead of the road definition cost
+    ZEU-BRIDGE-006: the road route view classifies a bridge cell as a placement candidate (or a road connector once it carries road) instead of blocked water
+    ZEU-BRIDGE-007: a saved road on water is valid only on a bridge cell
+    ZEU-TERRAIN-008: a procedural map is playable only when, stepping between orthogonal neighbours that could both carry road and would be connected under ZEU-TERRAIN-004 and ZEU-BRIDGE-004, the first entry road cell reaches a cell of the largest 4-connected flat dry region and every cell of at least one 3x3 fertile flat site at one level
+  bdd_scenarios:
+  - id: ZEU-BRIDGE-SCN-001
+    scenario: A road crosses a one-cell river on a bridge
+    steps:
+    - Given a map with a straight one-cell river between flat banks at one level
+    - When roads are placed on both banks and on the river cell between them
+    - Then all three placements are valid and the network is connected across the river
+    - And the bridge tile is quoted and charged 10 drachmas
+  - id: ZEU-BRIDGE-SCN-002
+    scenario: A road crosses a two-cell river
+    steps:
+    - Given a straight two-cell river between flat banks at one level
+    - When roads are placed across it
+    - Then both river cells accept a bridge tile
+  - id: ZEU-BRIDGE-SCN-003
+    scenario: A road cannot run along a river
+    steps:
+    - Given a bridge tile on a river cell
+    - When a road is assessed on the next river cell downstream
+    - Then the assessment is rejected with reliefStep
+  - id: ZEU-BRIDGE-SCN-004
+    scenario: Banks at different levels, sea, wide water and waterfalls take no bridge
+    steps:
+    - Given river cells whose banks differ in level, sea cells reaching the map edge, water three cells wide and a river cell beside a waterfall drop
+    - When roads are assessed on them
+    - Then each is rejected with water
+  - id: ZEU-BRIDGE-SCN-005
+    scenario: Buildings never stand on a river
+    steps:
+    - Given a bridge cell
+    - When a house is assessed on it
+    - Then the assessment is rejected with water
+  - id: ZEU-BRIDGE-SCN-006
+    scenario: A saved bridge survives save and load
+    steps:
+    - Given a world with a bridge tile
+    - When it is saved and loaded
+    - Then the loaded world has the same roads
+  - id: ZEU-TERRAIN-SCN-008
+    scenario: The default map entry reaches the land and a farm site
+    steps:
+    - Given the default terrain source and other sample seeds
+    - When reachability from the entry road is derived over flat cells, ramps and bridge crossings
+    - Then the largest flat region and a 3x3 fertile site are reachable
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0 (LICENSE.md)
+    source_locations:
+    - file: widgets/egamewidget.cpp
+      symbol: eGameWidget::bridgeTiles
+    - file: widgets/egamewidgetbuild.cpp
+      symbol: eBuildingMode::bridge placement case
+    - file: engine/edifficulty.cpp
+      symbol: costBase(eBuildingType::bridge) = 5
+    - file: engine/etilebase.cpp
+      symbol: eTileBase::hasBridge, eTileBase::walkable, isShoreTile
+    - file: buildings/eroad.cpp
+      symbol: eRoad::erase, eRoad::getTexture
+    observed: a bridge is a road on water tiles along one straight axis from shore to shore, with no length cap and no height check; cost is per tile; water and quake terrain are treated alike (no sea/river distinction); demolishing removes the whole connected bridge
+    boundary: research input only. Adapted - straight shore-to-shore road on water, per-tile cost. Original - the 1..2 cell length cap, equal flat bank levels, river-continues test that excludes sea and waterfalls, crossing-axis links, the 10 drachma price and the reachability playability rule. Whole-bridge demolition is not adopted.
+    reference_anomalies:
+    - eZeus has no explicit width cap; Zeusus caps the run at 2 cells by owner-approved scope
+  river_vs_sea:
+    decision: the terrain layers do not store river or sea; ZEU-BRIDGE-001 decides from the crossing shape. Open sea runs to the map edge or is wider than two cells, so it never has two banks within the cap; a waterfall cell has a cross neighbour at another level.
+  authority_and_evidence:
+    authority: owner request 2026-11-11 (bridges to connect the farm with the settlement across the river)
+    status: authored, not gate-reviewed
+provenance:
+  actor_id: claude-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-11-11T19:30:00+00:00'
+  notes: Authored directly for implementation on owner request; a formal SpecGraph run has not been made.

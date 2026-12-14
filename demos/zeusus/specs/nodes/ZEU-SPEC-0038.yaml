@@ -1,0 +1,107 @@
+id: ZEU-SPEC-0038
+title: Common and Grand Agora
+kind: spec
+created_at: '2026-11-29T07:30:00Z'
+updated_at: '2026-11-29T07:30:00Z'
+status: specified
+maturity: 0.3
+relates_to:
+- ZEU-SPEC-0037
+inputs:
+- docs/evidence/agora-two-types.md
+outputs:
+- specs/nodes/ZEU-SPEC-0038.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0038.yaml
+acceptance:
+- Common and Grand agoras have distinct road layouts and three and six vendor spaces respectively.
+- Placement requires the appropriate existing road and clear vendor areas and preserves the road.
+- Each vendor occupies an available agora space and is a separate establishment from the agora.
+- A food vendor obtains food from a connected granary for distribution to eligible houses.
+- Removing a vendor restores its space; removing an agora retains the existing road.
+- The specification distinguishes source evidence, unresolved choices and unimplemented behavior.
+acceptance_evidence:
+- criterion: Common and Grand agoras have distinct road layouts and three and six vendor spaces respectively.
+  evidence: ZEU-AGORA-001 and ZEU-AGORA-SCN-001 state the candidate composition; not an executed test.
+- criterion: Placement requires the appropriate existing road and clear vendor areas and preserves the
+    road.
+  evidence: ZEU-AGORA-002 and ZEU-AGORA-SCN-002 and ZEU-AGORA-SCN-003 specify placement; not an executed
+    test.
+- criterion: Each vendor occupies an available agora space and is a separate establishment from the agora.
+  evidence: ZEU-AGORA-003 and ZEU-AGORA-SCN-004 specify slot placement; not an executed test.
+- criterion: A food vendor obtains food from a connected granary for distribution to eligible houses.
+  evidence: ZEU-AGORA-004 and ZEU-AGORA-SCN-005 specify the basic distribution flow; not an executed test.
+- criterion: Removing a vendor restores its space; removing an agora retains the existing road.
+  evidence: ZEU-AGORA-005 and ZEU-AGORA-SCN-006 specify demolition outcomes; not an executed test.
+- criterion: The specification distinguishes source evidence, unresolved choices and unimplemented behavior.
+  evidence: Provenance and open decisions are in docs/evidence/agora-two-types.md; no implementation is
+    claimed.
+prompt: Specify two source-informed agora layouts and separately placed vendors; implementation is deferred.
+specification:
+  objective: Describe source-informed Common and Grand Agoras without changing the existing demo implementation.
+  status_note: Candidate for review; neither this specification nor its scenarios demonstrate implemented
+    behavior.
+  rules:
+    ZEU-AGORA-001: Common Agora has three vendor spaces on one side of its road; Grand Agora has six spaces,
+      three on each side of its road. The eZeus-derived footprint candidates including the road are 3
+      by 6 and 5 by 6 cells respectively, with width and height exchanged when rotated. Verify against
+      the original before treating those dimensions as original-game fact.
+    ZEU-AGORA-002: Placement requires an existing six-cell road along the long edge of Common Agora or
+      the center of Grand Agora, plus unobstructed land for its vendor spaces. The road remains traversable
+      and retains its road identity. Invalid placement changes neither the road nor the world.
+    ZEU-AGORA-003: Agora and its vendor establishments are separate. A player installs a vendor in an
+      empty 2 by 2 vendor space belonging to the agora; no two vendors for the same resource type share
+      one agora. Vendor availability, staffing and other types beyond food are future scope unless separately
+      specified.
+    ZEU-AGORA-004: A staffed food vendor obtains food from a connected granary for the agora; a peddler
+      distributes available food to eligible houses via roads. No food is distributed before acquisition.
+      Quantities, timing, maximum distances and detailed eligibility are deferred.
+    ZEU-AGORA-005: Removing a vendor vacates its agora space. Removing an agora removes its attached vendors
+      and releases its land while preserving the underlying road. Exact refund and in-flight cargo policies
+      require separate decisions before implementation.
+    ZEU-AGORA-006: Map every accepted normative rule and scenario to SpecificationCore policy objects,
+      call sites and headless BDD tests before implementing it. This draft does not claim that mapping
+      exists.
+  bdd_scenarios:
+  - id: ZEU-AGORA-SCN-001
+    scenario: Two layouts offer different vendor capacity
+    steps:
+    - Given a suitable existing road and clear surrounding land
+    - When the player places a Common Agora or a Grand Agora
+    - Then the Common has three spaces on one side of the road
+    - And the Grand has three spaces on each side of the road
+  - id: ZEU-AGORA-SCN-002
+    scenario: An agora preserves a road during placement
+    steps:
+    - Given six connected existing road cells and clear land on the required sides
+    - When the player places the corresponding agora along those road cells
+    - Then the road cells retain their road identity and remain traversable
+    - And the appropriate empty vendor spaces are available
+  - id: ZEU-AGORA-SCN-003
+    scenario: Missing road or obstructed land rejects placement atomically
+    steps:
+    - Given a proposed agora site with a missing required road cell or occupied vendor land
+    - When the player attempts to place the agora
+    - Then the placement is rejected without altering the existing road or buildings
+  - id: ZEU-AGORA-SCN-004
+    scenario: Vendors are placed into distinct agora spaces
+    steps:
+    - Given an agora with an empty vendor space
+    - When the player builds a food vendor in that space
+    - Then the vendor is associated with that agora and occupies the chosen space
+    - And a second food vendor cannot be placed on the same agora
+  - id: ZEU-AGORA-SCN-005
+    scenario: A staffed vendor supplies food to houses
+    steps:
+    - Given a staffed food vendor on an agora connected by road to a granary with food and eligible houses
+    - When the vendor obtains food and the peddler visits those houses
+    - Then food is transferred from the vendor stock subject to the houses' acceptance
+    - And no food is delivered from an empty vendor stock
+  - id: ZEU-AGORA-SCN-006
+    scenario: Demolition restores the space or underlying road
+    steps:
+    - Given an agora on an existing road with an attached vendor
+    - When the vendor is removed
+    - Then its space is empty and available for another vendor
+    - When the agora is removed
+    - Then its land is released and its underlying road remains

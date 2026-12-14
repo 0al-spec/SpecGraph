@@ -1,0 +1,232 @@
+id: ZEU-SPEC-0003
+title: Zeusus Composite World Commands
+kind: spec
+created_at: '2026-09-24T07:28:00Z'
+updated_at: '2026-09-30T19:29:47Z'
+status: frozen
+maturity: 1.0
+inputs:
+- .specgraph/composite-command-intent.md
+- .specgraph/root_intent.md
+outputs:
+- specs/nodes/ZEU-SPEC-0003.yaml
+relates_to:
+- ZEU-SPEC-0017
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0003.yaml
+acceptance:
+- A root world command composes ordered leaf commands into one validation and application unit; all leaves
+  are preflighted before mutation, any invalid leaf rejects the root with no world changes, and a valid
+  root commits all leaves in deterministic order at one boundary.
+- Each placement leaf validates its complete affected footprint against extensible terrain, structure,
+  actor, and environmental rules; an invalid footprint rejects the root. Detailed eligibility and transaction-view
+  behavior is defined by child ZEU-SPEC-0005, while example blocker types are not claims of current runtime
+  support.
+- Runtime reports root acceptance or rejection and per-leaf results with invalid cells and reasons; while
+  paused, the accepted root applies atomically at serialized paused_command_flush without advancing game
+  time, as specified by child ZEU-SPEC-0007.
+- Replay preserves root composition, leaf order, outcome, and application boundary so authoritative state
+  is independent of renderer cadence.
+- Optional gesture or stroke expansion, including routing for roads or walls, belongs to an input/UX adapter
+  and produces ordered placement leaves; route/no-path outcomes are specified by child ZEU-SPEC-0006.
+  eZeus observations inform comparison only and establish neither Zeusus policy nor original-Zeus behavior.
+acceptance_evidence:
+- criterion: A root world command composes ordered leaf commands into one validation and application unit;
+    all leaves are preflighted before mutation, any invalid leaf rejects the root with no world changes,
+    and a valid root commits all leaves in deterministic order at one boundary.
+  evidence: specification.command_composition defines ordered root/leaf composition, complete preflight,
+    atomic rejection without mutation, and deterministic all-leaf commit.
+- criterion: Each placement leaf validates its complete affected footprint against extensible terrain,
+    structure, actor, and environmental rules; an invalid footprint rejects the root. Detailed eligibility
+    and transaction-view behavior is defined by child ZEU-SPEC-0005, while example blocker types are not
+    claims of current runtime support.
+  evidence: specification.placement_eligibility lists generic eligibility inputs and extensible providers;
+    child ZEU-SPEC-0005 defines complete-footprint and transaction-view behavior and marks blocker examples
+    as non-implementation claims.
+- criterion: Runtime reports root acceptance or rejection and per-leaf results with invalid cells and
+    reasons; while paused, the accepted root applies atomically at serialized paused_command_flush without
+    advancing game time, as specified by child ZEU-SPEC-0007.
+  evidence: specification.placement_outcomes defines root and per-leaf results; child ZEU-SPEC-0007 specifies
+    immediate_paused_flush at serialized paused_command_flush without advancing game time.
+- criterion: Replay preserves root composition, leaf order, outcome, and application boundary so authoritative
+    state is independent of renderer cadence.
+  evidence: specification.replay requires root, ordered leaves, outcome, and shared boundary to reproduce
+    authoritative state.
+- criterion: Optional gesture or stroke expansion, including routing for roads or walls, belongs to an
+    input/UX adapter and produces ordered placement leaves; route/no-path outcomes are specified by child
+    ZEU-SPEC-0006. eZeus observations inform comparison only and establish neither Zeusus policy nor original-Zeus
+    behavior.
+  evidence: Child ZEU-SPEC-0006 specifies the adapter output as ordered placement leaves and deterministic
+    route/no-path outcomes; specification.source_boundary identifies eZeus as comparative source-only
+    evidence.
+prompt: 'Refine only this renderer-independent composite world-command contract. Preserve the user''s
+  rule that a root command composed of leaf commands is atomic: validate all leaves before world mutation;
+  if any leaf is invalid reject the root and apply none; if all are valid commit every leaf in deterministic
+  order at one boundary. Generalize beyond roads to multi-cell building/actor placement and applicable
+  blockers such as terrain, structures, actors, or environmental rules, while marking unimplemented blocker
+  kinds as examples. Keep full-footprint eligibility, input/UX gesture expansion and optional routing,
+  dynamic validation view, and paused-runtime boundary as separable child concerns. A road or wall route
+  may produce placement leaves but is not an intrinsic road property. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  as limited comparative evidence only. Do not implement runtime code or claim original-Zeus compatibility.'
+specification:
+  objective: Define the shared atomic composition contract for authoritative world commands and multi-cell
+    placement.
+  scope:
+    in:
+    - Root and ordered leaf command semantics, validate-before-mutate atomicity, result reporting, deterministic
+      application, and replay.
+    - Full-footprint placement validation and extensible participation of terrain, occupancy, actors,
+      and environmental rules.
+    - Ownership boundary between engine command composition and optional input/UX expansion of gestures
+      into placement leaves.
+    - Evidence limits for the eZeus comparison.
+    out:
+    - Renderer-specific pointer hit testing, camera projection, or frame scheduling.
+    - A final UX decision about direct stroke rasterization versus obstacle-aware route generation.
+    - Implementation of blocker kinds not present in the current prototype.
+    - Claims of original-Zeus compatibility.
+  terminology:
+    root_command: One world command that composes ordered leaf commands into a single validation and application
+      unit.
+    leaf_command: One atomic world action such as a placement, demolition, or other domain operation.
+    placement_footprint: The complete set of cells occupied or affected by one placement leaf.
+    transaction_view: A non-mutating view used to validate the ordered composition before authoritative
+      state is changed.
+    application_boundary: The deterministic runtime boundary at which one accepted root commits all leaves.
+  command_composition:
+    root: one_composite_world_command
+    children: ordered_leaf_world_commands
+    validation: validate_all_leaves_without_mutating_authoritative_world_state
+    validation_view: transactional_view_with_ordered_prior_leaf_effects
+    invalid_leaf_effect: reject_root_and_apply_no_leaf
+    partial_prefix_or_subset_application: forbidden
+    valid_root_effect: commit_all_leaves_in_deterministic_order_at_one_application_boundary
+  placement_eligibility:
+    scope: validate_complete_footprint_for_each_placement_leaf
+    rule_inputs:
+    - terrain
+    - existing_structures
+    - actors
+    - environmental_rules
+    rule_extension: capability_or_rule_providers_without_building_name_branches_in_shared_systems
+    future_blocker_examples_are_implementation_claims: false
+    atomicity: any_blocked_footprint_invalidates_the_containing_root
+  runtime_boundary:
+    leaf_order: stable_and_replayable
+    root_is_non_interleavable: true
+    running_application_boundary: next_eligible_simulation_boundary
+    paused_application_boundary: immediate_paused_flush_at_serialized_paused_command_flush_without_advancing_game_time
+  input_expansion:
+    owner: input_or_ux_adapter
+    output: root_command_with_ordered_placement_leaf_commands
+    optional_route_generation: true
+    possible_tools:
+    - road_stroke
+    - wall_stroke
+    engine_receives_path_policy: false
+    policy_options:
+    - direct_grid_trace
+    - obstacle_aware_orthogonal_route
+    policy_status: unresolved
+  placement_outcomes:
+    root_success: all_leaves_commit
+    root_failure: no_authoritative_world_mutation
+    per_leaf_result: required
+    invalid_leaf_details: identify_affected_cells_and_validation_reasons
+  replay:
+    preserves_root_and_leaf_order: true
+    preserves_root_outcome: true
+    preserves_application_boundary: true
+    renderer_cadence_affects_authoritative_result: false
+  source_boundary:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0
+    observations:
+    - Road strokes use an orthogonal pathfinder before individual cell builds; the pathfinder filters
+      some ineligible cells.
+    - The road release path calls individual builds and ignores their results; this does not establish
+      atomic composition.
+    - The UI dispatches builds synchronously while paused; pause gates time advancement in the game loop.
+    authority: source_observation_only
+    original_zeus_verification: none
+  unresolved_decisions:
+  - id: placement_transaction_view
+    question: How should ordered leaves validate against the transaction view when earlier planned leaves
+      overlap, reserve resources, or change later eligibility?
+    status: delegated_to_child_spec
+    child_spec: ZEU-SPEC-0005
+  - id: input_gesture_expansion
+    question: How does an optional input/UX adapter expand a stroke into ordered placement leaves using
+      configured direct grid tracing or obstacle-aware orthogonal routing, including an explicit no-path
+      outcome?
+    status: delegated_to_child_spec
+    ownership: input_or_ux_layer_not_building_definition_or_engine
+    child_spec: ZEU-SPEC-0006
+  bdd_scenarios:
+  - Given a multi-cell building footprint with one blocked interior cell, when its placement leaf is preflighted,
+    then the root is rejected without changing any world state.
+  - Given a composite root containing multiple placement leaves and one leaf whose footprint is invalid,
+    when the root is applied, then no leaf commits and the client receives the invalid footprint and reason.
+  - Given a valid composite root, when it reaches its application boundary, then all leaves commit in
+    stable order as one non-interleavable unit.
+  - Given a road or wall stroke tool, when it expands a gesture, then it emits ordered placement leaves
+    through the input/UX boundary without changing engine pathfinding policy.
+  - Given identical seed, root command, and replay state, when replayed independently of renderer cadence,
+    then authoritative world state is identical.
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    Zeusus_policy: atomic_composite_commands_and_generic_multi_cell_placement
+    source_expectation: eZeus is comparative code evidence only; not authority for Zeusus or original
+      Zeus.
+    implementation_evidence:
+      status: partial
+      evidence_document: ../../../docs/evidence/placement-preview-specgraph.md
+      verification:
+        initial_red: API test compilation failed because PlacementCandidate, assessCompositePlacement,
+          and compositeBuild were missing.
+        make_test_composite_placement: passes 5/5.
+        swift_tests: passes 111 tests in 23 suites.
+      verified_scenarios:
+      - scenario_id: ZEU-PREVIEW-007
+        tests:
+        - CompositePlacementTests.assessmentUsesOrderedPlannedEffects
+        - CompositePlacementTests.assessmentIncludesEarlierPlannedCosts
+        result: verifies assessment against ordered planned effects and earlier planned costs.
+      - scenario_id: ZEU-PREVIEW-008
+        test: CompositePlacementTests.overlappingLaterLeafRejectsEveryPlacement
+        result: root rejects all leaves; no entity, funds, or IDs change.
+      - scenario_id: ZEU-PREVIEW-010
+        tests:
+        - CompositePlacementTests.confirmationRevalidatesTheWholeDraftAtTheApplicationBoundary
+        - CompositePlacementTests.validCompositeCommitsAndReplaysAsOneRoot
+        result: confirmation revalidates the whole draft at the application boundary; valid composite
+          commits and replays as one root.
+    required_implementation_evidence:
+    - TDD Red/Green coverage proving complete preflight and no mutation when any placement footprint is
+      invalid.
+    - BDD scenarios for valid and rejected composite roots, deterministic order, pause behavior, replay,
+      and input/UX stroke expansion.
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-24T07:28:00Z'
+  notes: 'Generalized from the road-stroke example after user clarification: composition atomicity and
+    footprint validation are engine-wide contracts; route generation is optional input/UX behavior. The
+    rule does not imply every example blocker is implemented.'
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260930T192511Z-ZEU-SPEC-0003-f3b48ad8
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Reviewed exact parent/child candidate against user-approved area-demolition intent. All
+  validator_results true, lint passes and canonical format verified on temporary copies without changing
+  review digests. Five aligned criteria, seven stable BDDs, typed building-ID/road-Cell targets, current
+  eligibility, explicit results, cargo preservation and concrete SpecificationCore obligations retained.
+  One non-primary diagnostic finding quotes inherited error prose, not an actual setup failure; retained
+  as pilot feedback and not represented as clean runtime evidence. Approval is specification adoption
+  only, no implementation/receipt claim.
+last_gate_at: '2026-09-30T19:29:47.860216+00:00'

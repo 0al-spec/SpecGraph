@@ -1,0 +1,146 @@
+id: ZEU-SPEC-0039
+title: Sheep husbandry and fleece supply
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-29T18:09:00Z'
+updated_at: '2026-11-29T18:09:00Z'
+relates_to:
+- ZEU-SPEC-0028
+- ZEU-SPEC-0038
+inputs:
+- docs/evidence/sheep-and-olive-husbandry.md
+outputs:
+- specs/nodes/ZEU-SPEC-0039.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0039.yaml
+prompt: Specify how a player establishes a flock and how fleece reaches the agora.
+acceptance:
+- A player can establish a flock on meadow up to the city's shed capacity.
+- Sheep graze, receive care, grow fleece and survive repeated shearing.
+- Each shearing yields a single load that must physically reach a shed, storehouse and vendor.
+- A paused or restored simulation preserves animal, meadow and cargo state.
+acceptance_evidence:
+- criterion: A player can establish a flock on meadow up to the city's shed capacity.
+  evidence: ZEU-SHEEP-001 and scenarios 001 and 002.
+- criterion: Sheep graze, receive care, grow fleece and survive repeated shearing.
+  evidence: ZEU-SHEEP-002 through ZEU-SHEEP-004 and scenarios 003 through 005 and 009.
+- criterion: Each shearing yields a single load that must physically reach a shed, storehouse and vendor.
+  evidence: ZEU-SHEEP-004 and ZEU-SHEEP-005 and scenarios 005 through 007.
+- criterion: A paused or restored simulation preserves animal, meadow and cargo state.
+  evidence: ZEU-SHEEP-006 and scenario 008.
+specification:
+  status_note: Proposed gameplay contract. Scenarios describe future headless tests.
+  rules:
+    ZEU-SHEEP-001: The player places a 2×2 Carding Shed on buildable land and buys individual sheep on
+      free fertile meadow. Each built shed adds eight places to the citywide flock limit regardless of
+      staffing. At or above the limit, a placement fails atomically. Removing a shed reduces future placement
+      capacity while existing sheep survive. Sheep numbers increase only through explicit placement in
+      this slice.
+    ZEU-SHEEP-002: A sheep can move between accessible meadow patches near its placement. Grazing depletes
+      a patch for all animals until vegetation recovers in simulation time. Exhaustion changes grazing
+      availability only. An otherwise free grazed meadow remains fertile for farming or planting an orchard.
+      An individual animal varies its choice among eligible directions. On open meadow it can cross diagonally
+      when both sides of the corner are traversable.
+    ZEU-SHEEP-003: A staffed shed with road access dispatches a shepherd. Field work requires an accessible
+      path across walkable land to the sheep. A newly placed or shorn sheep starts with no collectible
+      fleece. Each completed care visit advances its recorded care. After care, an empty-handed shepherd
+      selects the next reachable unreserved task from its current cell. It returns when no task is available
+      or after collecting fleece. The configured threshold makes one fleece lot ready. Further care on
+      a ready sheep cannot accumulate a second lot.
+    ZEU-SHEEP-004: Only one shepherd can finish a shearing on the same ready sheep. Completion transfers
+      the lot to the shepherd, returns the same animal to shorn with zero care, and releases it to graze
+      again. Returning to the shed transfers only the accepted amount into fleece stock. Undelivered cargo
+      stays with the carrier while the shed has no space.
+    ZEU-SHEEP-005: A cart can deliver shed fleece by road to a storehouse accepting fleece with available
+      space. A staffed agora fleece vendor collects available fleece from a road-connected storehouse
+      and returns it to the stall. A peddler can then supply eligible homes. Each handoff debits the source
+      by exactly the quantity accepted. A food granary is ineligible for fleece.
+    ZEU-SHEEP-006: Grazing recovery, care, shearing, reservations, actor movement and cargo use simulation
+      time and stable world identities. Pausing freezes work. Saving and resuming or replaying an equivalent
+      sequence of commands and elapsed game time preserves stocks, flock identities and pending jobs.
+      Shepherds vary their choice among equally short reachable routes on each trip. The seed and simulation
+      history reproduce the same variation.
+  bdd_scenarios:
+  - id: ZEU-SHEEP-SCN-001
+    scenario: One shed enables eight player-placed sheep
+    steps:
+    - Given a city without a shed or sheep and nine free meadow sites
+    - When the player tries to place a sheep
+    - Then the flock and treasury are unchanged
+    - When the player builds one shed and buys eight sheep
+    - Then the city has eight distinct sheep
+    - When the player tries to buy a ninth on free meadow
+    - Then the city keeps eight sheep and incurs no further cost
+  - id: ZEU-SHEEP-SCN-002
+    scenario: Placement also depends on terrain and current city capacity
+    steps:
+    - Given two sheds and nine sheep
+    - When the player tries to place a sheep on infertile land or an occupied site
+    - Then neither attempt spends money or changes the flock
+    - When one shed is demolished
+    - Then all nine existing sheep survive and additional purchases are blocked
+  - id: ZEU-SHEEP-SCN-003
+    scenario: A grazed patch recovers and remains arable
+    steps:
+    - Given two sheep with access to the same fresh patch and a second fresh patch
+    - When the first depletes the shared patch and moves away
+    - Then the second can graze the fresh patch while the shared patch recovers
+    - And the vacated shared patch still qualifies as meadow for planting
+    - When the recovery interval elapses with the patch still empty
+    - Then it becomes available for grazing again
+  - id: ZEU-SHEEP-SCN-004
+    scenario: Care requires a shepherd to reach the sheep
+    steps:
+    - Given a shorn sheep one completed visit short of the care threshold and an unstaffed shed
+    - When time passes
+    - Then no fleece becomes ready
+    - When the road-connected shed is staffed but every walking path to the animal is blocked
+    - Then care still does not advance
+    - When a path opens and a shepherd completes the visit
+    - Then the sheep has one collectible fleece lot and the shed still holds none
+    - And the empty-handed shepherd continues field work from its current cell
+  - id: ZEU-SHEEP-SCN-005
+    scenario: Competing shearers take one fleece and the animal can grow another
+    steps:
+    - Given one ready sheep and two shepherds in reach
+    - When both attempt to complete shearing
+    - Then one shepherd carries one lot and the other carries none
+    - And the same sheep is shorn with zero care and the city's flock size is unchanged
+    - When the sheep completes another full care cycle
+    - Then exactly one new lot is ready
+  - id: ZEU-SHEEP-SCN-006
+    scenario: A full shed delays the deposit
+    steps:
+    - Given a shepherd carrying one lot to a shed with no free fleece storage
+    - When the shepherd arrives
+    - Then the shepherd retains the lot and shed stock stays fixed
+    - When a slot opens and the deposit succeeds
+    - Then the shed gains one lot and the shepherd carries none
+  - id: ZEU-SHEEP-SCN-007
+    scenario: Fleece reaches the vendor through non-food storage
+    steps:
+    - Given fleece at the shed, a connected granary, a disconnected accepting storehouse and an empty
+      staffed fleece vendor
+    - When the city attempts deliveries
+    - Then neither the granary nor the vendor receives fleece
+    - When an open road connects shed, accepting storehouse and agora and the cart delivers
+    - Then the storehouse gains the delivered fleece
+    - When the vendor picks it up and returns to the stall
+    - Then it becomes available to the peddler exactly once
+  - id: ZEU-SHEEP-SCN-008
+    scenario: Resume during the return trip
+    steps:
+    - Given a shorn sheep, a recovering pasture patch and a shepherd carrying its fleece
+    - When the game is paused and saved before the deposit
+    - Then no recovery, care or deposit advances while paused
+    - When the save is resumed for the same game time and commands as an uninterrupted run
+    - Then pasture, sheep identity, care, carrier and shed inventories agree with the uninterrupted run
+  - id: ZEU-SHEEP-SCN-009
+    scenario: The flock wanders and a shepherd varies its approach across clear pasture
+    steps:
+    - Given several eligible patches and more than one clear route to a sheep
+    - When animals graze and shepherds visit
+    - Then the world seed, animal or worker identity and decision tick vary the chosen direction
+    - And an occupied corner, steep bank or water boundary prevents a diagonal shortcut
+    - And the shepherd still completes its task and the same history produces the same route

@@ -1,0 +1,141 @@
+id: ZEU-SPEC-0001
+title: Zeusus - Gymnasium and Culture Service Rules
+kind: spec
+created_at: '2026-09-23T14:09:00Z'
+updated_at: '2026-09-23T15:23:23Z'
+status: linked
+maturity: 0.6
+inputs:
+- .specgraph/root_intent.md
+outputs:
+- specs/nodes/ZEU-SPEC-0001.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0001.yaml
+acceptance:
+- Defines the gymnasium as a 3-by-3-tile building with seven required employees.
+- 'Defines the generic culture-service lifecycle: seven jobs are full staffing; dispatch adds tickUnits
+  * employees to an accumulator and dispatches at most one actor when it reaches 5000 * jobs, with zero
+  employees unable to dispatch and at most one active actor; an actor starts with 10000 stock units, transfers
+  the exact amount received per accepted visit to eligible houses up to culture capacity 8, and expires
+  unused stock on return. Patrol distance is at most 40 road transitions, counting road spawn as transition
+  zero and excluding the return path.'
+- Defines house culture capacity as 8 and limits eligibility to houses with population greater than zero.
+- Defines per-occupied-house cultural decay by adding 10 per simulation step while population is positive;
+  for every elapsed 20000 units subtract 20000 and decrement that house's positive culture stock by one
+  unit, never below zero.
+- Preserves all numeric values as manually authored demo assumptions and makes no claim that they match
+  original eZeus behavior.
+acceptance_evidence:
+- criterion: Defines the gymnasium as a 3-by-3-tile building with seven required employees.
+  evidence: specification.gymnasium declares a 3-by-3 footprint and seven required employees. This is
+    a authored contract assertion, not runtime evidence.
+- criterion: 'Defines the generic culture-service lifecycle: seven jobs are full staffing; dispatch adds
+    tickUnits * employees to an accumulator and dispatches at most one actor when it reaches 5000 * jobs,
+    with zero employees unable to dispatch and at most one active actor; an actor starts with 10000 stock
+    units, transfers the exact amount received per accepted visit to eligible houses up to culture capacity
+    8, and expires unused stock on return. Patrol distance is at most 40 road transitions, counting road
+    spawn as transition zero and excluding the return path.'
+  evidence: specification.culture_provider declares seven jobs as full staffing, tickUnits * employees
+    accumulation, 5000 * jobs threshold, zero-employee dispatch suppression, one active actor maximum,
+    10000 starting actor stock, exact received-amount transfer for accepted visits, and unused-stock expiry
+    on return; specification.service_distance counts up to 40 transitions from road spawn as transition
+    zero and excludes the return path. This is an authored contract, not runtime evidence.
+- criterion: Defines house culture capacity as 8 and limits eligibility to houses with population greater
+    than zero.
+  evidence: specification.housing declares culture capacity 8 and positive-population eligibility. Runtime
+    validation is pending.
+- criterion: Defines per-occupied-house cultural decay by adding 10 per simulation step while population
+    is positive; for every elapsed 20000 units subtract 20000 and decrement that house's positive culture
+    stock by one unit, never below zero.
+  evidence: specification.cultural_decay declares a separate accumulator per occupied house, increment
+    10, duration 20000, repeated subtraction for every elapsed period, and a one-unit decrement of that
+    house's culture stock only when positive, preventing values below zero.
+- criterion: Preserves all numeric values as manually authored demo assumptions and makes no claim that
+    they match original eZeus behavior.
+  evidence: specification.authority_and_evidence and provenance classify the numbers as manually authored
+    demo assumptions and original eZeus behavior as unverified.
+prompt: Refine only the gymnasium and culture-service rules stated here. Preserve the manual-authorship
+  and original-unverified boundary; clarify service-distance measurement and per-house decay semantics
+  without adding unsupported eZeus claims or unrelated building systems.
+specification:
+  objective: Define a renderer-independent, bounded gymnasium-and-culture demo contract for Zeusus.
+  scope:
+    in:
+    - Gymnasium footprint and staffing parameters.
+    - A generic culture-service provider lifecycle, stock, period, and distance parameters.
+    - House culture capacity and the positive-population eligibility condition.
+    - A per-occupied-house cultural-decay accumulator with a demo duration of 20000 simulation units.
+    - A service-distance limit of 40 road transitions during patrol, excluding the return path.
+    out:
+    - Claims about original eZeus behavior or values not explicitly supplied for this demo.
+    - Rendering, texture, UI, pathfinding implementation, persistence format, and unrelated building systems.
+  terminology:
+    simulation_unit: An abstract integer unit of Zeusus simulation time; no wall-clock conversion is declared
+      here.
+    culture_service: A generic service capability that a provider offers to eligible houses.
+    house_cultural_decay_accumulator: The per-house demo accumulator associated with the stated cultural-decay
+      duration; it advances only while that house has positive population.
+  gymnasium:
+    footprint_tiles:
+      width: 3
+      height: 3
+    required_employees: 7
+  culture_provider:
+    capability: culture_service
+    stock_units: 10000
+    service_period_simulation_units: 5000
+    maximum_service_distance: 40
+    distance_metric: road_transition_count_from_road_spawn_inclusive
+    full_staffing_jobs: 7
+    dispatch_accumulator:
+      increment_per_tick: tickUnits * employees
+      dispatch_threshold: 5000 * jobs
+      zero_employees_dispatch: false
+      maximum_active_actors: 1
+    generated_actor:
+      starting_stock_units: 10000
+      accepted_visit_transfer: exact_amount_received_by_house
+      unused_stock_on_return: expires
+  housing:
+    culture_capacity: 8
+    eligible_when_population_greater_than: 0
+    accepted_visit_transfer_limit: culture_capacity
+  cultural_decay:
+    duration_simulation_units: 20000
+    accumulator_scope: one_per_occupied_house
+    increment_per_simulation_step: 10
+    applies_when_population_greater_than: 0
+    expiry_effect: decrement_this_house_positive_culture_stock_by_one_unit
+    minimum_culture_stock: 0
+    expiry_reset: subtract_one_duration_and_repeat_while_elapsed
+  service_distance:
+    maximum_road_transitions_during_patrol: 40
+    counting_origin: road_spawn
+    origin_transition_index: 0
+    return_path_included: false
+  authority_and_evidence:
+    authority_class: authored
+    authoring_mode: manual
+    source_boundary: Agent-authored demo balance within the user-approved feature scope; numeric values
+      were not individually supplied by the user.
+    original_ezeus_behavior: unverified
+    unresolved_parameters:
+    - How actor route selection and visit ordering are chosen within the stated distance limit.
+provenance:
+  actor_id: codex-agent
+  authority_class: authored
+  recorded_at: '2026-09-23T14:09:00Z'
+  notes: Manually authored by implementation agents within the user-approved demo scope. No original-game
+    verification. Duplicate distance criterion removed and contract-only evidence aligned after supervisor
+    review. This run records the operator-authored culture-service lifecycle and per-house decay details;
+    original-game equivalence remains unverified.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260923T152013Z-ZEU-SPEC-0001-c97904b3
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: ''
+last_gate_at: '2026-09-23T15:23:23.138420+00:00'
