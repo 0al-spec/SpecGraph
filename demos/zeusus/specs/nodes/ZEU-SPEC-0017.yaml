@@ -1,0 +1,204 @@
+id: ZEU-SPEC-0017
+title: Atomic Rectangular Area Demolition
+kind: spec
+created_at: '2026-09-30T19:24:40Z'
+updated_at: '2026-09-30T19:24:40Z'
+status: specified
+maturity: 0.6
+refines:
+- ZEU-SPEC-0003
+inputs:
+- specs/nodes/ZEU-SPEC-0003.yaml
+- specs/nodes/ZEU-SPEC-0007.yaml
+- .specgraph/area-demolition-intent.md
+outputs:
+- specs/nodes/ZEU-SPEC-0017.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0017.yaml
+acceptance:
+- Normalize two inclusive rectangle corners, reject outside-map corners without clipping, classify empty/protected
+  cells as skipped with reasons, and permit selection iff at least one deletable target exists; zero targets
+  returns no_deletable_targets.
+- Select whole intersecting buildings once by EntityID and roads once by Cell; an immutable revision-tagged
+  assessment carries exact typed targets ordered by ascending building ID followed by roads ordered (y,x).
+- Confirmation submits the assessed typed targets without recomputing selection; current identity and
+  deletability are preflighted at the command boundary, any invalid leaf rejects the root, and unrelated
+  ticks or new objects in previously skipped cells alone do not invalidate unchanged eligible targets.
+- Commit every selected demolition leaf atomically under ZEU-SPEC-0003 and the accepted ZEU-SPEC-0007
+  boundary, returning explicit root/per-target results and refreshed assessment/snapshot; preserve loaded
+  haulers and existing road/lifecycle rules when their source or receiver building is removed.
+- Materialize normative selection, eligibility, target freshness, deterministic ordering policy and submission/result
+  decisions in concrete SpecificationCore objects mapped to stable scenario IDs; ordinary loops, set operations
+  and sorting mechanics remain ordinary code. Undo/redo is a separate next specification, with one committed
+  root as one history operation.
+acceptance_evidence:
+- criterion: Normalize two inclusive rectangle corners, reject outside-map corners without clipping, classify
+    empty/protected cells as skipped with reasons, and permit selection iff at least one deletable target
+    exists; zero targets returns no_deletable_targets.
+  evidence: specification.selection defines normalization, bounds rejection, skipped reasons, at-least-one
+    validity and no_deletable_targets; scenarios001/002/006.
+- criterion: Select whole intersecting buildings once by EntityID and roads once by Cell; an immutable
+    revision-tagged assessment carries exact typed targets ordered by ascending building ID followed by
+    roads ordered (y,x).
+  evidence: specification.targets and assessment define typed identities, whole footprint selection, deduplication
+    and total order; scenario003.
+- criterion: Confirmation submits the assessed typed targets without recomputing selection; current identity
+    and deletability are preflighted at the command boundary, any invalid leaf rejects the root, and unrelated
+    ticks or new objects in previously skipped cells alone do not invalidate unchanged eligible targets.
+  evidence: specification.preflight defines current identity plus eligibility checks without silent selection
+    recomputation or blanket revision equality; scenarios004/007.
+- criterion: Commit every selected demolition leaf atomically under ZEU-SPEC-0003 and the accepted ZEU-SPEC-0007
+    boundary, returning explicit root/per-target results and refreshed assessment/snapshot; preserve loaded
+    haulers and existing road/lifecycle rules when their source or receiver building is removed.
+  evidence: specification.execution and lifecycle define atomic root application, explicit results and
+    existing loaded-hauler behavior; scenarios001/004/005.
+- criterion: Materialize normative selection, eligibility, target freshness, deterministic ordering policy
+    and submission/result decisions in concrete SpecificationCore objects mapped to stable scenario IDs;
+    ordinary loops, set operations and sorting mechanics remain ordinary code. Undo/redo is a separate
+    next specification, with one committed root as one history operation.
+  evidence: specification.materialization requires concrete SpecificationCore objects and stable scenario
+    bindings, separates algorithm mechanics, and defers history restoration semantics.
+prompt: Refine only this area-demolition contract under the generic atomic root. Preserve exact typed
+  targets and accepted pause boundary, SpecificationCore materialization, source limits and stable BDD
+  IDs. No runtime implementation.
+specification:
+  objective: Read-only rectangular target selection and atomic demolition, independent of render/input
+    adapters.
+  scope:
+    in:
+    - Building and road target assessment, preflight, atomic root, outcomes, existing lifecycle.
+    out:
+    - Renderer-specific gestures or ghost, actor killing, terrain modification, refunds, hazards, bridge
+      rules, undo/redo restoration, runtime implementation.
+  selection:
+    rectangle: inclusive min/max normalization of two corners
+    outside_map: reject assessment without clipping or executable root
+    skipped:
+      empty: no_deletable_target
+      protected: deletion_not_permitted
+    is_valid: at_least_one_deletable_target
+    empty_result: no_deletable_targets
+    assessment_mutates_world: false
+  protected_rules:
+    extension: capability/rule provider; no building-name branches in shared systems
+    current_protected_content_implemented: false
+  targets:
+    variants:
+    - building(EntityID)
+    - road(Cell)
+    building_intersection: any footprint cell intersects rectangle; select whole building
+    deduplication:
+    - building by EntityID
+    - road by Cell
+    order:
+    - all building IDs ascending
+    - then road cells ascending y then x
+    actors_direct_targets: false
+  assessment:
+    immutable: true
+    world_revision: diagnostic/freshness tag, not blanket equality gate
+    exact_typed_targets: true
+    skipped_cells_and_reasons: true
+    confirmation_recomputes_selection: false
+  preflight:
+    authority: current serialized command-boundary transaction state
+    building: same EntityID exists and current deletion eligibility succeeds
+    road: road exists at selected Cell and current deletion eligibility succeeds
+    any_invalid_leaf: reject whole root, no gameplay domain mutation
+    unrelated_revision_change_alone_rejects: false
+    new_objects_in_skipped_cells: remain outside immutable selected targets
+    road_remove_recreate_same_Cell: Cell identity denotes location; current presence/eligibility governs,
+      no per-road generation claim
+  execution:
+    root: one composite command of demolition leaves
+    boundaries:
+    - ZEU-SPEC-0003
+    - ZEU-SPEC-0007 immediate_paused_flush
+    atomicity: preflight all selected targets before authoritative commit; all leaves or none
+    result:
+    - explicit accepted/rejected root
+    - per-target outcome/reason
+    - refreshed assessment/snapshot
+    replay: retain exact ordered typed targets, root outcome and application boundary; renderer cadence
+      irrelevant
+  lifecycle:
+    loaded_hauler: not a direct target; preserve cargo after source/receiver building removal under existing
+      rules
+    removed_road: existing blocked/search/return rules, no teleport
+    invent_new_actor_or_terrain_rules: false
+  materialization:
+    required: concrete SpecificationCore objects at executable normative-policy boundaries
+    bindings: ZEU-SPEC-0017 plus stable scenario IDs in descriptions/typed IDs, callsite and BDD mapping
+    normative_objects:
+    - selection eligibility/classification
+    - current target identity and deletion eligibility
+    - deterministic target ranking policy
+    - root submission and outcome classification
+    ordinary_mechanics:
+    - rectangle enumeration
+    - set deduplication
+    - sorting implementation
+    - staged commit mechanics
+    implementation_evidence: none
+  history:
+    next_separate_spec: undo/redo CommandHistory after demolition
+    operation_boundary: one committed root = one conceptual history operation
+    restoration_contract_or_implementation: not defined here
+  scenarios:
+  - id: ZEU-AREA-DEMOLITION-001
+    given: Sparse area with one deletable target, empty and protected cells.
+    when: Assess and confirm unchanged eligible targets.
+    then: Skip/report excluded cells; accept one root; remove only selected targets; return explicit results.
+  - id: ZEU-AREA-DEMOLITION-002
+    given: Area has no deletable targets.
+    when: Assess.
+    then: Return no_deletable_targets, no executable root, no world mutation.
+  - id: ZEU-AREA-DEMOLITION-003
+    given: Several area cells intersect the same multi-cell building, plus road cells.
+    when: Select targets.
+    then: One whole-building target per ID and one road target per Cell, building-ID then road(y,x) order.
+  - id: ZEU-AREA-DEMOLITION-004
+    given: A selected building is replaced with a new ID, selected road disappears, or current eligibility
+      becomes protected.
+    when: Preflight exact assessed targets.
+    then: Reject root with per-target reason; no valid prefix or subset removed.
+  - id: ZEU-AREA-DEMOLITION-005
+    given: Selected source/receiver building has a loaded hauler.
+    when: Commit valid demolition root.
+    then: Building removed; hauler survives with unchanged cargo under existing lifecycle; actor is not
+      a target.
+  - id: ZEU-AREA-DEMOLITION-006
+    given: Two corners reversed, or one corner outside map.
+    when: Assess rectangle.
+    then: Reversed in-bounds corners select same targets/order; outside corner explicitly rejects without
+      clipping or mutation.
+  - id: ZEU-AREA-DEMOLITION-007
+    given: An assessed set remains eligible across an unrelated tick; a new building appears in a previously
+      skipped cell.
+    when: Preflight original targets.
+    then: No rejection for revision alone and no new target added; exact original root may commit.
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0
+    source_locations:
+    - file: widgets/egamewidgetbuild.cpp
+      symbol: eGameWidget::buildMouseRelease
+      lines: 596-653
+    - file: widgets/ebuildingstoerase.cpp
+      symbol: eBuildingsToErase::addBuilding
+      lines: 27-83
+    - file: widgets/egamewidgetpaint.cpp
+      symbol: eGameWidget::paintEvent
+      lines: 390-404
+    boundary: research input only; Zeusus identity-based atomicity is original/adapted; no code copied
+      or original-game/cargo compatibility claim
+  authority_and_evidence:
+    authority: user-directed project contract
+    status: authored draft for formal run, not adopted/implemented
+    runtime_evidence: none
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-30T19:24:40+00:00'
+  notes: Draft input for formal materialization; not an adopted spec.

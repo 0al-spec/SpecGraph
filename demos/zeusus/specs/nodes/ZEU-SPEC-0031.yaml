@@ -1,0 +1,119 @@
+id: ZEU-SPEC-0031
+title: Fertile Ground Near Upper-Terrace Rivers
+kind: spec
+created_at: '2026-11-26T12:24:00Z'
+updated_at: '2026-11-26T12:33:37Z'
+status: linked
+maturity: 0.6
+relates_to:
+- ZEU-SPEC-0028
+- ZEU-SPEC-0029
+inputs:
+- specs/nodes/ZEU-SPEC-0028.yaml
+- specs/nodes/ZEU-SPEC-0029.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0031.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0031.yaml
+acceptance:
+- Terrain algorithm version 2 retains version 1 fertile cells and additionally marks dry flat cells above
+  level 1 fertile when water at the same level is within Chebyshev distance 3; a farm still requires its
+  entire footprint to be flat and fertile.
+- Version 2 does not make a high flat cell fertile merely because lower or higher water is nearby, and
+  does not make water, slope, ramp or quarry cells fertile.
+- New terrain sources use version 2; version 1 sources regenerate exactly their original layers and remain
+  usable for saves and deterministic replays.
+- Fertility is a terrain placement property, not delivery of the household water resource or a new farm
+  production inventory.
+- Version 2 keeps the version 1 heightmap, water cells, levels, relief, ramp axes, quarry and entry road;
+  terrain kind may change from land to fertile under the new rule.
+acceptance_evidence:
+- criterion: Terrain algorithm version 2 retains version 1 fertile cells and additionally marks dry flat
+    cells above level 1 fertile when water at the same level is within Chebyshev distance 3; a farm still
+    requires its entire footprint to be flat and fertile.
+  evidence: ZEU-RIVER-FARM-001 and ZEU-RIVER-FARM-SCN-001 require version 2 to retain version 1 fertile
+    cells and additionally mark dry flat cells above level 1 fertile when water at the same level is within
+    Chebyshev distance 3, with the entire farm footprint flat and fertile.
+- criterion: Version 2 does not make a high flat cell fertile merely because lower or higher water is
+    nearby, and does not make water, slope, ramp or quarry cells fertile.
+  evidence: ZEU-RIVER-FARM-002 and ZEU-RIVER-FARM-SCN-002 require that higher or lower water alone cannot
+    make a high flat cell fertile and that water, slope, ramp and quarry cells do not become fertile.
+- criterion: New terrain sources use version 2; version 1 sources regenerate exactly their original layers
+    and remain usable for saves and deterministic replays.
+  evidence: ZEU-RIVER-FARM-003 and ZEU-RIVER-FARM-SCN-003 require new terrain sources to use version 2
+    while version 1 sources regenerate their original layers and remain usable for saves and deterministic
+    replays.
+- criterion: Fertility is a terrain placement property, not delivery of the household water resource or
+    a new farm production inventory.
+  evidence: ZEU-RIVER-FARM-004 states that fertility is a terrain placement property and does not deliver
+    household water or add a farm production inventory.
+- criterion: Version 2 keeps the version 1 heightmap, water cells, levels, relief, ramp axes, quarry and
+    entry road; terrain kind may change from land to fertile under the new rule.
+  evidence: ZEU-RIVER-FARM-005 preserves heightmap, water cells, levels, relief, ramp axes, quarry and
+    entry road, while permitting terrain kind to change from land to fertile under the new rule.
+prompt: Specify versioned procedural terrain fertility near upper-level river cells without changing household
+  water delivery, historical version 1 save or replay behavior, or unrelated map geometry.
+specification:
+  objective: Make level upper-river banks eligible for farms without altering historical maps or conflating
+    terrain fertility with household water.
+  rules:
+    ZEU-RIVER-FARM-001: Version 2 fertility is the union of version 1 fertility and dry flat cells with
+      level greater than 1 having at least one water cell at the same level within Chebyshev distance
+      3; the complete farm footprint remains subject to existing flat and fertile rules.
+    ZEU-RIVER-FARM-002: Water at another elevation alone does not satisfy the new upper-level rule, and
+      water, slope, ramp and quarry relief never becomes fertile.
+    ZEU-RIVER-FARM-003: New sources use algorithm version 2. Version 1 sources retain their exact original
+      generation and assessment and load or replay using version 1; unsupported versions fail closed.
+    ZEU-RIVER-FARM-004: This rule derives terrain fertility and does not provide the water service to
+      homes or introduce farm water stock or consumption.
+    ZEU-RIVER-FARM-005: Version 2 preserves the version 1 heightmap, water cells, levels, relief, ramp
+      axes, quarry and entry road; terrain kind may change from land to fertile under the new rule.
+  bdd_scenarios:
+  - id: ZEU-RIVER-FARM-SCN-001
+    scenario: Farm on an upper river bank
+    steps:
+    - Given version 2 terrain with a flat 3 by 3 area at level 2 within three cells of level 2 river water
+    - When wheat farm placement is assessed on the area
+    - Then its complete footprint is fertile and the farm can be placed if other placement conditions
+      pass
+  - id: ZEU-RIVER-FARM-SCN-002
+    scenario: Water below a high terrace does not fertilize it
+    steps:
+    - Given a flat area above level 1 near only lower-level water
+    - When version 2 fertility is derived
+    - Then the upper area is not made fertile by that water
+    - And water, ramp, quarry and slope cells are never fertile
+  - id: ZEU-RIVER-FARM-SCN-003
+    scenario: Historical saves and replays retain their map
+    steps:
+    - Given a version 1 procedural city with a saved state and replay
+    - When each is restored using the updated implementation
+    - Then its version 1 terrain and replay outcome remain unchanged
+    - And newly created sources use version 2
+  - id: ZEU-RIVER-FARM-SCN-004
+    scenario: Upper-river fertility includes radius three but excludes radius four
+    steps:
+    - Given version 2 dry flat cells above level 1 at Chebyshev distances 3 and 4 from the nearest water
+      cell at the same level
+    - When version 2 fertility is derived for both cells
+    - Then the cell at distance 3 is fertile
+    - And the cell at distance 4 is not made fertile by that water
+  source_provenance:
+    user_intent: User observed that river-adjacent land does not support farms.
+    decision: Original Zeusus rule extending the existing radius and retaining historical source versions;
+      upper-bank water must be at the same level.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, buildings/efarmbase.cpp
+      and buildings/eemployingbuilding.cpp show employment-based production; no farm irrigation or river-reach
+      rule was found. Original Zeus behavior is unverified.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261126T123215Z-ZEU-SPEC-0031-717f10e8
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Reviewed against owner choice: new sources add same-level upper-river fertility; version
+  1 saves and replays remain unchanged. Candidate adds the agreed inclusive radius boundary only and passes
+  canonical lint.'
+last_gate_at: '2026-11-26T12:33:37.554581+00:00'

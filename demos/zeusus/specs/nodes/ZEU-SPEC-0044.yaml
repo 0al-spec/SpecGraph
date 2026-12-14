@@ -1,0 +1,78 @@
+id: ZEU-SPEC-0044
+title: Fertile meadows independent of water
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T07:14:00Z'
+updated_at: '2026-11-30T07:14:00Z'
+relates_to:
+- ZEU-SPEC-0028
+- ZEU-SPEC-0031
+- ZEU-SPEC-0043
+inputs:
+- docs/evidence/fertile-field-edge.md
+outputs:
+- specs/nodes/ZEU-SPEC-0044.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0044.yaml
+prompt: Generate coherent fertile meadow regions independently of water and retain old map sources exactly.
+acceptance:
+- New maps derive coherent fertile meadows from a seeded land pattern rather than distance to water.
+- Existing terrain sources continue to reproduce their old fertile and relief layers across save and replay.
+- Every four-connected fertile meadow on a new version-four map contains a same-level, flat 3×3 fertile
+  farm site.
+acceptance_evidence:
+- criterion: New maps derive coherent fertile meadows from a seeded land pattern rather than distance
+    to water.
+  evidence: ZEU-MEADOW-001 and ZEU-MEADOW-SCN-001.
+- criterion: Existing terrain sources continue to reproduce their old fertile and relief layers across
+    save and replay.
+  evidence: ZEU-MEADOW-002 and ZEU-MEADOW-SCN-002.
+- criterion: Every four-connected fertile meadow on a new version-four map contains a same-level, flat
+    3×3 fertile farm site.
+  evidence: ZEU-MEADOW-003 and ZEU-MEADOW-SCN-003.
+specification:
+  rules:
+    ZEU-MEADOW-001: Terrain source version three assigns fertile terrain only on flat land using a deterministic
+      seed-based spatial field and a fixed threshold. The field does not use water distance. The current
+      relief and water geometry is unchanged. Adjacent cells form coherent meadow patches.
+    ZEU-MEADOW-002: Terrain source versions one and two retain their existing derivation unchanged. The
+      source version and seed are persisted and replayed; unknown versions fail closed. Versions one through
+      three retain their existing layers; new cities use version four while old cities remain on their
+      stored source.
+    ZEU-MEADOW-003: Version four starts from the version-three fertile field and retains an entire maximal
+      four-connected fertile component only if it contains a 3×3 block of fertile flat cells at one level,
+      clear of the generated entry road. Otherwise its cells become ordinary land. This makes every retained
+      meadow farm-sized, does not inspect water distance, and never modifies the relief or terrain of
+      older sources.
+  bdd_scenarios:
+  - id: ZEU-MEADOW-SCN-001
+    scenario: Seeded meadows are possible far from water
+    steps:
+    - Given the same new terrain source generated twice
+    - When its terrain layers are derived
+    - Then both layers are identical and include fertile flat land farther than three cells from water
+    - And water, cliffs and ramps are not fertile
+  - id: ZEU-MEADOW-SCN-002
+    scenario: Old maps retain their fertility rules
+    steps:
+    - Given a city or replay using terrain source version one, two or three
+    - When it is restored or replayed
+    - Then it regenerates the same historical terrain layers
+    - And an unsupported version is rejected
+  - id: ZEU-MEADOW-SCN-003
+    scenario: Every generated meadow can fit a farm
+    steps:
+    - Given a newly generated version-four map
+    - When each four-connected fertile component is inspected
+    - Then it contains a flat same-level 3×3 fertile square clear of the generated entry road
+    - And version-three maps retain their previous fertility exactly
+  source_provenance:
+    decision: Owner explicitly approved independent meadows and required each new meadow to fit a 3×3
+      farm. The component-size guarantee is an original Zeusus decision, not derived from eZeus. Owner
+      also explicitly chose to leave the current saved map unchanged. Owner explicitly approved generating
+      meadows independently of water. A seeded spatial field adapts the source behavior to the existing
+      Zeusus terrain generator and is not a byte-identical port.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0-or-later, engine/emapgenerator.cpp
+      generateTerrain. Its Perlin-based weighted terrain classes include fertile independently of water.
+      Original executable behavior is unverified.

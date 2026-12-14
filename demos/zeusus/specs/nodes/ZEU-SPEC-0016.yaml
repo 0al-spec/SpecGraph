@@ -1,0 +1,242 @@
+id: ZEU-SPEC-0016
+title: Route Planner Composition-of-Strategies Contract
+kind: spec
+created_at: '2026-09-27T00:00:00Z'
+updated_at: '2026-09-29T07:06:25Z'
+status: reviewed
+maturity: 0.7
+refines:
+- ZEU-SPEC-0015
+inputs:
+- specs/nodes/ZEU-SPEC-0015.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0016.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0016.yaml
+acceptance:
+- Each replaceable strategy component consumes explicit input, owns one bounded policy or pass, returns
+  a candidate or decision, and does not mutate authoritative world state; composition deterministically
+  sequences components, passes outputs/data between them, and selects or aggregates the final route candidate.
+- Strategy composition and its configuration remain internal and hidden from the player; replacing a component
+  does not change the contract for deterministic sequencing, data handoff, or non-mutation.
+- For each route-planning operation, observations report every executed pass in deterministic order, SpecificationCore
+  candidate selection, and the final selected/no_path result, correlated by operation and distinguishing
+  component ID from implementation element ID; a missing sink is supported and a bounded ephemeral sink
+  reports dropped events.
+- Enabling, disabling, omitting, or overflowing the diagnostic sink does not change the route result,
+  authoritative world state, or save/replay comparisons; observation excludes map coordinates, user identifiers,
+  and wall-clock timings or durations.
+- Observation scenarios cover route and state plus save/replay equivalence with tracing on/off, ordered
+  no_path correlation with distinct identities, bounded overflow non-interference, and excluded fields.
+acceptance_evidence:
+- criterion: Each replaceable strategy component consumes explicit input, owns one bounded policy or pass,
+    returns a candidate or decision, and does not mutate authoritative world state; composition deterministically
+    sequences components, passes outputs/data between them, and selects or aggregates the final route
+    candidate.
+  evidence: specification.components defines explicit inputs, bounded policies/passes, candidate-or-decision
+    results, and no authoritative-world mutation; specification.composition defines configured component
+    order, invocation and prior-result handoff, and final candidate selection or aggregation from returned
+    results.
+- criterion: Strategy composition and its configuration remain internal and hidden from the player; replacing
+    a component does not change the contract for deterministic sequencing, data handoff, or non-mutation.
+  evidence: specification.visibility keeps composition configuration hidden from players, while specification.replaceability
+    preserves deterministic sequencing, data handoff, and non-mutation across component replacement.
+- criterion: For each route-planning operation, observations report every executed pass in deterministic
+    order, SpecificationCore candidate selection, and the final selected/no_path result, correlated by
+    operation and distinguishing component ID from implementation element ID; a missing sink is supported
+    and a bounded ephemeral sink reports dropped events.
+  evidence: specification.observability.obligations defines route_strategy_pass_executed, specification_core_candidate_selection,
+    and route_planning_final_result with operation-scoped ordered correlation, separate component ID and
+    implementation element ID attributes, absent-sink support, and bounded ephemeral sink dropped-event
+    reporting; scenarios ZEU-ROAD-STRATEGY-OBSERVABILITY-001 and ZEU-ROAD-STRATEGY-OBSERVABILITY-002 exercise
+    these outcomes.
+- criterion: Enabling, disabling, omitting, or overflowing the diagnostic sink does not change the route
+    result, authoritative world state, or save/replay comparisons; observation excludes map coordinates,
+    user identifiers, and wall-clock timings or durations.
+  evidence: specification.observability.non_interference states route-result, authoritative-world-state,
+    and save/replay comparison invariance with tracing enabled, disabled, absent, or overflowing; excluded_attributes
+    lists map coordinates, user identifiers, and wall-clock timings/durations, covered by scenarios ZEU-ROAD-STRATEGY-OBSERVABILITY-001,
+    ZEU-ROAD-STRATEGY-OBSERVABILITY-003, and ZEU-ROAD-STRATEGY-OBSERVABILITY-004.
+- criterion: Observation scenarios cover route and state plus save/replay equivalence with tracing on/off,
+    ordered no_path correlation with distinct identities, bounded overflow non-interference, and excluded
+    fields.
+  evidence: specification.bdd_scenarios defines ZEU-ROAD-STRATEGY-OBSERVABILITY-001 for on/off route,
+    state, and save/replay equivalence; ZEU-ROAD-STRATEGY-OBSERVABILITY-002 for ordered no_path correlation
+    and distinct identities; ZEU-ROAD-STRATEGY-OBSERVABILITY-003 for bounded overflow and non-interference;
+    and ZEU-ROAD-STRATEGY-OBSERVABILITY-004 for excluded fields.
+prompt: Specify the reusable Composition-of-Strategies contract for route-planner algorithms. Define replaceable
+  components that consume explicit input, own one bounded policy/pass, return a candidate or decision,
+  and never mutate authoritative world state. Define deterministic composition order, output/data handoff,
+  and final route-candidate selection or aggregation. Keep strategy configuration hidden from the player.
+  Road-specific preference, lexicographic ranking, cost, and route interfaces remain in ZEU-SPEC-0015;
+  route classification and pure finite-grid search remain in ZEU-SPEC-0012 and ZEU-SPEC-0011. Do not implement
+  runtime code.
+specification:
+  objective: Define the reusable component and composition contract for sequential route-planner strategies.
+  components:
+    replaceable: true
+    input: explicit_per_invocation
+    owns: one_bounded_policy_or_pass
+    output: candidate_or_decision
+    authoritative_world_mutation: forbidden
+  composition:
+    order: deterministic_sequential
+    order_source: internal_composition_configuration
+    invocation_input: explicit_shared_read_only_context
+    handoff:
+      each_component_receives: invocation_input_and_prior_component_results
+      result_association: component_identity_and_invocation_order
+      result_is_read_only_to_later_components: true
+    final_route_candidate:
+      operation: select_or_aggregate_from_component_results
+      inputs: ordered_component_results
+      selection_or_aggregation_is_deterministic: true
+    authoritative_world_mutation: forbidden
+  visibility:
+    strategy_composition_configuration: internal_hidden
+    player_selectable_strategy: false
+  replaceability:
+    component_can_be_replaced_without_changing_composition_contract: true
+    invariants:
+    - deterministic_sequential_order
+    - explicit_input_and_output_data_handoff
+    - candidate_or_decision_result
+    - no_authoritative_world_mutation
+  boundaries:
+    road_specific_preference_ranking_cost_and_interfaces: ZEU-SPEC-0015
+    route_view_classification: ZEU-SPEC-0012
+    pure_finite_grid_search: ZEU-SPEC-0011
+  bdd_scenarios:
+  - id: ZEU-ROAD-STRATEGY-COMPOSITION-001
+    scenario: Sequence replaceable strategy components and select a route candidate
+    steps:
+    - Given replaceable strategy components with explicit inputs and bounded policies or passes
+    - When the composition runs with the same inputs and configuration
+    - Then components run in deterministic sequence and receive prior outputs or shared data
+    - And each component returns a candidate or decision without mutating authoritative world state
+    - And composition selects or aggregates the final route candidate from those results
+  - id: ZEU-ROAD-STRATEGY-COMPOSITION-002
+    scenario: Keep strategy composition hidden while replacing a component
+    steps:
+    - Given internal strategy composition configuration and a replaceable component
+    - When that component is replaced and the composition runs
+    - Then strategy selection remains hidden from the player
+    - And deterministic sequencing, data handoff, and non-mutation invariants continue to hold
+  - id: ZEU-ROAD-STRATEGY-OBSERVABILITY-001
+    scenario: Trace enablement preserves route, state, and save/replay equivalence
+    steps:
+    - Given the same route-planning operation and deterministic inputs with a diagnostic sink available
+    - When the operation runs once with tracing enabled and once with tracing disabled
+    - Then both runs produce the same selected route or no_path result and authoritative world state
+    - And save/replay comparisons are equivalent between the runs
+    - And strategy composition configuration remains hidden from the player
+  - id: ZEU-ROAD-STRATEGY-OBSERVABILITY-002
+    scenario: Correlate ordered no_path observations and distinct identities
+    steps:
+    - Given a route-planning operation whose executed strategy passes yield no route candidate
+    - When observations are emitted for each executed pass, SpecificationCore candidate selection, and
+      final result
+    - Then observations carry one operation correlation key and preserve deterministic pass order
+    - And the final result is no_path
+    - And component ID and implementation element ID are distinct attributes with distinct meanings
+  - id: ZEU-ROAD-STRATEGY-OBSERVABILITY-003
+    scenario: Bounded sink overflow reports drops without changing behavior
+    steps:
+    - Given a bounded ephemeral diagnostic sink with capacity below the number of required observations
+    - When a route-planning operation emits observations and the sink overflows
+    - Then the sink reports dropped events
+    - And the route result, authoritative world state, and save/replay comparisons remain unchanged
+    - And absence of a sink is also supported without changing the route result
+  - id: ZEU-ROAD-STRATEGY-OBSERVABILITY-004
+    scenario: Exclude identifying and timing fields from observations
+    steps:
+    - Given observations for a route-planning operation
+    - When the observation attributes are inspected
+    - Then map coordinates, user identifiers, wall-clock timings, and durations are absent
+  observability:
+    scope: operation_scoped_ordered_observations
+    obligations:
+    - id: route_strategy_pass_executed
+      event: strategy_pass_executed
+      boundary: each_executed_strategy_component_return
+      attributes:
+      - operation_correlation_key
+      - invocation_order
+      - component_id
+      - implementation_element_id
+      - outcome_candidate_or_decision
+      expected_outcomes:
+      - one_observation_for_each_executed_pass_in_composition_order
+      - observation_does_not_mutate_authoritative_world_state
+      scenario_ids:
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-001
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-002
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-003
+    - id: specification_core_candidate_selection
+      event: specification_core_candidate_selection
+      boundary: final_route_candidate_selection_or_aggregation
+      attributes:
+      - operation_correlation_key
+      - ordered_candidate_references
+      - selection_or_aggregation_decision
+      expected_outcomes:
+      - selection_or_aggregation_observation_follows_executed_pass_observations
+      - decision_is_associated_with_the_same_operation
+      scenario_ids:
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-001
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-002
+    - id: route_planning_final_result
+      event: route_planning_final_result
+      boundary: route_planning_operation_completion
+      attributes:
+      - operation_correlation_key
+      - result_kind_selected_route_or_no_path
+      - selected_candidate_reference_when_present
+      expected_outcomes:
+      - final_result_observation_follows_candidate_selection_observation
+      - no_path_is_reported_when_no_candidate_is_selected
+      scenario_ids:
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-001
+      - ZEU-ROAD-STRATEGY-OBSERVABILITY-002
+    identity_distinction:
+      component_id: identifies_replaceable_strategy_component_in_composition
+      implementation_element_id: identifies_concrete_implementation_element_executing_component
+      same_identity_domain: false
+    ordering:
+      correlation_key: operation_correlation_key
+      order: executed_passes_then_specification_core_candidate_selection_then_final_result
+      sink_delivery_preserves_order: true
+    non_interference:
+    - enabling_or_disabling_observation_does_not_change_route_result
+    - enabling_or_disabling_observation_does_not_change_authoritative_world_state
+    - enabling_or_disabling_observation_does_not_change_save_replay_comparisons
+    - missing_diagnostic_sink_is_supported
+    - bounded_ephemeral_sink_reports_dropped_events_without_changing_route_result_world_state_or_save_replay_comparisons
+    sink:
+      dependency_direction: route_composition_depends_on_observation_sink_abstraction_injected_from_outside
+      storage: bounded_ephemeral
+      absence_supported: true
+      overflow: report_dropped_events_without_blocking_or_changing_route_operation
+    excluded_attributes:
+    - map_coordinates
+    - user_identifiers
+    - wall_clock_timings
+    - durations
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-27T00:00:00Z'
+  notes: Defines the reusable strategy composition contract delegated by ZEU-SPEC-0015; it does not prescribe
+    road-specific strategy policy or implement runtime behavior. Commit 09a8455e03e3047c19a3f6f33a69ba14ac3c084e
+    is prior Zeusus implementation and was not generated by this specification; later spec adoption cannot
+    retroactively claim that implementation or its tests as spec-generated evidence.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260928T192434Z-ZEU-SPEC-0016-94874675
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner approved observability candidate SHA-256 fcfab7e9f93c96c00e57e7f71bf7c9d4d5ad1e97b1c8173f313260be002f405b
+last_gate_at: '2026-09-29T07:06:25.269819+00:00'

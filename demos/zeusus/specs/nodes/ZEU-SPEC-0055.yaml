@@ -1,0 +1,98 @@
+id: ZEU-SPEC-0055
+title: Beautify existing streets and place road trim
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T06:37:14Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0003
+- ZEU-SPEC-0015
+- ZEU-SPEC-0017
+- ZEU-SPEC-0029
+- ZEU-SPEC-0052
+depends_on:
+- ZEU-SPEC-0053
+- ZEU-SPEC-0054
+inputs:
+- docs/evidence/city-beautification-specgraph.md
+outputs:
+- specs/nodes/ZEU-SPEC-0055.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0055.yaml
+prompt: Specify how nearby appeal beautifies existing streets and how a player explicitly adds decorative
+  road trim.
+acceptance:
+- An eligible street changes its default presentation when its appeal crosses the configured threshold.
+- A player can add or remove one catalog-defined trim on a supported road cell.
+- Road demolition clears its trim in the same city command and current data round trips.
+- The city provides stable appearance facts independently of rendering and road topology changes.
+acceptance_evidence:
+- criterion: An eligible street changes its default presentation when its appeal crosses the configured
+    threshold.
+  evidence: ZEU-STREET-001 and ZEU-STREET-SCN-001 define the planned headless acceptance check.
+- criterion: A player can add or remove one catalog-defined trim on a supported road cell.
+  evidence: ZEU-STREET-002 and ZEU-STREET-SCN-002 define the planned headless acceptance check.
+- criterion: Road demolition clears its trim in the same city command and current data round trips.
+  evidence: ZEU-STREET-003 and ZEU-STREET-SCN-003 define the planned headless acceptance check.
+- criterion: The city provides stable appearance facts independently of rendering and road topology changes.
+  evidence: ZEU-STREET-004 and ZEU-STREET-SCN-004 define the planned headless acceptance check.
+specification:
+  status_note: Proposed product contract for owner review. Scenarios describe future tests.
+  rules:
+    ZEU-STREET-001: Ordinary land-road cells expose a default or beautified appearance based on the last
+      complete appeal result for that city, compared with a threshold from the city rules. A cell at or
+      above the threshold is beautified. The classification can revert as appeal falls. The existing road's
+      identity, connectivity, traversal and cost are preserved by automatic beautification.
+    ZEU-STREET-002: The first attached decoration is paving trim such as a stone border. It has a stable
+      content key, an applicability rule and a quoted cost. A valid confirmation attaches it to a current
+      ordinary land-road cell without occupying neighboring land. A cell allows one trim. Adding trim
+      to an empty cell, bridge deck, agora mosaic or already trimmed cell is rejected without charge.
+      Removing trim leaves the host road intact. Trim in this first slice does not contribute additional
+      appeal.
+    ZEU-STREET-003: Removing the host road removes its attached trim within the same committed road action.
+      A stale trim command against a removed host cannot affect a replacement road. Save and replay preserve
+      authored trim on the correct road. Older compatible cities begin without new trim records.
+    ZEU-STREET-004: The street read model exposes the road cell, ordinary-road connections, automatic
+      appearance class and any chosen trim. A renderer maps these facts to available assets, including
+      rotated joins and border motifs. Changes to atlas packing or renderer cannot alter the city state.
+      Landscape footpaths, distinct road grades and Avenue service relay require their own rules.
+  bdd_scenarios:
+  - id: ZEU-STREET-SCN-001
+    scenario: Beautification follows appeal without changing the route
+    steps:
+    - Given an ordinary road cell one appeal point below a test threshold and a working route across that
+      cell
+    - When the committed decoration raises the cell to the threshold and its matching appeal result is
+      published
+    - Then the cell is classified as beautified and the same route remains usable
+    - When the contribution is removed and the matching appeal result is published
+    - Then the default appearance returns without rebuilding the road
+  - id: ZEU-STREET-SCN-002
+    scenario: Validate and remove attached road trim
+    steps:
+    - Given an untrimmed ordinary land road, a bridge and enough drachmas
+    - When the player tries to place trim on the bridge
+    - Then the attempt is rejected and costs nothing
+    - When the player places trim on the land road and then removes it
+    - Then only the accepted placement is charged and the road remains traversable throughout
+  - id: ZEU-STREET-SCN-003
+    scenario: Remove trim with its host road
+    steps:
+    - Given a saved road with an attached trim and an outstanding previously assessed trim command
+    - When the road is loaded and demolished and a new road is built at the same cell
+    - Then the replacement has no inherited trim
+    - And the outstanding command is rejected without changing the new road
+  - id: ZEU-STREET-SCN-004
+    scenario: Provide shared street facts for a connected turn
+    steps:
+    - Given a beautified trimmed road corner with two connected neighboring cells
+    - When the street read model is inspected without a renderer
+    - Then it reports the same appearance class, trim key and two joins consumed by the renderer
+    - And changing atlas tile order leaves those facts unchanged
+  source_provenance:
+    decision: Adapted appeal-driven beautification. Player-placed trim is a proposed original Zeusus rule.
+      The numerical threshold is a balance choice.
+    source: eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0. eRoad::getTexture chooses ordinary
+      versus pretty road from appeal on dry ground. eAvenue has separate textures and an adjacent-building
+      service relay. The latter is outside the immediate decoration proposal.

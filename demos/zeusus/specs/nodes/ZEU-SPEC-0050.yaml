@@ -1,0 +1,131 @@
+id: ZEU-SPEC-0050
+title: Free camera touch orbit around the visible landscape
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-12T17:39:00Z'
+updated_at: '2026-12-12T17:46:00Z'
+relates_to:
+- ZEU-SPEC-0025
+- ZEU-SPEC-0030
+inputs:
+- docs/adr/0003-switchable-renderer-camera-modes.md
+- specs/nodes/ZEU-SPEC-0025.yaml
+- specs/nodes/ZEU-SPEC-0030.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0050.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0050.yaml
+prompt: Keep the landscape under the centre of the touch viewport in view during rotation while preserving
+  the existing pinch response verified by the owner on Air.
+acceptance:
+- A touch orbit keeps the initial centre surface point centred through yaw and tilt.
+- Standalone pinch retains its current sensitivity, timing and zoom limits.
+- Cancelled or superseded gestures leave no stale movement in the next view.
+- Rotation does not accidentally pan the map or take over road editing.
+acceptance_evidence:
+- criterion: A touch orbit keeps the initial centre surface point centred through yaw and tilt.
+  evidence: ZEU-TOUCH-CAMERA-001 and ZEU-TOUCH-CAMERA-SCN-001.
+- criterion: Standalone pinch retains its current sensitivity, timing and zoom limits.
+  evidence: ZEU-TOUCH-CAMERA-002 and ZEU-TOUCH-CAMERA-SCN-002.
+- criterion: Cancelled or superseded gestures leave no stale movement in the next view.
+  evidence: ZEU-TOUCH-CAMERA-003 and ZEU-TOUCH-CAMERA-SCN-003.
+- criterion: Rotation does not accidentally pan the map or take over road editing.
+  evidence: ZEU-TOUCH-CAMERA-004 and ZEU-TOUCH-CAMERA-SCN-004.
+specification:
+  scope:
+    in:
+    - Touch input in free perspective and in the authored orthographic Cypress Cove view.
+    out:
+    - Legacy isometric projection, keyboard and pointer response, simulation state and picking policy.
+  rules:
+    ZEU-TOUCH-CAMERA-001: For a one-finger orbit or two-finger twist, capture the terrain or water point
+      on the centre ray of the receiving ARView at gesture start. Keep that point at the centre within
+      one logical point while the orbit changes yaw or elevation, including after panning. Keep the existing
+      focus on a miss. Starting a gesture must preserve the current view.
+    ZEU-TOUCH-CAMERA-002: Preserve the existing immediate pinch response and camera-specific bounds. Within
+      those bounds a magnification of 1.25 followed by 0.8 restores the original zoom.
+    ZEU-TOUCH-CAMERA-003: A cancelled gesture, preset or mode switch clears obsolete motion. The next
+      gesture starts at the displayed pose. Legacy rotation stays disabled and its existing zoom policy
+      is preserved.
+    ZEU-TOUCH-CAMERA-004: While direct touch is twisting, suppress competing pan translation. Discard
+      accumulated translation before resuming. Keep standalone two-finger pan and one-finger road input
+      available.
+  bdd_scenarios:
+  - id: ZEU-TOUCH-CAMERA-SCN-001
+    scenario: Inspect a panned slope or shoreline
+    steps:
+    - Given a free camera panned to a surface at a height different from the old focus
+    - When the player orbits by touch or twists two fingers away from the viewport centre
+    - Then the original centre hit stays within one logical point of the viewport centre
+    - And a missed ray retains the existing focus
+  - id: ZEU-TOUCH-CAMERA-SCN-002
+    scenario: Preserve the existing standalone pinch
+    steps:
+    - Given a free view at a known zoom
+    - When a standalone pinch supplies a magnification of 1.25 within the camera limits
+    - Then the relative magnification is immediately 1.25
+    - And a subsequent factor of 0.8 restores the starting zoom
+  - id: ZEU-TOUCH-CAMERA-SCN-003
+    scenario: Leave a gesture and reframe
+    steps:
+    - Given a free camera with an active touch gesture
+    - When the gesture is cancelled or a camera preset or mode is selected
+    - Then the abandoned gesture no longer moves the camera
+    - And a fresh gesture starts from the displayed view
+    - And the legacy view retains its fixed orientation and zoom policy
+  - id: ZEU-TOUCH-CAMERA-SCN-004
+    scenario: Separate twist from map translation
+    steps:
+    - Given a map that allows a two-finger pan
+    - When the recognizers also report translation during a twist
+    - Then the translation does not move the view or accumulate for later application
+    - And a separate pan still works
+    - And a road stroke retains its existing one-finger gesture
+  observability:
+    non_interference:
+    - Inspect the camera in renderer tests. No touch state is serialized or used in gameplay commands.
+    excluded_attributes:
+    - rawTouchHistory
+    obligations:
+    - id: touch_camera_orbit
+      event: renderer orbit sample
+      boundary: After a direct orbit or rotation update
+      attributes:
+      - cameraMode
+      - centreError
+      - orientation
+      expected_outcomes:
+      - The initial centre point stays centred at the new orientation.
+      scenario_ids:
+      - ZEU-TOUCH-CAMERA-SCN-001
+    - id: touch_camera_pinch
+      event: renderer zoom sample
+      boundary: Immediately after a pinch update
+      attributes:
+      - magnification
+      - initialMagnification
+      expected_outcomes:
+      - The displayed magnification follows the existing pinch scaling within bounds.
+      scenario_ids:
+      - ZEU-TOUCH-CAMERA-SCN-002
+    - id: touch_camera_ownership
+      event: renderer gesture transition
+      boundary: At input handoff, cancellation or camera change
+      attributes:
+      - cameraMode
+      - gestureOwner
+      - pose
+      expected_outcomes:
+      - Previous input does not carry into a new camera or gesture.
+      - Only the intended gesture changes the view.
+      scenario_ids:
+      - ZEU-TOUCH-CAMERA-SCN-003
+      - ZEU-TOUCH-CAMERA-SCN-004
+  source_provenance:
+    decision: Original Zeusus camera correction requested on 12 December 2026. After testing build 41d8686
+      on Air the owner confirmed the current pinch response and narrowed the change to rotation. The one-point
+      tolerance is an engineering choice.
+    comparison: eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL v3, widgets/egamewidget.cpp eGameWidget::mouseWheelEvent
+      and setTileSize provide discrete wheel scaling around the widget centre. No matching touch orbit
+      or pinch smoothing was found. Original game parity is unverified.

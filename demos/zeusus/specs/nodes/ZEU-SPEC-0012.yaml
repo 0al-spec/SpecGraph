@@ -1,0 +1,147 @@
+id: ZEU-SPEC-0012
+title: Road Route-View Cell Classification
+kind: spec
+created_at: '2026-09-26T17:14:00Z'
+updated_at: '2026-09-26T17:14:00Z'
+status: specified
+maturity: 0.3
+refines:
+- ZEU-SPEC-0009
+inputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+- specs/nodes/ZEU-SPEC-0011.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0012.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0012.yaml
+acceptance:
+- One route calculation consumes one immutable route-view snapshot; changing the world creates a new snapshot
+  and does not mutate the snapshot already being searched.
+- Road-buildable empty cells are traversable placement candidates. Existing road cells are traversable
+  route connectors, while their conversion into placement leaves is governed by ZEU-SPEC-0013.
+- Other occupied intermediate cells and terrain that does not permit ordinary road placement are blocked.
+  ZEU-SPEC-0011 may bypass occupancy rejection for the terminal target only; it never bypasses terrain
+  classification. A non-complementary occupied terminal target is rejected as a preview by ZEU-SPEC-0010.
+- Ordinary road routing excludes water. Bridges and ferries are separate construction workflows and are
+  never generated implicitly by road routing; this is a Zeusus design rule, not a claim about original
+  Zeus.
+acceptance_evidence:
+- criterion: One route calculation consumes one immutable route-view snapshot; changing the world creates
+    a new snapshot and does not mutate the snapshot already being searched.
+  evidence: specification.snapshot_contract defines one immutable input snapshot per calculation and requires
+    a new classification snapshot after relevant world changes.
+- criterion: Road-buildable empty cells are traversable placement candidates. Existing road cells are
+    traversable route connectors, while their conversion into placement leaves is governed by ZEU-SPEC-0013.
+  evidence: specification.cell_classes distinguishes empty buildable candidates from existing-road connectors
+    and delegates leaf emission to ZEU-SPEC-0013.
+- criterion: Other occupied intermediate cells and terrain that does not permit ordinary road placement
+    are blocked. ZEU-SPEC-0011 may bypass occupancy rejection for the terminal target only; it never bypasses
+    terrain classification. A non-complementary occupied terminal target is rejected as a preview by ZEU-SPEC-0010.
+  evidence: specification.blocking_rules blocks intermediate occupants and non-buildable terrain while
+    limiting the terminal exception to occupancy and pointing preview invalidation to ZEU-SPEC-0010.
+- criterion: Ordinary road routing excludes water. Bridges and ferries are separate construction workflows
+    and are never generated implicitly by road routing; this is a Zeusus design rule, not a claim about
+    original Zeus.
+  evidence: specification.water_and_crossings excludes water from this route view and requires separately
+    submitted crossing construction.
+prompt: Define only the immutable route-view snapshot and cell classifications consumed by ZEU-SPEC-0011.
+  Distinguish road-buildable empty candidates, existing-road connectors, blocked intermediate occupants,
+  non-buildable terrain and the occupancy-only terminal exception. Ordinary road routes exclude water;
+  crossings require a separate construction workflow. Keep ghost validity in ZEU-SPEC-0010, leaf mapping
+  in ZEU-SPEC-0013, placement eligibility in ZEU-SPEC-0005, and root atomicity in ZEU-SPEC-0003. Treat
+  eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement
+  runtime code.
+specification:
+  objective: Classify cells in the immutable route-view snapshot used for obstacle-aware road routing.
+  scope:
+    in:
+    - Snapshot inputs and per-cell route classifications for ordinary road routing.
+    - Distinction between an empty placement candidate and an existing-road traversal connector.
+    - Ordinary-road water exclusion and separate crossing workflows.
+    out:
+    - Path search and occupied-target endpoint handling defined by ZEU-SPEC-0011.
+    - Ghost preview invalidation defined by ZEU-SPEC-0010.
+    - Route-to-command leaf mapping defined by ZEU-SPEC-0013.
+    - Complete-footprint eligibility and composite atomicity defined by ZEU-SPEC-0005 and ZEU-SPEC-0003.
+  snapshot_contract:
+    immutable_for_one_route_calculation: true
+    relevant_world_change_requires_new_snapshot: true
+    snapshot_mutates_world: false
+  cell_classes:
+    road_buildable_and_empty: traversable_placement_candidate
+    existing_road: traversable_route_connector
+    other_occupied_intermediate_cell: blocked
+    non_road_buildable_terrain: blocked
+    occupied_terminal_target: occupancy_exception_only_under_ZEU-SPEC-0011_then_non_complementary_preview_invalid_under_ZEU-SPEC-0010
+    terminal_exception_bypasses_terrain: false
+  blocking_rules:
+    intermediate_occupants_are_blocked: true
+    non_buildable_terrain_is_blocked: true
+    classification_grants_placement_eligibility: false
+  water_and_crossings:
+    ordinary_road_over_water: blocked
+    bridge_or_ferry_generated_by_road_route: false
+    crossing_workflow: separate_construction_command
+    existing_bridge_traversal: open
+  bdd_scenarios:
+  - id: ZEU-ROAD-VIEW-001
+    scenario: Classify buildable empty cells as route candidates
+    steps:
+    - Given a route-view snapshot contains an empty cell on road-buildable terrain
+    - When that cell is classified for ordinary road routing
+    - Then it is a traversable placement candidate
+    - And the classification does not mutate the world or grant placement eligibility
+  - id: ZEU-ROAD-VIEW-002
+    scenario: Traverse existing roads as connectors
+    steps:
+    - Given an existing road cell lies between the route start and target
+    - When the route-view snapshot classifies that cell
+    - Then the cell is a traversable route connector
+    - And whether it emits a placement leaf is decided by ZEU-SPEC-0013
+  - id: ZEU-ROAD-VIEW-003
+    scenario: Block occupied intermediate cells and water
+    steps:
+    - Given a route-view snapshot contains an occupied intermediate cell and a water cell
+    - When ordinary road route candidates are classified
+    - Then both cells are blocked for ordinary road traversal
+    - And the route does not generate a bridge or ferry
+  - id: ZEU-ROAD-VIEW-004
+    scenario: Keep one calculation on one snapshot
+    steps:
+    - Given a route calculation has captured an immutable route-view snapshot
+    - When relevant world occupancy changes before a later calculation
+    - Then the active calculation retains its original snapshot
+    - And the later calculation uses a newly captured snapshot
+  - id: ZEU-ROAD-VIEW-005
+    scenario: Keep blocked terrain blocked at an occupied terminal target
+    steps:
+    - Given a route-view snapshot classifies an in-bounds target as water or other non-road-buildable
+      terrain
+    - And the target is occupied
+    - When the terminal occupancy exception from ZEU-SPEC-0011 is considered
+    - Then the target remains blocked because terrain admissibility is independent of occupancy
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0-or-later
+    authority: comparative_provenance_only
+    observations:
+    - widgets/egamewidget.cpp:1264-1285 roadPath checks buildable terrain and underBuildingType road-or-empty
+      before path search. This does not establish independent actor occupancy handling; Zeusus terrain
+      and occupancy classifications are explicit product rules.
+    - engine/eterrain.h:43-44 excludes water from ordinary buildable terrain.
+    - widgets/egamewidgetbuild.cpp:791-812 exposes bridge construction as a separate build mode; no ferry
+      precedent was found in this checkout.
+    policy_authority: does_not_establish_Zeusus_policy_or_original_Zeus_compatibility
+    copied_source_or_assets: false
+  authority_and_evidence:
+    authority_class: authored_candidate
+    implementation_evidence: absent
+    route_view_policy_owner: road_stroke_input_configuration
+    placement_eligibility_authority: ZEU-SPEC-0005
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-26T17:14:00Z'
+  notes: Separates route-view classification from path search and placement preflight; eZeus is comparative
+    provenance only.

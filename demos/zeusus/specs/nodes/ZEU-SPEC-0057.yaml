@@ -1,0 +1,82 @@
+id: ZEU-SPEC-0057
+title: Relay Agora provision through an Avenue
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T07:21:30Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0038
+- ZEU-SPEC-0055
+depends_on:
+- ZEU-SPEC-0056
+inputs:
+- docs/evidence/ezeus-beautification-source-trace.md
+outputs:
+- specs/nodes/ZEU-SPEC-0057.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0057.yaml
+prompt: Propose an opt-in Agora goods relay through a placed Avenue with deterministic stock accounting.
+acceptance:
+- Only an eligible Agora delivery can initiate an Avenue relay.
+- The relay reaches eligible nearby houses once per delivery and never chains through Avenues.
+- The source is charged only for accepted quantities.
+- Ordinary service and the current demo rules remain independently testable.
+acceptance_evidence:
+- criterion: Only an eligible Agora delivery can initiate an Avenue relay.
+  evidence: ZEU-AVENUE-RELAY-001 and ZEU-AVENUE-RELAY-SCN-001 define the planned headless check.
+- criterion: The relay reaches eligible nearby houses once per delivery and never chains through Avenues.
+  evidence: ZEU-AVENUE-RELAY-002 and ZEU-AVENUE-RELAY-SCN-002 define the planned headless check.
+- criterion: The source is charged only for accepted quantities.
+  evidence: ZEU-AVENUE-RELAY-003 and ZEU-AVENUE-RELAY-SCN-003 define the planned headless check.
+- criterion: Ordinary service and the current demo rules remain independently testable.
+  evidence: ZEU-AVENUE-RELAY-004 and ZEU-AVENUE-RELAY-SCN-004 define the planned headless check.
+specification:
+  status_note: Proposed product contract for owner review. Scenarios describe future tests.
+  rules:
+    ZEU-AVENUE-RELAY-001: A relay begins when a stocked peddler with a valid source Agora reaches an eligible
+      Avenue through the normal service action. The ordinary housing service path continues to apply.
+      The Avenue is a relay endpoint for this action; it does not stock, produce or subscribe to goods.
+    ZEU-AVENUE-RELAY-002: The relay considers accepting houses whose footprint includes at least one cell
+      in the Avenue's 3 by 3 neighborhood. Deduplicate by house identity, visit in ascending stable entity
+      order and apply ordinary house acceptance for the offered good. Adjacent Avenues, nonhousing buildings,
+      vacant houses and houses outside the neighborhood cannot receive this relay.
+    ZEU-AVENUE-RELAY-003: Relay the offered units through the existing Agora stock transaction. The total
+      accepted cannot exceed the available offer. Unaccepted goods remain at the source. A missing Agora
+      association, absent stock, an invalidated relay or zero eligible demand leaves inventory and city
+      state unchanged.
+    ZEU-AVENUE-RELAY-004: The service extension applies only where its adopted catalog and rules support
+      Avenues. Existing direct Agora delivery remains available with the same eligibility. Historical
+      replays use recorded service policy; a compatible city with no Avenues keeps its existing routing
+      and service behavior.
+  bdd_scenarios:
+  - id: ZEU-AVENUE-RELAY-SCN-001
+    scenario: Supply a house through an eligible Avenue
+    steps:
+    - Given a staffed Agora, a peddler with a valid service action, available food and an eligible house
+      beside an Avenue
+    - When the peddler serves the Avenue
+    - Then the house receives the accepted quantity and Agora stock falls by exactly that quantity
+  - id: ZEU-AVENUE-RELAY-SCN-002
+    scenario: Distinct endpoints and no chaining
+    steps:
+    - Given an Avenue with one multi-cell house in its neighborhood and a neighboring Avenue with a second
+      house outside the first neighborhood
+    - When a single relay runs from the first Avenue
+    - Then the first house is visited once and the second house receives no goods from this relay
+  - id: ZEU-AVENUE-RELAY-SCN-003
+    scenario: Handle a stale or empty relay
+    steps:
+    - Given a peddler whose Avenue target was demolished or whose offer is now empty
+    - When service execution revalidates the request
+    - Then no stock is debited and no house inventory changes
+  - id: ZEU-AVENUE-RELAY-SCN-004
+    scenario: Keep historical direct service
+    steps:
+    - Given a compatible pre-Avenue Agora replay that supplies a house directly
+    - When it runs under its historical service policy
+    - Then its direct delivery and stock outcomes are reproduced
+  source_provenance:
+    comparison: Adapted from eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0. ePeddler::provideToBuilding
+      calls eAgoraBase::agoraProvide, which supplies Avenue targets. eAvenue::provide forwards to buildings
+      within 3 by 3 and skips Avenues. Zeusus proposes house-only recipients and stable one-visit ordering.

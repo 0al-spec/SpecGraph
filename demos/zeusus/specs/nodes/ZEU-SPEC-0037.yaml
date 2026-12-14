@@ -1,0 +1,156 @@
+id: ZEU-SPEC-0037
+title: Granary Footprint and Civic Asset Orientation
+kind: spec
+created_at: '2026-11-28T22:30:00Z'
+updated_at: '2026-11-29T06:46:00Z'
+status: specified
+maturity: 0.5
+relates_to:
+- ZEU-SPEC-0035
+inputs:
+- docs/evidence/civic-lot-layout.md
+outputs:
+- specs/nodes/ZEU-SPEC-0037.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0037.yaml
+acceptance:
+- Granaries occupy a grid-aligned 4 by 4 footprint with unchanged economic capabilities.
+- Historical 3 by 3 catalogs and retired migration markers are rejected, without compatibility conversion.
+- Current 4 by 4 commands, save restoration and replay reproduce the same world.
+- The enlarged granary has two wall-parallel stairs and two eight-column wings separated by an entrance.
+- The whole granary site reuses fountain paving and its two cypresses reuse landscape resources.
+- Tax office and granary retain ten-degree authored yaw; the fountain monument retains forty-five-degree
+  yaw.
+- Fountain variant C's tower touches the rear edge of the basin and its stream reaches the basin center.
+acceptance_evidence:
+- criterion: Granaries occupy a grid-aligned 4 by 4 footprint with unchanged economic capabilities.
+  evidence: ZEU-GRANARY-SCN-001; see docs/evidence/civic-lot-layout.md for executed evidence.
+- criterion: Historical 3 by 3 catalogs and retired migration markers are rejected, without compatibility
+    conversion.
+  evidence: ZEU-GRANARY-SCN-002 and ZEU-GRANARY-SCN-004; see docs/evidence/civic-lot-layout.md for executed
+    evidence.
+- criterion: Current 4 by 4 commands, save restoration and replay reproduce the same world.
+  evidence: ZEU-GRANARY-SCN-003; see docs/evidence/civic-lot-layout.md for executed evidence.
+- criterion: The enlarged granary has two wall-parallel stairs and two eight-column wings separated by
+    an entrance.
+  evidence: ZEU-CIVIC-SCN-003; see docs/evidence/civic-lot-layout.md for executed evidence.
+- criterion: The whole granary site reuses fountain paving and its two cypresses reuse landscape resources.
+  evidence: ZEU-CIVIC-SCN-004; see docs/evidence/civic-lot-layout.md for executed evidence.
+- criterion: Tax office and granary retain ten-degree authored yaw; the fountain monument retains forty-five-degree
+    yaw.
+  evidence: ZEU-CIVIC-SCN-001 and ZEU-CIVIC-SCN-002; see docs/evidence/civic-lot-layout.md for executed
+    evidence.
+- criterion: Fountain variant C's tower touches the rear edge of the basin and its stream reaches the
+    basin center.
+  evidence: ZEU-CIVIC-SCN-005; see docs/evidence/civic-lot-layout.md for verification status.
+prompt: Match the owner-provided civic composition; the owner explicitly retires old granary compatibility.
+specification:
+  deferred_followups:
+    save_compatibility:
+      status: Outline only; implementation explicitly deferred by the owner on 2026-11-29.
+      provenance: Zeusus proposal recorded after the owner's request to capture the direction in specs
+        without code changes.
+      direction:
+      - Replace whole-catalog equality with an explicit, versioned compatibility policy.
+      - Visual changes, renaming and adding content should preserve existing cities when their saved state
+        remains valid.
+      - Structural changes such as footprints, storage capacity or state layout need an explicit migration
+        or a precise incompatibility reason.
+      - Keep state-integrity checks; removing catalog equality alone is not a compatibility solution.
+      open_questions:
+      - How balance changes apply to existing cities, and how historical replay semantics are preserved.
+      - Supported version range, migration steps and rollback or backup behavior.
+      scope: This outline does not amend current loading rules, restore retired 3 by 3 granary compatibility,
+        or claim implemented migrations.
+  objective: Keep grid placement independent of authored civic architecture and reuse existing materials
+    and vegetation.
+  rules:
+    ZEU-CIVIC-005: Variant C places the front wall of its tower against the outer rear rim of its basin.
+      Its spout and bird follow the tower, and the stream reaches the center of the water surface for
+      each supported spout. Other fountain variants retain their existing layout.
+    ZEU-GRANARY-001: Granary placements use 4 by 4 cells. All other definition properties remain unchanged.
+    ZEU-GRANARY-002: Save restoration rejects historical 3 by 3 catalogs and a non-null retired legacyGranaryCommandLimit
+      marker. No per-entity footprint override or migration is supported. Other catalog mismatches remain
+      errors. Rejection does not edit the supplied save file.
+    ZEU-GRANARY-003: Current commands use the current 4 by 4 definition, including composite roots. Save
+      restoration and replay reproduce the same world. Historical replay catalogs and retired migration
+      markers are rejected, rather than reinterpreted.
+    ZEU-CIVIC-001: Tax office and granary architecture retain positive ten-degree Blender Z yaw. Ground
+      stays grid-aligned. Tax office scale is unchanged. Granary architecture is uniformly enlarged 1.28
+      times about the platform height 0.09; its lot remains 4 by 4 with at least 0.05 clearance from the
+      lot edge. Runtime does not fit the model to historical smaller lots.
+    ZEU-CIVIC-002: The fountain monument rotates positive forty-five degrees about its lot center in Y-up
+      game coordinates. Its base steps, basin, rear wall or tower, roof, spout, stream and attached ornaments
+      rotate together. Plaza paving, ground decals and perimeter decorations retain their original positions
+      and orientations. Component scales and heights remain unchanged except the stream reach in variant
+      C. All three variants and placement previews use the same recipe; the logical footprint remains
+      2 by 2.
+    ZEU-CIVIC-003: The granary has two stair flights along the front storage wall, rising from opposite
+      sides toward a shared central landing. A solid stone pier fills the gap beneath that landing. The
+      colonnade has eight columns per wing, sixteen total. A central entrance remains uncovered; each
+      wing turns outward at that entrance with a supporting column.
+    ZEU-CIVIC-004: Ground, courtyard and entrance platform use the existing fountain ZH_Paving image,
+      projected consistently in final world XY at 1.2 cells per repeat. The two authored cypress anchors
+      use Terrain_Card_Pawcypress_A through the landscape renderer's shared mesh and texture caches, double-sided
+      leaf cutouts and canopy shading. Preview cards are excluded from the building USDZ; only anchors
+      are exported. Each tree is 1.6 units before the anchor's 1.28 authored enlargement.
+  bdd_scenarios:
+  - id: ZEU-GRANARY-SCN-001
+    scenario: Storage reserves sixteen cells
+    steps:
+    - Given the current catalog and an empty flat site
+    - When a granary is built
+    - Then all sixteen cells are occupied and a road on the fourth row is rejected
+  - id: ZEU-GRANARY-SCN-002
+    scenario: Retired layouts are explicitly unsupported
+    steps:
+    - Given a historical 3 by 3 catalog or a non-null retired migration marker
+    - When the save is restored or its historical replay is requested
+    - Then a catalog or corrupt-state error is reported without migration
+  - id: ZEU-GRANARY-SCN-003
+    scenario: Current composite placement survives restoration and replay
+    steps:
+    - Given a current catalog and a composite granary and neighboring road placement
+    - When commands apply and the city is saved, restored and replayed
+    - Then the same world and four by four footprint result
+  - id: ZEU-GRANARY-SCN-004
+    scenario: Other catalog differences are rejected
+    steps:
+    - Given a save and a catalog with changed granary cost
+    - When restoration is requested
+    - Then the catalog mismatch is reported
+  - id: ZEU-CIVIC-SCN-001
+    scenario: Enlarged architecture remains within the grid-aligned lot
+    steps:
+    - Given the granary source and its ten-degree authored yaw
+    - When the architecture is enlarged uniformly by 1.28
+    - Then the platform remains four by four and the architecture stays inside its clearance
+  - id: ZEU-CIVIC-SCN-002
+    scenario: Fountain monument faces diagonally within its fixed plaza
+    steps:
+    - Given any fountain variant on a two by two lot
+    - When its component recipe is assembled
+    - Then the monument and water stream rotate forty-five degrees together
+    - And scales, heights, paving and perimeter decoration placement remain unchanged
+  - id: ZEU-CIVIC-SCN-003
+    scenario: Split colonnade and paired wall stairs
+    steps:
+    - Given the remodeled granary source
+    - When its structure and entrance are inspected
+    - Then each wing has eight columns and an outward entrance return
+    - And two stairs rise along the wall toward the common landing
+    - And the central entrance has no roof or column blocking it
+  - id: ZEU-CIVIC-SCN-004
+    scenario: Reused paving and landscape cypresses
+    steps:
+    - Given the loaded building model and landscape kit
+    - When the granary template is installed and cloned into a city or placement preview
+    - Then both authored anchors contain the landscape cypress with leaf transparency
+    - And all site surfaces share the fountain paving image and aligned world-space texture scale
+  - id: ZEU-CIVIC-SCN-005
+    scenario: Fountain tower meets the basin rim while the jet reaches the center
+    steps:
+    - Given a variant C fountain with either of its spouts
+    - When its monument is assembled and rotated
+    - Then the tower wall touches the rear outer basin rim
+    - And the stream ends at the center of the water surface

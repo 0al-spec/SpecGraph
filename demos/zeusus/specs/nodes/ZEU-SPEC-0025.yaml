@@ -1,0 +1,259 @@
+id: ZEU-SPEC-0025
+title: Close Zoom for the Legacy Isometric Camera
+kind: spec
+created_at: '2026-10-03T22:21:00Z'
+updated_at: '2026-10-05T04:52:21Z'
+status: frozen
+maturity: 1.0
+inputs:
+- .specgraph/legacy-camera-zoom-intent.md
+- docs/adr/0003-switchable-renderer-camera-modes.md
+- docs/evidence/camera-modes.md
+outputs:
+- specs/nodes/ZEU-SPEC-0025.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0025.yaml
+acceptance:
+- The legacy isometric camera permits a close view with at least four times the linear magnification of
+  its default orthographic scale at the nominal reference profile, while keeping a finite clamped scale;
+  52 and 13 are nominal reference-profile scales rather than fixed raw vertical scales for every viewport.
+- Zoom preserves the accepted orthographic2:1 projection profile, fixed map azimuth of 45 degrees, elevation
+  of 30 degrees, and map-axis alignment; rotation remains disabled.
+- Camera zoom changes only renderer presentation state; it does not change authoritative world state,
+  cell identity, command coordinates, save data, or simulation/replay determinism.
+- Free-perspective camera zoom and direct map-cell picking continue to work independently of legacy zoom
+  bounds.
+- At equal logical zoom, projected adjacent-cell vectors in receiving ARView logical points have lengths
+  within 1 percent across portrait, landscape, and viewport resize after layout settles; focus and logical
+  zoom survive round trips, all configured bounds remain reachable, zero-size layout cannot corrupt zoom
+  state, and picking resolves through the receiving projection.
+acceptance_evidence:
+- criterion: The legacy isometric camera permits a close view with at least four times the linear magnification
+    of its default orthographic scale at the nominal reference profile, while keeping a finite clamped
+    scale; 52 and 13 are nominal reference-profile scales rather than fixed raw vertical scales for every
+    viewport.
+  evidence: specification.zoom_contract sets default_orthographic_scale to 52 and requires minimum_scale
+    to be positive and no greater than 0.25 times that default (13), which yields at least four-times
+    linear magnification; finite_clamped_bounds and min_scale_less_than_max_scale keep the permitted scale
+    range finite and ordered.
+- criterion: Zoom preserves the accepted orthographic2:1 projection profile, fixed map azimuth of 45 degrees,
+    elevation of 30 degrees, and map-axis alignment; rotation remains disabled.
+  evidence: specification.projection_invariants fixes projection to orthographic, azimuth_degrees to 45,
+    elevation_degrees to 30, and profile to orthographic2:1; zoom-induced projection/pose changes are
+    disallowed and rotation_enabled is false.
+- criterion: Camera zoom changes only renderer presentation state; it does not change authoritative world
+    state, cell identity, command coordinates, save data, or simulation/replay determinism.
+  evidence: specification.authority_boundary keeps camera state presentation-only and scenario ZEU-CAMERA-ZOOM-003
+    compares world and command behavior before and after zoom.
+- criterion: Free-perspective camera zoom and direct map-cell picking continue to work independently of
+    legacy zoom bounds.
+  evidence: specification.mode_isolation and scenarios ZEU-CAMERA-ZOOM-002 and ZEU-CAMERA-ZOOM-004 preserve
+    free-mode behavior and legacy cell mapping.
+- criterion: At equal logical zoom, projected adjacent-cell vectors in receiving ARView logical points
+    have lengths within 1 percent across portrait, landscape, and viewport resize after layout settles;
+    focus and logical zoom survive round trips, all configured bounds remain reachable, zero-size layout
+    cannot corrupt zoom state, and picking resolves through the receiving projection.
+  evidence: specification.orientation_independent_zoom requires adjacent-cell vector lengths within 1
+    percent in ARView logical points after layout at equal logical zoom, retains focus and logical zoom
+    through round trips, preserves bound reachability and finite state through zero-size layout, and checks
+    picking against the receiving projection in ZEU-CAMERA-ZOOM-005; the pinned static eZeus evidence
+    describes stored tile pixel dimensions selected by zoom state and viewport-derived visible tile ranges,
+    supporting only the comparative viewport-independent magnification principle.
+prompt: Specify only the renderer-owned close-zoom contract for the accepted legacy isometric camera.
+  Require at least four-times linear magnification from its default orthographic scale while preserving
+  orthographic projection, fixed isometric pose, grid alignment, engine/cell identity, and free-perspective
+  behavior. Do not change the camera architecture or claim original-Zeus camera parity.
+specification:
+  objective: Define a bounded closer-zoom capability for legacy isometric inspection without changing
+    camera-mode or engine contracts.
+  zoom_contract:
+    default_orthographic_scale: 52
+    scale_reference: nominal_reference_profile
+    default_and_minimum_are_reference_profile_scales: true
+    minimum_scale_positive: true
+    minimum_scale_at_most_fraction_of_default: 0.25
+    minimum_scale_at_most: 13
+    linear_magnification_at_minimum_at_least: 4
+    finite_clamped_bounds: true
+    min_scale_less_than_max_scale: true
+    owner: renderer_camera_controller
+    input_mapping: implementation_defined_renderer_policy
+  projection_invariants:
+    projection: orthographic
+    profile: orthographic2:1
+    azimuth_degrees: 45
+    elevation_degrees: 30
+    map_axis_alignment: fixed
+    rotation_enabled: false
+    zoom_changes_camera_projection_or_pose: false
+  authority_boundary:
+    owner: renderer_camera_controller
+    serialized_in_world_or_save: false
+    changes_authoritative_state: false
+    changes_cell_coordinates_or_command_identity: false
+    changes_simulation_or_replay_determinism: false
+  mode_isolation:
+    free_perspective_bounds_changed: false
+    camera_mode_switch_changes_world_state: false
+    picking_uses_active_camera_projection: true
+    picking_returns_existing_map_cell_identity: true
+  orientation_independent_zoom:
+    logical_zoom_retained_across_orientation_and_resize: true
+    focus_retained_across_orientation_and_resize: true
+    magnification_measured_in: ARView_logical_points
+    adjacent_cell_projected_vector_length_difference_at_equal_logical_zoom_percent_max: 1
+    compare_after_layout_settles: true
+    visible_extent_may_change: true
+    auto_fit_changes_logical_zoom: false
+    bounds_equally_reachable_across_viewports: true
+    zero_size_layout_corrupts_zoom_state: false
+    picking_uses_receiving_ARView_projection_after_layout: true
+    reference_viewport_height: implementation_defined
+    projection_scale_API: implementation_defined
+  provenance:
+    decision_class: project_authored_renderer_usability
+    original_zeus_camera_behavior_verified: false
+    evidence_sources:
+    - docs/adr/0003-switchable-renderer-camera-modes.md
+    - docs/evidence/camera-modes.md
+  observability:
+    non_interference:
+    - observation_callbacks_are_optional
+    - observation_presence_or_absence_does_not_change_projection_zoom_picking_or_simulation
+    - observation_does_not_mutate_world_state_or_save_data
+    - observation_is_operation_scoped_and_does_not_accumulate_unbounded_per_frame_events
+    - runtime_observations_are_not_a_featurepassport_receipt_or_readiness_grant
+    excluded_attributes:
+    - identity_payload_values
+    - private_asset_bytes
+    - private_asset_paths
+    - user_data
+    - wall_clock_timings
+    obligations:
+    - id: legacy_zoom_policy_evaluated
+      event: Named SpecificationCore decision evaluates legacy zoom policy at input and viewport normalization.
+      boundary: Record the decision and values separately as an opt-in operation observation without transferring
+        camera ownership to SpecificationCore.
+      attributes:
+      - decision_name
+      - input_value
+      - normalized_viewport_dimensions
+      - policy_outcome
+      expected_outcomes:
+      - decision is attributable to the named SpecificationCore policy evaluation
+      - observation values are operation-scoped and opt-in
+      scenario_ids:
+      - ZEU-CAMERA-ZOOM-001
+      - ZEU-CAMERA-ZOOM-002
+      - ZEU-CAMERA-ZOOM-005
+    - id: legacy_viewport_projection_applied
+      event: Renderer applies or defers legacy viewport projection after layout.
+      boundary: Observe logical zoom, viewport dimensions, effective scale, fixed orthographic2:1 profile
+        and 45-degree/30-degree pose, focus, and applied or deferred outcome at the renderer boundary.
+      attributes:
+      - logical_zoom
+      - viewport_dimensions
+      - effective_scale
+      - projection_profile
+      - azimuth_degrees
+      - elevation_degrees
+      - focus
+      - application_outcome
+      expected_outcomes:
+      - settled nonzero layout applies projection at the retained logical zoom and focus
+      - zero-size intermediate layout defers application without corrupting finite zoom state
+      - equal logical zoom preserves adjacent-cell vector lengths within 1 percent in ARView logical points
+      scenario_ids:
+      - ZEU-CAMERA-ZOOM-004
+      - ZEU-CAMERA-ZOOM-005
+    - id: legacy_zoom_fixture_observed
+      event: Test-local legacy zoom fixture records projected cell vectors, known-cell picks, and evidence
+        attachments.
+      boundary: Keep fixture observations local to the test operation and attach screenshot or metadata
+        references plus actual device or simulator identity to the fixture result.
+      attributes:
+      - projected_adjacent_cell_vectors
+      - known_cell_pick_results
+      - screenshot_attachment_reference
+      - metadata_attachment_reference
+      - actual_device_or_simulator_identity
+      expected_outcomes:
+      - fixture evidence checks the accepted zoom, orientation, pose, picking, and mode-isolation outcomes
+      - screenshot and metadata attachments remain fixture evidence and runtime observation is not a receipt
+      scenario_ids:
+      - ZEU-CAMERA-ZOOM-001
+      - ZEU-CAMERA-ZOOM-002
+      - ZEU-CAMERA-ZOOM-003
+      - ZEU-CAMERA-ZOOM-004
+      - ZEU-CAMERA-ZOOM-005
+  bdd_scenarios:
+  - id: ZEU-CAMERA-ZOOM-001
+    scenario: Zoom at least four times closer in legacy isometric mode
+    steps:
+    - Given the legacy isometric camera at its default orthographic scale
+    - When the player zooms in to the closest permitted view
+    - Then the resulting scale is finite, positive, and no greater than 13 (one quarter of the nominal
+      reference-profile default scale of 52)
+    - And the view provides at least four-times linear magnification relative to the default view
+    - And the orthographic2:1 projection profile, 45-degree azimuth, 30-degree elevation, and grid alignment
+      remain preserved
+    - And the orthographic2:1 profile remains preserved through camera-mode round trips
+  - id: ZEU-CAMERA-ZOOM-002
+    scenario: Clamp zoom gestures to finite legacy bounds
+    steps:
+    - Given the legacy camera is at either permitted zoom bound
+    - When additional zoom-in or zoom-out input exceeds that bound
+    - Then the scale remains finite and within the configured range
+  - id: ZEU-CAMERA-ZOOM-003
+    scenario: Zoom does not change authoritative simulation state
+    steps:
+    - Given a city state and command sequence captured before camera zoom
+    - When the legacy camera is zoomed and the same commands are applied
+    - Then authoritative state and command cell identities match the unzoomed run
+  - id: ZEU-CAMERA-ZOOM-004
+    scenario: Preserve mode isolation and cell picking while zooming
+    steps:
+    - Given free-perspective and legacy-isometric camera modes
+    - When each mode is zoomed and a known map point is selected
+    - Then free-perspective behavior remains unchanged
+    - And legacy input resolves through the active projection to the expected map cell
+  - id: ZEU-CAMERA-ZOOM-005
+    scenario: Preserve logical magnification through orientation and viewport changes
+    steps:
+    - Given the legacy isometric camera at a known focus and logical zoom, including the default, an intermediate
+      zoom, and each reachable zoom bound
+    - When the receiving ARView is laid out in portrait, landscape, and resized viewports, with orientation
+      round trips and any intermediate zero-size layout
+    - Then after each nonzero layout settles, projected adjacent-cell vectors have lengths in ARView logical
+      points that differ by no more than 1 percent at equal logical zoom, independent of screenshot pixel
+      density
+    - And the camera focus and logical zoom are retained through each orientation and resize round trip
+    - And the closest bound remains reachable in every viewport and the nominal reference-profile minimum
+      remains no greater than 13 against the default 52, preserving at least four-times linear magnification
+    - And zero-size layout leaves finite logical zoom state intact
+    - And known-cell picking resolves through the receiving ARView projection after layout to the same
+      map-cell identity
+    - And visible map extent may change without automatic fit changing logical zoom
+provenance:
+  actor_id: codex-agent
+  authority_class: authored
+  recorded_at: '2026-10-03T22:21:00Z'
+  notes: Captures the user's request for closer inspection and orientation-independent magnification in
+    isometric mode. Static eZeus source inspection is comparative evidence for zoom-selected tile pixel
+    size and viewport-derived visible tile ranges, not runtime evidence or proof of original Zeus orientation
+    behavior. The four-times threshold is an explicit renderer acceptance target; original Zeus parity
+    is not claimed.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261005T053621Z-ZEU-SPEC-0025-4882eccd
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Owner authorized observability handoff and implementation on simulators; Air launch requires
+  a fresh command. Reviewed exact candidate and passed lint before approval: only specification.observability
+  differs, all five acceptance pairs and five BDD scenarios unchanged. Three stable operation/test obligations,
+  optional ephemeral diagnostics, no global recorder or world/save effects. This approves the contract,
+  not executed acceptance or a receipt.'
+last_gate_at: '2026-10-05T05:41:53.045159+00:00'

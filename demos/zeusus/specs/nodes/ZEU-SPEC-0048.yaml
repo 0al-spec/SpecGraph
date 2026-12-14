@@ -1,0 +1,62 @@
+id: ZEU-SPEC-0048
+title: Storehouse cargo presentation
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-30T18:52:00Z'
+updated_at: '2026-11-30T18:52:00Z'
+relates_to:
+- ZEU-SPEC-0040
+inputs:
+- docs/evidence/sheep-and-olive-husbandry.md
+outputs:
+- specs/nodes/ZEU-SPEC-0048.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0048.yaml
+prompt: Show approximate storehouse inventories as small goods arranged in rows.
+acceptance:
+- An empty storehouse shows no cargo; each supported resource appears independently as its own inventory
+  increases.
+- The number of items approximates that resource's proportion of its own capacity without changing the
+  inventory.
+acceptance_evidence:
+- criterion: An empty storehouse shows no cargo; each supported resource appears independently as its
+    own inventory increases.
+  evidence: ZEU-STORE-VIS-001 and ZEU-STORE-VIS-SCN-001.
+- criterion: The number of items approximates that resource's proportion of its own capacity without changing
+    the inventory.
+  evidence: ZEU-STORE-VIS-002 and ZEU-STORE-VIS-SCN-002.
+specification:
+  rules:
+    ZEU-STORE-VIS-001: For each supported resource, the storehouse independently displays a row of small
+      representative goods based on the current local stock and that resource's own configured storage
+      capacity. Empty stock displays none. Supported resources are fleece, olives and oil. Changes are
+      presentation only and cannot affect inventory, logistics or save data.
+    ZEU-STORE-VIS-002: Each resource row contains up to eight visible representative items. Positive stock
+      displays the smallest whole number of items whose fraction of eight covers the stock's fraction
+      of capacity, clamped to eight. Invalid or absent capacity displays no items. The exact amount remains
+      the inventory value, not the displayed item count.
+  bdd_scenarios:
+  - id: ZEU-STORE-VIS-SCN-001
+    scenario: Independent goods appear and disappear with stock
+    steps:
+    - Given a storehouse with zero fleece, olives and oil
+    - Then no cargo items are visible
+    - When fleece arrives and oil and olives remain empty
+    - Then fleece items appear and the other rows remain empty
+    - When fleece is removed
+    - Then the fleece items disappear without altering inventory
+  - id: ZEU-STORE-VIS-SCN-002
+    scenario: Rows approximate fullness and retain the exact stock
+    steps:
+    - Given a supported resource with capacity 240
+    - When its stock is 1, 30, 31 and 240 respectively
+    - Then the row shows 1, 1, 2 and 8 representative items respectively
+    - And the storehouse retains its exact inventory values
+  source_provenance:
+    decision: The owner requested small countable goods arranged in rows and confirmed approximate rather
+      than one-to-one quantities. Rows and eight fullness steps are a Zeusus presentation choice adapted
+      to existing aggregate per-resource inventory.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0-or-later, buildings/ewarehouse.cpp
+      and buildings/ewarehousebase.cpp use eight visible slots and per-slot resource/count overlays. Original
+      Zeus behavior is not verified, and Zeusus does not infer or simulate eZeus storage slots.

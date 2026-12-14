@@ -1,0 +1,146 @@
+id: ZEU-SPEC-0032
+title: Gradual Housing Evolution and Vacancy
+kind: spec
+created_at: '2026-11-26T16:09:00Z'
+updated_at: '2026-11-26T16:41:27Z'
+status: linked
+maturity: 0.7
+relates_to:
+- ZEU-SPEC-0001
+inputs:
+- specs/nodes/ZEU-SPEC-0001.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0032.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0032.yaml
+acceptance:
+- Occupied housing advances at most one level after the next level has remained eligible for one game
+  day; each further stage requires another full day.
+- Occupied housing whose current level exceeds its eligible level retains its current stage for one game
+  day of continuous shortage before regressing directly to its eligible level.
+- Losing upgrade eligibility, recovering from a shortage, or changing transition direction resets the
+  interrupted transition timer; the simulation clock alone advances timers.
+- When the population reaches zero, housing immediately returns to level zero and clears transition progress;
+  later occupation starts a fresh transition.
+- Saves preserve transition progress and migrate older cities without changing their current levels at
+  load; old replays retain legacy behavior and migrated-city replays identify the cutover.
+acceptance_evidence:
+- criterion: Occupied housing advances at most one level after the next level has remained eligible for
+    one game day; each further stage requires another full day.
+  evidence: ZEU-HOUSE-001 and ZEU-HOUSE-SCN-001 define the threshold, one-step transition, and full delay
+    between steps.
+- criterion: Occupied housing whose current level exceeds its eligible level retains its current stage
+    for one game day of continuous shortage before regressing directly to its eligible level.
+  evidence: ZEU-HOUSE-002 and ZEU-HOUSE-SCN-002 define the shortage grace period and regression outcome.
+- criterion: Losing upgrade eligibility, recovering from a shortage, or changing transition direction
+    resets the interrupted transition timer; the simulation clock alone advances timers.
+  evidence: ZEU-HOUSE-003 and ZEU-HOUSE-SCN-003 cover interruption, direction changes, and paused progress.
+- criterion: When the population reaches zero, housing immediately returns to level zero and clears transition
+    progress; later occupation starts a fresh transition.
+  evidence: ZEU-HOUSE-004 and ZEU-HOUSE-SCN-004 require housing with zero population to return to level
+    zero, clear transition progress and restart after occupation.
+- criterion: Saves preserve transition progress and migrate older cities without changing their current
+    levels at load; old replays retain legacy behavior and migrated-city replays identify the cutover.
+  evidence: ZEU-HOUSE-005 and ZEU-HOUSE-SCN-005 verify that saves preserve transition progress, legacy
+    loads retain current levels, old replays retain legacy behavior, and migrated-city replays identify
+    the cutover.
+prompt: Specify deterministic gradual evolution of occupied housing and quick vacancy, including persistence
+  and replay compatibility.
+specification:
+  objective: Show each occupied housing stage for a meaningful interval while preserving deterministic
+    continuation and existing replay semantics.
+  rules:
+    ZEU-HOUSE-001: An occupied house whose eligible target exceeds its current stage accumulates 10 game
+      units per tick; at 350 continuous units it rises exactly one stage and resets its transition progress.
+      Eligibility is recomputed from the existing resource and service rules.
+    ZEU-HOUSE-002: An occupied house whose eligible target is below its current stage accumulates 10 game
+      units per tick; at 350 continuous units it regresses directly to its currently eligible stage, resets
+      progress, and enforces that stage's population capacity.
+    ZEU-HOUSE-003: Upgrade and regression progress are mutually exclusive. Any interruption or change
+      of direction clears the interrupted progress. Service delivery can change eligibility but does not
+      itself advance either timer or change an occupied house's stage. Pausing and flushing commands do
+      not advance timers.
+    ZEU-HOUSE-004: A house with zero population resets its stage and both timers to zero at the simulation
+      boundary when vacancy is observed. Occupancy returning later does not restore prior progress or
+      level.
+    ZEU-HOUSE-005: Current saves preserve timers and the housing-policy cutover tick, defined as the last
+      simulation tick that uses the legacy policy. Loading a legacy save retains its current world state,
+      initializes timers to zero, records the saved tick as the cutover, and selects the new policy on
+      the next tick. A legacy replay continues using the legacy policy. A new replay records the cutover
+      and reproduces legacy behavior through that tick and the new behavior afterward; malformed cutovers
+      fail closed. New cities record cutover zero and use the new policy from tick one.
+  bdd_scenarios:
+  - id: ZEU-HOUSE-SCN-001
+    scenario: Every eligible stage receives a full day
+    steps:
+    - Given an occupied level zero house eligible for level two
+    - When it remains eligible for 340 game units
+    - Then it remains level zero
+    - When ten more game units elapse
+    - Then it becomes level one and remains there until another full 350 eligible game units elapse
+  - id: ZEU-HOUSE-SCN-002
+    scenario: A temporary shortage does not immediately downgrade a home
+    steps:
+    - Given an occupied level two house eligible only for level zero
+    - When fewer than 350 game units elapse
+    - Then its level remains two
+    - When the shortage persists until 350 game units have elapsed
+    - Then it becomes level zero and its population does not exceed the new capacity
+  - id: ZEU-HOUSE-SCN-003
+    scenario: Interrupted progress and pause
+    steps:
+    - Given an occupied house with partial transition progress
+    - When eligibility recovers or changes direction
+    - Then the interrupted progress is reset
+    - And a paused simulation does not advance transition progress
+  - id: ZEU-HOUSE-SCN-004
+    scenario: Vacant housing resets promptly
+    steps:
+    - Given an occupied developed house with transition progress
+    - When its last resident leaves and vacancy is observed
+    - Then its stage and transition timers are zero
+    - And later residents must satisfy the full upgrade delay
+  - id: ZEU-HOUSE-SCN-005
+    scenario: Save and replay retain the correct policy boundary
+    steps:
+    - Given a saved city partway through a transition and a legacy city or replay
+    - When the saved city is restored or the legacy city is migrated
+    - Then the saved transition continues exactly and migration retains existing stages until simulation
+      advances
+    - And old replays use legacy rules and a replay of a migrated city reproduces the cutover and resulting
+      state
+  - id: ZEU-HOUSE-SCN-006
+    scenario: Final service delivery starts the full upgrade delay
+    steps:
+    - Given a populated level zero house that is missing exactly one service required for level one
+    - When it receives that last missing service
+    - Then it remains level zero and service delivery does not advance its transition timer
+    - When it remains eligible for 340 simulation units
+    - Then it remains level zero
+    - When ten more eligible simulation units elapse
+    - Then it becomes level one
+  source_provenance:
+    user_intent: Owner requests gradual evolution through every stage, delayed upgrades, and fast vacancy
+      after residents leave.
+    vacancy_observation: The owner supplied two screenshots and reported an empty marked plot immediately
+      after disease-related departures. Disease is outside this contract; timing is user-reported and
+      is not instrumented evidence.
+    decision: Original Zeusus pacing of one game day for upgrades and non-vacancy regressions; immediate
+      vacancy is a Zeusus adaptation and these durations are tuning values, not original-game claims.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0, buildings/esmallhouse.cpp
+      eSmallHouse::updateLevel and timeChanged, buildings/ehousebase.cpp eHouseBase::leave and setLevel.
+      Direct target selection and empty-house behavior do not establish owner-requested gradual transitions
+      or immediate reset. Original Zeus runtime remains unverified.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261126T163837Z-ZEU-SPEC-0032-f9ab848f
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Reviewed full candidate diff and successful read-only canonical lint: it adds only scenario
+  ZEU-HOUSE-SCN-006 for the already specified service-delivery delay and preserves all rules and the last-legacy-tick
+  cutover. The run reported a separate executor transport finding; this approval does not claim that transport
+  succeeded or that original-game behavior was verified.'
+last_gate_at: '2026-11-26T16:41:27.203222+00:00'

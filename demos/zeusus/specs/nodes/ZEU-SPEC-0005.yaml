@@ -1,0 +1,196 @@
+id: ZEU-SPEC-0005
+title: Engine-wide Placement Eligibility and Complete Footprints
+kind: spec
+created_at: '2026-09-24T08:00:00Z'
+updated_at: '2026-09-26T08:04:06Z'
+status: linked
+maturity: 0.6
+refines:
+- ZEU-SPEC-0003
+inputs:
+- specs/nodes/ZEU-SPEC-0003.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0005.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0005.yaml
+acceptance:
+- Each placement leaf validates every cell in its complete affected footprint, including interior cells,
+  against all applicable eligibility rules before the root can commit.
+- Eligibility can incorporate terrain, existing structures, actors or residents, and environmental or
+  other extensible rule providers; these are policy/system integration points, and illustrative blocker
+  kinds are not claims that corresponding runtime support exists.
+- Placement checks read a non-mutating transaction view, and validation of an ordered leaf accounts for
+  the planned effects of preceding leaves without mutating authoritative world state.
+- Any blocked cell or failed provider rule makes its leaf invalid and rejects the containing root; no
+  leaf or partial footprint is applied.
+- This contract covers engine-wide placement eligibility independently of road or wall gesture expansion,
+  optional path routing, renderer behavior, and paused-runtime application timing.
+acceptance_evidence:
+- criterion: Each placement leaf validates every cell in its complete affected footprint, including interior
+    cells, against all applicable eligibility rules before the root can commit.
+  evidence: specification.placement_eligibility.complete_footprint requires checking every affected footprint
+    cell, including interior cells, before commit.
+- criterion: Eligibility can incorporate terrain, existing structures, actors or residents, and environmental
+    or other extensible rule providers; these are policy/system integration points, and illustrative blocker
+    kinds are not claims that corresponding runtime support exists.
+  evidence: specification.eligibility_inputs lists terrain, structures, actors or residents, environmental
+    rules, and extensible providers as integration points, and authority_and_evidence marks example blocker
+    kinds as not implementation claims.
+- criterion: Placement checks read a non-mutating transaction view, and validation of an ordered leaf
+    accounts for the planned effects of preceding leaves without mutating authoritative world state.
+  evidence: specification.transaction_view requires read-only preflight with ordered prior-leaf effects
+    represented in the view and no authoritative mutation during validation.
+- criterion: Any blocked cell or failed provider rule makes its leaf invalid and rejects the containing
+    root; no leaf or partial footprint is applied.
+  evidence: specification.failure_semantics rejects the containing root on any blocked cell or failed
+    rule and prohibits applying any leaf or partial footprint.
+- criterion: This contract covers engine-wide placement eligibility independently of road or wall gesture
+    expansion, optional path routing, renderer behavior, and paused-runtime application timing.
+  evidence: specification.scope includes generic placement eligibility and explicitly excludes gesture
+    expansion, optional routing, renderer behavior, and paused-runtime timing.
+prompt: Refine only the engine-wide contract for placement eligibility and complete footprints. Define
+  per-cell checks against terrain, existing structures, actors or residents, and extensible environmental
+  or other rule providers as integration points without claiming unimplemented blocker kinds exist. Specify
+  read-only validation against the composite transaction view, including how planned effects of ordered
+  prior leaves affect later leaves, and preserve atomic rejection of the root if any cell or rule fails.
+  Keep route or gesture expansion, renderer policy, and the paused-runtime application boundary outside
+  this child. Do not implement runtime code or claim original-Zeus compatibility.
+specification:
+  objective: Define complete-footprint eligibility for generic placement leaves within an atomic composite
+    world command.
+  scope:
+    in:
+    - Per-cell eligibility across the complete set of cells occupied or affected by a placement leaf.
+    - Extensible policy inputs for terrain, existing structures, actors or residents, and environmental
+      rules.
+    - Read-only validation against a transaction view that represents ordered planned effects from earlier
+      leaves.
+    - Root rejection semantics when any footprint cell or applicable rule fails.
+    out:
+    - Input or UX gesture expansion and optional road or wall route generation.
+    - Renderer-specific behavior and hit testing.
+    - Selection of the paused-runtime application boundary.
+    - Runtime implementation claims for example blocker categories not otherwise established.
+  placement_eligibility:
+    complete_footprint:
+      cells: every_cell_occupied_or_affected_by_placement_leaf
+      includes_interior_cells: true
+      validate_before_root_commit: true
+    eligibility_inputs:
+    - terrain
+    - existing_structures
+    - actors_or_residents
+    - environmental_rules
+    extension_contract: applicable policy or capability providers evaluate without placement-name branches
+      in shared composition logic
+    examples_are_implementation_claims: false
+  transaction_view:
+    authoritative_world_mutated_during_validation: false
+    view_basis: authoritative_pre_application_state_plus_successfully_preflighted_prior_leaf_effects
+    validation_order:
+      leaves: root_order
+      footprint_cells: every_cell_in_complete_footprint
+      applicable_rules: evaluate_each_cell_against_same_effective_view_for_current_leaf
+      advance_view: only_after_all_cells_and_rules_for_current_leaf_pass
+      invalid_leaf: stop_preflight_and_reject_root
+      remaining_leaf_result: not_evaluated_due_to_rejected_root
+    prior_leaf_effects:
+      later_leaf_view_includes: staged_effects_of_each_earlier_successfully_preflighted_leaf
+      effect_kinds: effects_exposed_by_the_leaf_command_and_applicable_rule_providers
+      overlapping_cells: evaluate_later_leaf_against_prior_planned_occupancy_and_other_exposed_effects
+      resource_or_eligibility_changes: applicable_providers_read_the_effective_view_and_may_reject_later_leaf
+      mutate_authoritative_world_during_preflight: false
+      discard_staged_effects_if_root_rejected: true
+    commit_responsibility: parent_composite_command_contract
+  failure_semantics:
+    blocked_cell_or_failed_applicable_rule: placement_leaf_invalid
+    invalid_leaf: reject_containing_root
+    authoritative_mutation_on_rejection: none
+    partial_footprint_or_leaf_application: forbidden
+  bdd_scenarios:
+  - id: ZEU-PLACE-001
+    scenario: Reject a blocked interior footprint cell
+    steps:
+    - Given a placement leaf whose complete footprint has one blocked interior cell
+    - When the root is preflighted
+    - Then the leaf is invalid with that cell and its applicable rejection reason
+    - And no leaf, partial footprint, resource debit, or persistent entity ID is committed
+  - id: ZEU-PLACE-002
+    scenario: Include earlier planned occupancy in a later leaf's view
+    steps:
+    - Given an ordered root whose first leaf is valid and whose second leaf overlaps its planned footprint
+    - When the second leaf is checked against the transaction view
+    - Then the second leaf sees the first leaf's planned occupancy and is rejected by the applicable rule
+    - And the root commits neither leaf and discards all staged effects
+  - id: ZEU-PLACE-003
+    scenario: Include earlier planned resource effects in a later leaf's view
+    steps:
+    - Given an ordered root with two individually affordable leaves but insufficient funds for both
+    - And an applicable funds provider reads planned resource effects
+    - When the second leaf is checked after the first leaf passes preflight
+    - Then the second leaf sees the reduced available funds and the root is rejected
+    - And no resource debit or placement from either leaf is committed
+  - id: ZEU-PLACE-004
+    scenario: Stage only complete valid leaves before an atomic commit
+    steps:
+    - Given an ordered root whose leaves and every cell in their complete footprints satisfy applicable
+      rules
+    - When the root is preflighted
+    - Then each later leaf sees the staged effects of all earlier valid leaves
+    - And authoritative world state remains unchanged until the root commits at its application boundary
+  - id: ZEU-PLACE-005
+    scenario: Reject a future provider's blocked cell without partial placement
+    steps:
+    - Given an applicable actor or environmental provider that rejects one footprint cell
+    - When the containing root is preflighted
+    - Then the leaf and root are rejected with that cell and provider reason
+    - And no leaf or partial footprint is committed
+    evidence_status: contract_only_provider_runtime_support_not_claimed
+  - id: ZEU-PLACE-006
+    scenario: Report leaves skipped after an invalid leaf
+    steps:
+    - Given an ordered root with an invalid leaf followed by another leaf
+    - When preflight rejects the invalid leaf
+    - Then the later leaf is reported as not evaluated because the root was rejected
+    - And no staged effect or authoritative mutation from any leaf remains
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    blocker_categories: policy_and_system_integration_points
+    implementation_evidence: partial
+    evidence_document: ../../../docs/evidence/placement-eligibility-specgraph.md
+    verification:
+      initial_red: focused test compilation failed because leaf assessment had no explicit status field
+      make_test_composite_placement: passes 7/7 on macOS Debug
+    verified_scenarios:
+    - scenario_id: ZEU-PLACE-006
+      tests:
+      - CompositePlacementTests.preflightStopsAfterFirstInvalidLeaf
+      - CompositePlacementTests.legacyLeafAssessmentDecodesStatusFromIssues
+      result: fail-fast preflight reports later leaves as notEvaluated, rejects the root without world
+        mutation, persists result through save/load, and decodes prior JSON without a status field.
+    original_zeus_compatibility: not_claimed
+    source_comparison:
+      repository: eZeus
+      revision: 474a96206278293dbd9cde6d506b5570934f8acf
+      license: GPL-3.0
+      files_and_symbols:
+      - engine/egameboard.cpp:eGameBoard::canBuildBase
+      - engine/egameboard.cpp:eGameBoard::canBuild
+      observation: canBuildBase_checks_each_cell_of_candidate_rectangle_with_conditional_rules
+      authority: comparative_source_only_not_original_zeus_verification
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-24T08:00:00Z'
+  notes: Materializes the parent node's bounded engine-wide placement eligibility concern. Example blocker
+    categories identify policy integration points only and do not assert prototype support.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260925T223533Z-ZEU-SPEC-0005-5cbfab4e
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: ''
+last_gate_at: '2026-09-25T22:38:18.136919+00:00'

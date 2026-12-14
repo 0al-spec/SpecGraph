@@ -1,0 +1,131 @@
+id: ZEU-SPEC-0006
+title: Optional Stroke Expansion to Placement Leaves
+kind: spec
+created_at: '2026-09-24T08:15:00Z'
+updated_at: '2026-09-29T08:32:09Z'
+status: linked
+maturity: 0.6
+refines:
+- ZEU-SPEC-0003
+inputs:
+- specs/nodes/ZEU-SPEC-0003.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0006.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0006.yaml
+acceptance:
+- An optional input/UX stroke adapter converts a stroke into an ordered sequence of ordinary placement
+  leaf commands for the parent composite root; the leaves are submitted to the parent's atomic validation
+  and commit contract.
+- The adapter supports direct grid tracing and obstacle-aware orthogonal routing as configurable route
+  strategies; route strategy belongs to tool/input configuration and is not an intrinsic road or wall
+  definition or a shared engine-system policy.
+- Either route strategy returns a deterministic ordered sequence of distinct grid cells, including the
+  specified start and end cells when a route exists, and the adapter maps those cells in order to placement
+  leaf commands.
+- If obstacle-aware routing cannot connect the specified endpoints, the adapter returns an explicit no-path
+  result and emits no placement leaves; it does not fall back to partial placement.
+- Keeps the contract limited to optional input/UX stroke expansion and treats eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  as comparative source provenance only; it establishes neither Zeusus policy nor original-Zeus compatibility.
+acceptance_evidence:
+- criterion: An optional input/UX stroke adapter converts a stroke into an ordered sequence of ordinary
+    placement leaf commands for the parent composite root; the leaves are submitted to the parent's atomic
+    validation and commit contract.
+  evidence: specification.adapter_contract names ordered placement leaves as the adapter output and submits
+    them to the parent's atomic root contract.
+- criterion: The adapter supports direct grid tracing and obstacle-aware orthogonal routing as configurable
+    route strategies; route strategy belongs to tool/input configuration and is not an intrinsic road
+    or wall definition or a shared engine-system policy.
+  evidence: specification.route_strategy defines direct grid tracing and obstacle-aware orthogonal routing
+    as tool/input configuration and excludes road/wall definitions and shared engine systems as owners;
+    specification.adapter_contract consumes either strategy's route result without owning route policy.
+- criterion: Either route strategy returns a deterministic ordered sequence of distinct grid cells, including
+    the specified start and end cells when a route exists, and the adapter maps those cells in order to
+    placement leaf commands.
+  evidence: specification.route_output requires deterministic distinct ordered cells including both endpoints
+    for a successful route and specifies ordered cell-to-leaf mapping.
+- criterion: If obstacle-aware routing cannot connect the specified endpoints, the adapter returns an
+    explicit no-path result and emits no placement leaves; it does not fall back to partial placement.
+  evidence: specification.no_path requires an explicit no_path outcome for obstacle-aware orthogonal routing,
+    zero emitted placement leaves, and forbids partial-route fallback.
+- criterion: Keeps the contract limited to optional input/UX stroke expansion and treats eZeus revision
+    474a96206278293dbd9cde6d506b5570934f8acf as comparative source provenance only; it establishes neither
+    Zeusus policy nor original-Zeus compatibility.
+  evidence: specification.scope.out excludes renderer hit testing, camera behavior, paused timing, generic
+    footprint eligibility, and engine composition; specification.source_provenance records the eZeus revision
+    as source-only evidence with no Zeusus-policy or original-Zeus authority.
+prompt: Refine only optional input/UX stroke expansion into ordered placement leaves. Specify the adapter
+  boundary for deterministic direct grid tracing and obstacle-aware orthogonal routing, including distinct
+  cells, endpoints, and explicit no-path behavior with no partial fallback. Route strategy is tool/input
+  configuration; roads and walls may opt in but do not own route policy. Keep renderer hit testing, camera,
+  paused-runtime timing, generic footprint eligibility, and engine composition outside this child. Treat
+  eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance only. Do not implement
+  runtime code or claim original-Zeus compatibility.
+specification:
+  objective: Define the optional input/UX boundary that expands a stroke gesture into placement leaves
+    for an atomic composite world command.
+  scope:
+    in:
+    - Stroke-to-route-to-ordered-placement-leaf adapter output.
+    - Deterministic direct grid tracing and obstacle-aware orthogonal routing as configurable strategies.
+    - Explicit endpoint, distinct-cell, and no-path outcomes.
+    out:
+    - Renderer hit testing, pointer sampling, camera projection, or camera behavior.
+    - Paused-runtime application timing.
+    - Generic complete-footprint placement eligibility and transaction-view rules delegated to ZEU-SPEC-0005.
+    - Composite engine validation, atomicity, and commit implementation defined by ZEU-SPEC-0003.
+  adapter_contract:
+    owner: input_or_ux_adapter
+    input: stroke_with_explicit_start_and_end_grid_cells
+    output_on_success: ordered_placement_leaf_commands_for_parent_composite_root
+    submission: parent_atomic_root_validation_and_commit_contract
+    changes_world_state: false
+  route_strategy:
+    selected_by: tool_or_input_configuration
+    strategies:
+    - direct_grid_trace
+    - obstacle_aware_orthogonal_route
+    road_or_wall_definition_owns_policy: false
+    shared_engine_system_owns_policy: false
+    adapter_boundary: consume_selected_strategy_result_without_owning_route_policy
+  route_output:
+    deterministic_for_same_stroke_configuration_and_route_view: true
+    cells: ordered_distinct_grid_cells
+    includes_start_and_end_when_path_exists: true
+    leaf_mapping: one_placement_leaf_per_route_cell_in_cell_order
+    direct_grid_trace: geometric_trace_between_explicit_endpoints; placement eligibility remains with
+      parent validation
+    obstacle_aware_orthogonal_route: route result is interpreted by this adapter; pathfinding policy stays
+      with input/tool configuration
+    endpoints: supplied_start_and_end_grid_cells_are_included_once_when_strategy_returns_a_path
+  no_path:
+    result: explicit_no_path
+    placement_leaves_emitted: 0
+    partial_route_fallback: forbidden
+    applies_to: obstacle_aware_orthogonal_routing
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    authority: limited_comparative_source_provenance
+    Zeusus_policy: not_established
+    original_zeus_compatibility: not_established
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    implementation_evidence: absent
+    route_strategy_owner: tool_or_input_configuration
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-24T08:15:00Z'
+  notes: Materializes the parent's bounded optional stroke-expansion concern. Route policy remains in
+    tool/input configuration, and comparative eZeus observations do not define Zeusus policy.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260929T073430Z-ZEU-SPEC-0006-9843e111
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner approved the reviewed 2026-09-29 candidate after inspection of run 20260929T073430Z-ZEU-SPEC-0006-9843e111.
+last_gate_at: '2026-09-29T08:32:09.256304+00:00'

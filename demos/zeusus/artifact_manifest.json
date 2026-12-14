@@ -1,0 +1,374 @@
+{
+  "artifact_kind": "specgraph_static_artifact_manifest",
+  "checksums_path": "checksums.sha256",
+  "files": [
+    {
+      "path": "specs/nodes/ZEU-SPEC-0001.yaml",
+      "root": "specs",
+      "sha256": "c714da20da9faa19a32e9e80ac25530bc329d6d79d1a5ee3b0181d16b87d4276",
+      "size_bytes": 7850
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0002.yaml",
+      "root": "specs",
+      "sha256": "f2a340976b1c081f3cc77ba04b4a688548ea23cc470973023a6e6ae8823c9430",
+      "size_bytes": 11757
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0003.yaml",
+      "root": "specs",
+      "sha256": "a81640bf771a4bcf068fe119bde7a8117a2e9520905ac48ed007d10780c91f29",
+      "size_bytes": 13805
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0004.yaml",
+      "root": "specs",
+      "sha256": "c5a3da3fa67fba7eeecfd643651b7c46e0a5e1b2b9927a6413a7bd50ec248e4f",
+      "size_bytes": 28928
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0005.yaml",
+      "root": "specs",
+      "sha256": "95de7a7b35f58997c707aa7f80fbf5164379ebe81e99193d8e5fe3ba7c096797",
+      "size_bytes": 11326
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0006.yaml",
+      "root": "specs",
+      "sha256": "2748481a7fd9fd214897482b2c4b035503f2adc9b8e96774ace7ebdee4474b36",
+      "size_bytes": 7785
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0007.yaml",
+      "root": "specs",
+      "sha256": "6290c197f3faef43f1ccd945717c7acb7431a7adc01ac8941ecd6c20a7894cd6",
+      "size_bytes": 12375
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0009.yaml",
+      "root": "specs",
+      "sha256": "c8da486fe75d622d2b37dea0a27bbfa216690003434a79fbac7f02ad564f43fe",
+      "size_bytes": 14939
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0010.yaml",
+      "root": "specs",
+      "sha256": "6f077b0967dcdd26d255f4a5281dc45fd9492591b6051352e439af778ea25393",
+      "size_bytes": 9374
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0011.yaml",
+      "root": "specs",
+      "sha256": "ac99bdaadb5fa752b0013e6380112bf1a34e288ca2ea29c13665caedc5e0ada9",
+      "size_bytes": 10932
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0012.yaml",
+      "root": "specs",
+      "sha256": "3a2271d931ce39c1a7a41e70b3ada3f8e2f5726e045baddbb524f03ffcadecf5",
+      "size_bytes": 8354
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0013.yaml",
+      "root": "specs",
+      "sha256": "436ad6600f0e4c9c8e4ed16c23db3f5ec561e02f32d0dd53d8e5e2f15aea910f",
+      "size_bytes": 10439
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0015.yaml",
+      "root": "specs",
+      "sha256": "cea1faa46f107895e25596f7d8ad4e520befaa0d55b713fea8199004e74b5711",
+      "size_bytes": 11389
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0016.yaml",
+      "root": "specs",
+      "sha256": "aab82d2a78345e5d971885d49db4f6ac141f3fbdbc39e772ae77b964103b3155",
+      "size_bytes": 14082
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0017.yaml",
+      "root": "specs",
+      "sha256": "bfff51774ee38d26e7374af2e137c53fb7d645b1a49fb020c1f59158b1690faa",
+      "size_bytes": 10876
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0024.yaml",
+      "root": "specs",
+      "sha256": "0779f50019f21bb61488b945e95f342bd6ca43d95adc70de5ace2b49290b57fb",
+      "size_bytes": 12560
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0025.yaml",
+      "root": "specs",
+      "sha256": "44df2e2e1965cbfd6fdf17ce4b9e5188971b2150f6dc41b841a9a18d04ad7b05",
+      "size_bytes": 14512
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0026.yaml",
+      "root": "specs",
+      "sha256": "6a809ddb10eca0a4f103a9446452cdd637605f186775cdc7f80925bf41597b81",
+      "size_bytes": 12289
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0027.yaml",
+      "root": "specs",
+      "sha256": "9bfdc8f499c1c4f688df4b917e776528383ff7019738b2102d38dd51a6e7c426",
+      "size_bytes": 6271
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0028.yaml",
+      "root": "specs",
+      "sha256": "8451272d8a541c1d9f7cb0d69034a3bb9817a291643ac74dca3176ff1c19d5c7",
+      "size_bytes": 7177
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0029.yaml",
+      "root": "specs",
+      "sha256": "6c39d32abc06da0e87128bdbd39ed01cdecd90b595ac7e735d1de10409630f66",
+      "size_bytes": 7079
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0030.yaml",
+      "root": "specs",
+      "sha256": "c068fd1fd179b3a898f841cc4aa9bd20b0a59825f04574d2749ecd144e8c6430",
+      "size_bytes": 7541
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0031.yaml",
+      "root": "specs",
+      "sha256": "02cd62bce4fbc671732a08c0472686da58a16f683cb9bbef93ce0fe1fec60035",
+      "size_bytes": 7243
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0032.yaml",
+      "root": "specs",
+      "sha256": "52893b4efec1c2a02183fde6fa8bd864805449ee0703e6a60e8582f1ed9bc049",
+      "size_bytes": 9051
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0033.yaml",
+      "root": "specs",
+      "sha256": "ed4bc2d82a5ed3a95b3084b957040d12bc20344ea5640b41101bd85b9f7e5fab",
+      "size_bytes": 5516
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0034.yaml",
+      "root": "specs",
+      "sha256": "87d195d053b5fc0668f3699c0d9c640d8c29e6faded1ac97a0799205a0ebcf71",
+      "size_bytes": 14307
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0035.yaml",
+      "root": "specs",
+      "sha256": "b8ab378ab48a62a7201366b6570bc1d5e4fdca3c75bb451b81d4da63d288ead8",
+      "size_bytes": 5440
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0036.yaml",
+      "root": "specs",
+      "sha256": "331d781a0016631714a7547a9fbe9fffaf4df8fc6bcd7e00ffeea430ac3572de",
+      "size_bytes": 12245
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0037.yaml",
+      "root": "specs",
+      "sha256": "f44e3e0c3a98463959c085329a94918c1e701787508eed112914f245022ea5d7",
+      "size_bytes": 9713
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0038.yaml",
+      "root": "specs",
+      "sha256": "c6e9b98aa57e1f1316642bf4e09011b35204a90c0d064b675591cc3cc6a9d6ca",
+      "size_bytes": 6586
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0039.yaml",
+      "root": "specs",
+      "sha256": "60440fd97ca42ddc61c2ac7791c006a6f984ca373132daa2469fb2f0959fa0cf",
+      "size_bytes": 8737
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0040.yaml",
+      "root": "specs",
+      "sha256": "0bd87c63c95d32e06a119b667c3ab699c32f661d288e6e5246039eeb3cced906",
+      "size_bytes": 8627
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0041.yaml",
+      "root": "specs",
+      "sha256": "cac0e69ee1f4c69100d480d0f656f49e20dd44901b68b0a12adcf943150677af",
+      "size_bytes": 2929
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0042.yaml",
+      "root": "specs",
+      "sha256": "498dc99b5eb817aad0f2fb80c5014bcec5c6862f0c1148bed7076cce42eeaeb6",
+      "size_bytes": 2874
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0043.yaml",
+      "root": "specs",
+      "sha256": "0918c19e024713a16b69cfe901bf527e41756f6d36c13b947645b7b7023dbbc9",
+      "size_bytes": 3432
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0044.yaml",
+      "root": "specs",
+      "sha256": "4311c0533ae3c4e5daf8ca59ef7b8bf543c82d89663a7b364bcee97c889300ff",
+      "size_bytes": 4291
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0045.yaml",
+      "root": "specs",
+      "sha256": "c6bd3d514500fe8b3e7b7c7eeb6afe2d33036162f18e1919b9e10dcf7ffad502",
+      "size_bytes": 4105
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0046.yaml",
+      "root": "specs",
+      "sha256": "32e85d2083dcf6989b9884ee915c290f8de3796c28ad75ed3c88b7cad79abba2",
+      "size_bytes": 3501
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0047.yaml",
+      "root": "specs",
+      "sha256": "d5329b29073e0146e6c5dacebdeb6a22737d2fcb90dbbe4b41e3af96639a9e09",
+      "size_bytes": 3205
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0048.yaml",
+      "root": "specs",
+      "sha256": "402189fb1542be2c8bdb938295e624b945c37a348b339e98d863c6a04bbfdb1b",
+      "size_bytes": 3233
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0049.yaml",
+      "root": "specs",
+      "sha256": "45ba0f0d458d183bc110a9d4bb63336d35f620ee6435b24e38af098e7d182382",
+      "size_bytes": 11986
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0050.yaml",
+      "root": "specs",
+      "sha256": "6d31cb6fe4270e0b1129746f63d395aa9d1f87f8541f9f103ed0772f50275e87",
+      "size_bytes": 6336
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0052.yaml",
+      "root": "specs",
+      "sha256": "87f3624397bb850216c0bb9a38b0756baa529b8332fb40d3ce3bd3c2c968638c",
+      "size_bytes": 6252
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0053.yaml",
+      "root": "specs",
+      "sha256": "121204df3c47918665bde6c4ea6f25b4eaff3a0ebe0298e7026e665eb4ccf0f7",
+      "size_bytes": 5774
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0054.yaml",
+      "root": "specs",
+      "sha256": "d34c2883a6425c2fbf302a8027998b1ca00cf955f8eb8246d310757f49e89aa6",
+      "size_bytes": 6988
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0055.yaml",
+      "root": "specs",
+      "sha256": "321c87b1f4f742b4eec16ca58313446401fe024fcdeb0a09a2c65c5b0bceaa56",
+      "size_bytes": 5881
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0056.yaml",
+      "root": "specs",
+      "sha256": "3c7cdb057fc1f40743e985c27e542b4a1af233e1f7453861aedfe328833fdffc",
+      "size_bytes": 4767
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0057.yaml",
+      "root": "specs",
+      "sha256": "386e8da253d733200bbd323cb7453c0304fed21683bb098fc4a9fd38586582a2",
+      "size_bytes": 4773
+    },
+    {
+      "path": "specs/nodes/ZEU-SPEC-0058.yaml",
+      "root": "specs",
+      "sha256": "acaad9766aa2c6743a784a507d7f78e834b20b6346b4031892042ef51cc981e6",
+      "size_bytes": 7488
+    },
+    {
+      "path": "runs/candidate_spec_graph.json",
+      "root": "runs",
+      "sha256": "cd90201f4745883fb76a13c2938eb657a0adc451051e71df59dadde50fc7212c",
+      "size_bytes": 149037
+    },
+    {
+      "path": "runs/platform_product_workspace_initialization_execution_report.json",
+      "root": "runs",
+      "sha256": "b62bf979415efaa7554a905e1f542d200b27e659753f3333b18af8b5e92a9cb6",
+      "size_bytes": 4383
+    },
+    {
+      "path": "runs/zeusus/candidate_spec_graph.json",
+      "root": "runs",
+      "sha256": "cd90201f4745883fb76a13c2938eb657a0adc451051e71df59dadde50fc7212c",
+      "size_bytes": 149037
+    },
+    {
+      "path": "runs/zeusus/platform_product_workspace_initialization_execution_report.json",
+      "root": "runs",
+      "sha256": "b62bf979415efaa7554a905e1f542d200b27e659753f3333b18af8b5e92a9cb6",
+      "size_bytes": 4383
+    },
+    {
+      "path": "runs/product_workspace_decisions.json",
+      "root": "runs",
+      "sha256": "5a25e7834efafaaee95b97be40e2f209a516ffa0ccdf755380ce5f6766f66379",
+      "size_bytes": 267
+    }
+  ],
+  "generated_at": "2026-12-14T07:43:12Z",
+  "git": {
+    "ref": null,
+    "sha": null
+  },
+  "platform_handoff_surfaces": {
+    "active_idea_to_spec_candidate.json": {
+      "path": "runs/active_idea_to_spec_candidate.json",
+      "present": false,
+      "ready": false,
+      "source_mode": "not_configured"
+    },
+    "candidate_spec_materialization_report.json": {
+      "path": "runs/candidate_spec_materialization_report.json",
+      "present": false
+    },
+    "idea_to_spec_promotion_gate.json": {
+      "path": "runs/idea_to_spec_promotion_gate.json",
+      "present": false
+    }
+  },
+  "published_roots": [
+    "specs",
+    "runs"
+  ],
+  "required_surfaces": {
+    "platform_product_workspace_initialization_execution_report.json": true
+  },
+  "roots": {
+    "runs": {
+      "byte_count": 307107,
+      "file_count": 5
+    },
+    "specs": {
+      "byte_count": 426920,
+      "file_count": 49
+    }
+  },
+  "safety_gate": {
+    "redacted_local_path_occurrences": 0,
+    "status": "passed",
+    "warnings": []
+  },
+  "schema_version": 1
+}

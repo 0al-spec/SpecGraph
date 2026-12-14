@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the static GitView demo with the real pinned SpecSpace HTTP provider."""
+"""Check a static product workspace snapshot with the real pinned SpecSpace HTTP provider."""
 
 from __future__ import annotations
 
@@ -19,6 +19,9 @@ def main() -> int:
     parser.add_argument("--bundle-dir", required=True, type=Path)
     parser.add_argument("--consumer-repo", required=True, type=Path)
     parser.add_argument("--consumer-commit", required=True)
+    parser.add_argument("--workspace-id", default="gitview")
+    parser.add_argument("--expected-node-count", type=int, default=71)
+    parser.add_argument("--expected-edge-count", type=int, default=434)
     args = parser.parse_args()
     repo = args.consumer_repo.resolve()
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -46,7 +49,7 @@ def main() -> int:
                     base_url=f"http://127.0.0.1:{server.server_address[1]}",
                     cache=HttpArtifactCache(),
                 ),
-                workspace_id="gitview",
+                workspace_id=args.workspace_id,
             )
             status, graph = provider.read_spec_graph()
             manifest, error = provider._manifest()
@@ -54,7 +57,11 @@ def main() -> int:
                 raise ValueError(f"Demo manifest is unavailable: {error}")
             _, binding = provider._workspace_artifacts(manifest)
             summary = graph["summary"]
-            if status != 200 or summary["node_count"] != 71 or summary["edge_count"] != 434:
+            if (
+                status != 200
+                or summary["node_count"] != args.expected_node_count
+                or summary["edge_count"] != args.expected_edge_count
+            ):
                 raise ValueError(f"Unexpected demo graph: {status}, {summary}")
             if summary["diagnostic_count"] != 0 or summary["broken_edge_count"] != 0:
                 raise ValueError(f"Demo graph has diagnostics: {summary}")

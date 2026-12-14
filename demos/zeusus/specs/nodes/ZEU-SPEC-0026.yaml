@@ -1,0 +1,223 @@
+id: ZEU-SPEC-0026
+title: Legacy Isometric Sprite and Terrain Catalog
+kind: spec
+created_at: '2026-10-03T22:21:00Z'
+updated_at: '2026-10-04T10:01:15Z'
+status: frozen
+maturity: 1.0
+refines:
+- ZEU-SPEC-0024
+inputs:
+- .specgraph/legacy-visual-catalog-intent.md
+- specs/nodes/ZEU-SPEC-0024.yaml
+- docs/official manuals/
+- docs/evidence/legacy-fountain-crosswalk.md
+- references/ezeus-engine-contracts.md
+outputs:
+- specs/nodes/ZEU-SPEC-0026.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0026.yaml
+acceptance:
+- Legacy visual keys resolve through an explicit catalog to house progression/vacancy, road, water, dry-ground,
+  and currently supported demo-building raster entries; shared renderer code does not infer asset identity
+  from building-name branches.
+- The private asset manifest is the declared home for stable visual-key-to-source-asset bindings; each
+  manifest record declares mapping status, confidence, evidence references, usage boundary, anchor reference,
+  and source image dimensions, and unverified semantic mappings remain labeled candidates. Raster placement
+  preserves the ZEU-SPEC-0024 anchor and aspect ratio.
+- The legacy world scene projects one terrain presentation for every render-snapshot cell, including ordinary
+  dry ground and water, at that cell's grid location while preserving engine-owned terrain kind, map-cell
+  identity, and the accepted camera projection.
+- Missing or ambiguous stable-key mappings use a visible deterministic fallback and diagnostic without
+  silently substituting another image or changing terrain, entity, or cell identity.
+- Source provenance, semantic confidence, and usage limits are recorded per asset set; GOG-derived resources
+  remain local/private and are not committed, redistributed, or presented as verified original-Zeus parity.
+acceptance_evidence:
+- criterion: Legacy visual keys resolve through an explicit catalog to house progression/vacancy, road,
+    water, dry-ground, and currently supported demo-building raster entries; shared renderer code does
+    not infer asset identity from building-name branches.
+  evidence: specification.catalog_contract defines stable visual-key records and required asset categories;
+    scenario ZEU-LEGACY-CATALOG-001 covers each supported category.
+- criterion: The private asset manifest is the declared home for stable visual-key-to-source-asset bindings;
+    each manifest record declares mapping status, confidence, evidence references, usage boundary, anchor
+    reference, and source image dimensions, and unverified semantic mappings remain labeled candidates.
+    Raster placement preserves the ZEU-SPEC-0024 anchor and aspect ratio.
+  evidence: specification.catalog_contract.private_asset_manifest_contract assigns stable visual-key-to-source-asset
+    bindings to the private asset manifest, requires mapping status and evidence references per record,
+    and keeps candidate confidence bounded by available evidence; scenario ZEU-LEGACY-CATALOG-002 checks
+    manifest binding and evidence retention. ZEU-SPEC-0024 governs image/footprint coordinate mapping.
+- criterion: The legacy world scene projects one terrain presentation for every render-snapshot cell,
+    including ordinary dry ground and water, at that cell's grid location while preserving engine-owned
+    terrain kind, map-cell identity, and the accepted camera projection.
+  evidence: specification.terrain_projection requires one terrain projection per render-snapshot cell,
+    preserves terrain and cell identity, and keeps the accepted camera unchanged; scenario ZEU-LEGACY-CATALOG-003
+    covers dry, fertile, and water cells.
+- criterion: Missing or ambiguous stable-key mappings use a visible deterministic fallback and diagnostic
+    without silently substituting another image or changing terrain, entity, or cell identity.
+  evidence: specification.catalog_contract.unsupported_or_ambiguous_mapping and specification.terrain_projection.missing_asset_behavior
+    require visible deterministic fallback plus diagnostics without identity mutation; scenario ZEU-LEGACY-CATALOG-004
+    covers missing and ambiguous mappings.
+- criterion: Source provenance, semantic confidence, and usage limits are recorded per asset set; GOG-derived
+    resources remain local/private and are not committed, redistributed, or presented as verified original-Zeus
+    parity.
+  evidence: specification.provenance separates local GOG-derived inputs from eZeus source observations
+    and defines no-redistribution/no-compatibility-claim boundaries.
+prompt: Refine the legacy sprite presentation contract from ZEU-SPEC-0024 only for explicit catalog resolution
+  and per-cell terrain projection. Cover local prototype sprites for buildings, roads, dry ground, and
+  water; use declared anchors, aspect ratio, and visible deterministic fallback. Preserve engine-owned
+  cell identity and the exact accepted camera. Record source/provenance limits; do not claim original-Zeus
+  compatibility or permission to distribute GOG-derived assets.
+specification:
+  objective: Define renderer catalog lookup and complete terrain-to-grid coverage for the legacy isometric
+    asset prototype.
+  scope:
+    in:
+    - Stable visual-key mapping from render snapshots and terrain kinds to renderer asset records.
+    - House progression and vacant imagery, currently supported building visuals, road tiles, dry-ground
+      tiles, and water tiles.
+    - Per-cell terrain projection and explicit missing-asset fallback.
+    - Integration with explicit image and footprint anchors from ZEU-SPEC-0024.
+    - Explicit private-manifest bindings from stable visual keys to source records with evidence references.
+    - Required asset-record metadata for provenance, confidence, usage boundary, anchor reference, and
+      source image dimensions.
+    out:
+    - Changes to game definitions, gameplay rules, terrain classification, map cells, or simulation.
+    - Camera zoom, camera pose, hit-testing policy, and selection UX.
+    - Concrete source archive IDs, group IDs, image/frame IDs, or individual crosswalk corrections.
+    - Original-Zeus compatibility claims or redistribution of locally extracted images.
+  catalog_contract:
+    lookup_key: stable_visual_key_or_terrain_kind
+    key_stability_scope: renderer_catalog_only
+    asset_record_contains:
+    - stable_visual_key
+    - source_asset_name
+    - image_dimensions
+    - anchor_metadata_reference
+    - provenance
+    - semantic_confidence
+    - usage_boundary
+    - mapping_status
+    - evidence_references
+    source_archive_or_frame_ids_normative: false
+    required_visual_categories:
+    - house_progression_and_vacancy
+    - road
+    - dry_ground
+    - water
+    - currently_supported_demo_buildings
+    per_building_name_render_branches: false
+    visual_key_remains_non_authoritative: true
+    unsupported_or_ambiguous_mapping: explicit_diagnostic_and_fallback
+    concrete_mapping_location: private_asset_manifest
+    stable_visual_key_binding_home: private_asset_manifest
+    normative_acceptance_includes_individual_source_ids: false
+    private_asset_manifest_contract:
+      role: stable_visual_key_to_source_asset_binding_home
+      required_per_binding:
+      - stable_visual_key
+      - source_asset_reference
+      - mapping_status
+      - semantic_confidence
+      - evidence_references
+      - usage_boundary
+      - anchor_metadata_reference
+      - source_image_dimensions
+      evidence_reference_scope:
+      - archive_group_or_image_ids
+      - source_observation_notes
+      - fountain_correction_details
+      evidence_reference_scope_normative: false
+      unverified_entries_label: candidate_unverified
+      unverified_confidence_limit: available_evidence_only
+    mapping_evidence_contract:
+      status_values:
+      - evidence_backed_prototype
+      - candidate_unverified
+      evidence_references_required: true
+      unverified_semantic_mapping_must_remain_candidate: true
+      confidence_must_not_exceed_evidence: true
+  terrain_projection:
+    coverage: every_cell_in_render_snapshot
+    kinds:
+    - land
+    - fertile
+    - water
+    cell_origin_and_identity_changed: false
+    engine_owned_terrain_kind_changed: false
+    accepted_camera_projection_changed: false
+    missing_asset_behavior:
+      visible_fallback_required: true
+      deterministic: true
+      diagnostic_required: true
+      changes_terrain_classification: false
+      changes_entity_or_cell_identity: false
+  anchor_integration:
+    contract: ZEU-SPEC-0024
+    required_for_all_raster_assets: true
+    preserve_pixel_aspect_ratio: true
+    preview_and_committed_projection_shared: true
+    accepted_camera_projection: preserved_from_ZEU-SPEC-0024
+  provenance:
+    asset_set_manifest_required: true
+    individual_archive_group_or_image_ids: private_manifest_or_evidence_note_only
+    fountain_correction_details: private_manifest_or_evidence_note_only
+    local_gog_derived_assets:
+      version_control: excluded
+      distribution: excluded
+      semantic_mapping: project_authored_and_confidence_labeled
+    ezeus:
+      role: limited_comparative_source_observation
+      original_game_behavior_verified: false
+      source_or_asset_copy_permission_inferred: false
+  bdd_scenarios:
+  - id: ZEU-LEGACY-CATALOG-001
+    scenario: Resolve every supported legacy visual key explicitly
+    steps:
+    - Given render entities for each supported demo visual key and each house appearance variant
+    - When the legacy catalog resolves their visual records
+    - Then each resolves to the declared image, dimensions, anchor reference, and provenance
+    - And the renderer does not derive asset identity from ad-hoc building-name tests
+  - id: ZEU-LEGACY-CATALOG-002
+    scenario: Keep required catalog metadata with resolved raster assets
+    steps:
+    - Given catalog records for terrain, road, building, and world-space preview assets
+    - When the renderer resolves those stable visual keys
+    - Then each resolved record retains source image dimensions, anchor reference, provenance, semantic
+      confidence, usage boundary, stable visual key, mapping status, and evidence references
+    - And unverified semantic mappings remain marked as candidates
+    - And the asset is projected through the ZEU-SPEC-0024 anchor and aspect-ratio contract
+  - id: ZEU-LEGACY-CATALOG-003
+    scenario: Render each terrain kind on its matching grid cells
+    steps:
+    - Given adjacent land, fertile, and water cells in a render snapshot
+    - When the legacy terrain layer is projected with the accepted camera projection
+    - Then one terrain presentation occupies each corresponding grid cell
+    - And terrain kind, map-cell identity, and camera projection remain unchanged
+  - id: ZEU-LEGACY-CATALOG-004
+    scenario: Diagnose missing or ambiguous visual mappings
+    steps:
+    - Given an unresolved stable visual key and an ambiguous stable visual key
+    - When the legacy catalog resolves them for world presentation
+    - Then each produces the visible deterministic fallback and diagnostic
+    - And neither case silently substitutes another image or changes terrain, entity, or cell identity
+provenance:
+  actor_id: codex-agent
+  authority_class: authored
+  recorded_at: '2026-10-04T10:00:08Z'
+  notes: Normative rules define explicit key resolution, private-manifest binding ownership, evidence
+    status, confidence boundaries, and fallback. Concrete visual-key-to-frame bindings belong in the private
+    asset manifest; source observations, individual source IDs, and fountain correction details are linked
+    evidence rather than acceptance text. Existing loading of land-dry is observed, but ordinary land
+    is currently skipped by terrain rendering; that gap remains a requirement, not completed evidence.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261004T095932Z-ZEU-SPEC-0026-4babe466
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner authorized moving concrete visual-key-to-source bindings into the private manifest
+  with explicit evidence references. The accepted contract requires evidence status/confidence and candidate
+  labeling without embedding frame IDs in normative criteria.
+last_gate_at: '2026-10-04T10:01:15.159730+00:00'

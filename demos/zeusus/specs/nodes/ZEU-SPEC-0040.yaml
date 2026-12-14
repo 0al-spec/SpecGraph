@@ -1,0 +1,137 @@
+id: ZEU-SPEC-0040
+title: Olive orchards, crop readiness and oil production
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-11-29T18:09:00Z'
+updated_at: '2026-11-29T18:09:00Z'
+relates_to:
+- ZEU-SPEC-0028
+- ZEU-SPEC-0038
+inputs:
+- docs/evidence/sheep-and-olive-husbandry.md
+outputs:
+- specs/nodes/ZEU-SPEC-0040.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0040.yaml
+prompt: Specify how pruning and recurring ripe crops supply raw olives to an olive press and oil to an
+  agora.
+acceptance:
+- The player plants individual trees on meadow and pruners reach them across walkable land.
+- Care recency changes growth and an adult tree retains its identity across repeated harvests.
+- A reachable ripe crop can be picked once at any time and an unpicked crop remains available.
+- Road deliveries, pressing and vendor collection conserve the respective raw and finished inventories.
+- Tree state and in-flight work survive pause and restoration.
+acceptance_evidence:
+- criterion: The player plants individual trees on meadow and pruners reach them across walkable land.
+  evidence: ZEU-OLIVE-001 and scenarios 001 and 002.
+- criterion: Care recency changes growth and an adult tree retains its identity across repeated harvests.
+  evidence: ZEU-OLIVE-002 and ZEU-OLIVE-003 and scenarios 002 through 004.
+- criterion: A reachable ripe crop can be picked once at any time and an unpicked crop remains available.
+  evidence: ZEU-OLIVE-003 and ZEU-OLIVE-004 and scenarios 003 through 005.
+- criterion: Road deliveries, pressing and vendor collection conserve the respective raw and finished
+    inventories.
+  evidence: ZEU-OLIVE-005 and ZEU-OLIVE-006 and scenarios 005 through 007.
+- criterion: Tree state and in-flight work survive pause and restoration.
+  evidence: ZEU-OLIVE-007 and scenario 008.
+specification:
+  status_note: Owner-directed state-based harvest, adapted from eZeus; the original manual describes seasonal
+    harvest and original executable behavior is unverified.
+  rules:
+    ZEU-OLIVE-001: Each olive tree occupies one free meadow cell. The player may plant before building
+      a Growers' Lodge. A 2×2 lodge on buildable land needs staffing and road access to operate. Each
+      month an operating lodge can send a pruner to reachable trees. Pruners and pickers can cross walkable
+      land without a road beside each tree. An operating lodge may send pickers for ready crops at any
+      time.
+    ZEU-OLIVE-002: A young tree's growth and an adult tree's fruit development depend on time since its
+      last completed pruning. Recent care gives the fastest rate, older care a lower positive rate, and
+      a tree never tended or neglected past the configured limit makes no further progress until tended.
+      Care resumes existing progress. The engine distinguishes sapling, developing tree and adult canopy,
+      and on adults distinguishes bare of fruit, flowering and fruit-bearing states.
+    ZEU-OLIVE-003: A tended adult tree develops a crop according to its growth and care state. A ripe
+      crop remains available across calendar boundaries until picked, and is eligible for collection regardless
+      of month. After collection the same adult tree grows another crop at its configured pace.
+    ZEU-OLIVE-004: A completed pick on a reachable ripe tree transfers one raw olive lot to one picker
+      and clears the crop. A second picker cannot collect the same crop. On return to the lodge only the
+      accepted amount leaves the picker; collected cargo is independent of later crop growth.
+    ZEU-OLIVE-005: Road transport can move raw olives from the lodge directly to an accepting Olive Press
+      or to an accepting storehouse. A press can receive raw olives from a connected storehouse. A staffed,
+      road-served 2×2 press completes one processing batch by exchanging one raw lot for one oil lot if
+      it can store the output. A full output store, missing input or missing workers cannot consume input
+      or create oil. Raw olives and olive oil use distinct inventory keys.
+    ZEU-OLIVE-006: A press cart delivers finished oil to a connected storehouse that accepts oil. A staffed
+      oil vendor at an agora can collect available oil there and supply it to the stall on return for
+      distribution by a peddler. A granary, raw olives at any location or oil still in transit cannot
+      supply an oil request from the stall. Each transfer moves only the amount accepted.
+    ZEU-OLIVE-007: Orchard age, pruning, crop readiness and collection claims, raw and finished cargo
+      and press work are authoritative simulation state. Pausing freezes work. Saving, restoring or replaying
+      preserves outcomes under equivalent elapsed game time, including saves made before this rule change.
+  bdd_scenarios:
+  - id: ZEU-OLIVE-SCN-001
+    scenario: A tree may precede its lodge
+    steps:
+    - Given free meadow away from any road, an infertile site and no lodge
+    - When the player attempts to plant at both sites
+    - Then one sapling occupies the meadow and the invalid placement incurs no cost
+    - When time passes before a pruner reaches the sapling
+    - Then it retains its initial growth
+  - id: ZEU-OLIVE-SCN-002
+    scenario: A visit restores the fast growth rate
+    steps:
+    - Given three comparable growing trees with recent, older and expired pruning respectively
+    - When an equal growth interval passes within their respective care bands
+    - Then the recently tended tree advances most, the older one less and the neglected one stays still
+    - When a staffed road-connected lodge sends a pruner across open meadow to the neglected tree
+    - Then after the visit its growth resumes from its retained progress at the recent-care rate
+  - id: ZEU-OLIVE-SCN-003
+    scenario: A reachable ripe tree can be collected in any month
+    steps:
+    - Given a mature tree with ready fruit and a reachable staffed lodge outside January and February
+    - When two pickers attempt to collect the same crop
+    - Then only one carries one raw olive lot and the tree keeps its adult canopy and identity
+    - And another visit cannot yield a second lot until a new crop ripens
+  - id: ZEU-OLIVE-SCN-004
+    scenario: An unpicked crop survives calendar boundaries and a picked tree bears again
+    steps:
+    - Given a ripe unpicked tree
+    - When the simulation crosses a calendar boundary without collecting it
+    - Then the crop remains ready
+    - When the same adult is picked, tended and develops another crop
+    - Then it can yield one new lot without replanting the tree or waiting for a calendar season
+  - id: ZEU-OLIVE-SCN-005
+    scenario: Picked fruit waits for space
+    steps:
+    - Given a picker carrying a lot and a lodge with no space
+    - When the picker returns
+    - Then the picker retains the lot and no oil has been produced
+    - When the lodge can accept the lot
+    - Then the lodge gains one raw olive lot and the picker carries none
+  - id: ZEU-OLIVE-SCN-006
+    scenario: The press requires raw stock, workers and output space
+    steps:
+    - Given a press awaiting a batch with no raw olives
+    - When processing time passes
+    - Then no oil is created
+    - When one raw lot is delivered directly from a connected lodge and output is full or the press has
+      no workers
+    - Then the raw lot remains available and the oil stock stays unchanged
+    - When workers, road access, free output space and the required processing work are available
+    - Then the press consumes one raw lot and adds one oil lot
+  - id: ZEU-OLIVE-SCN-007
+    scenario: Stored fruit feeds a press while stored oil supplies a vendor
+    steps:
+    - Given a staffed oil vendor, an accepting storehouse with one raw lot and zero oil, and a press
+    - When there is no road connection between the press and storehouse
+    - Then the press obtains no fruit and the vendor obtains no oil
+    - When connected roads allow raw delivery, pressing, oil delivery to the storehouse and the vendor's
+      return
+    - Then one finished lot reaches the stall for its peddler and the raw lot is spent once
+  - id: ZEU-OLIVE-SCN-008
+    scenario: Restore a ready crop and an in-flight delivery
+    steps:
+    - Given one picked tree, one unpicked ripe tree, olives in transit and a press partway through a batch
+    - When the simulation is paused and saved
+    - Then the crop and work remain at their saved position while paused
+    - When the save resumes with the same commands and elapsed time as uninterrupted play
+    - Then the same crops progress, the same cargo arrives and the same stocks and adult tree identities
+      remain

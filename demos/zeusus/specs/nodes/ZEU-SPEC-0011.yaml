@@ -1,0 +1,194 @@
+id: ZEU-SPEC-0011
+title: Pure Finite-Grid Orthogonal Route Search
+kind: spec
+created_at: '2026-09-26T16:51:18Z'
+updated_at: '2026-09-26T17:24:00Z'
+status: specified
+maturity: 0.4
+refines:
+- ZEU-SPEC-0009
+inputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0011.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0011.yaml
+acceptance:
+- Search is pure over a finite grid of addressable cells with unit-cost orthogonal transitions; breadth-first
+  search enumerates neighbors in fixed north, east, south, west order and returns the first-discovered
+  shortest route.
+- The start coordinate must be in bounds and traversable. The terminal target must be in bounds and have
+  terrain admitted by ordinary-road route classification; occupancy rejection alone is bypassed for the
+  final cell. This exception never bypasses terrain rules.
+- A successful result is an ordered sequence of distinct cells including start and target. Equal start
+  and target succeeds with that single cell when the start is valid.
+- Invalid required coordinates, an out-of-bounds start or target, a non-traversable start, or no admissible
+  connection returns explicit no_path with zero route cells; no partial or fallback route is returned.
+- Search performs no world mutation and does not establish placement eligibility; later placement preflight
+  and atomic composition remain governed by ZEU-SPEC-0005 and ZEU-SPEC-0003. eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  is comparative provenance only. No arbitrary fixed route-distance cap is imposed; visited-cell BFS is
+  bounded by the finite grid, with at most V-1 transitions in a simple route and O(V+E) time / O(V) auxiliary
+  space for V cells and E orthogonal adjacencies.
+acceptance_evidence:
+- criterion: Search is pure over a finite grid of addressable cells with unit-cost orthogonal transitions;
+    breadth-first search enumerates neighbors in fixed north, east, south, west order and returns the
+    first-discovered shortest route.
+  evidence: specification.search uses unit-cost BFS on the finite addressable grid, enumerates north/east/south/west,
+    and resolves ties by first discovery.
+- criterion: The start coordinate must be in bounds and traversable. The terminal target must be in bounds
+    and have terrain admitted by ordinary-road route classification; occupancy rejection alone is bypassed
+    for the final cell. This exception never bypasses terrain rules.
+  evidence: specification.endpoints separates target-terrain admissibility from occupancy, and limits
+    the terminal exception to occupancy.
+- criterion: A successful result is an ordered sequence of distinct cells including start and target.
+    Equal start and target succeeds with that single cell when the start is valid.
+  evidence: specification.result returns distinct ordered cells inclusive of endpoints and defines valid
+    equal endpoints as a one-cell route.
+- criterion: Invalid required coordinates, an out-of-bounds start or target, a non-traversable start,
+    or no admissible connection returns explicit no_path with zero route cells; no partial or fallback
+    route is returned.
+  evidence: specification.failure returns no_path and zero cells for invalid coordinates, invalid start,
+    or missing connection, and prohibits partial and fallback results.
+- criterion: Search performs no world mutation and does not establish placement eligibility; later placement
+    preflight and atomic composition remain governed by ZEU-SPEC-0005 and ZEU-SPEC-0003. eZeus revision
+    474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance only. No arbitrary fixed route-distance
+    cap is imposed; visited-cell BFS is bounded by the finite grid, with at most V-1 transitions in a
+    simple route and O(V+E) time / O(V) auxiliary space for V cells and E orthogonal adjacencies.
+  evidence: specification.purity forbids world mutation and placement authority, delegates eligibility
+    and atomicity to ZEU-SPEC-0005 and ZEU-SPEC-0003, while specification.search defines finite-grid complexity;
+    source_provenance limits eZeus to comparison.
+prompt: Specify only the pure finite-grid orthogonal route-search algorithm delegated by ZEU-SPEC-0009.
+  Define deterministic unit-cost BFS with fixed north/east/south/west neighbor order, endpoint validity,
+  occupancy-only terminal exception, endpoint-inclusive ordered distinct output, explicit no_path behavior
+  without fallback, and purity. Keep ghost invalidation and submission suppression in ZEU-SPEC-0010, route-view
+  terrain/occupant classification in ZEU-SPEC-0012, command composition in ZEU-SPEC-0006, placement eligibility
+  in ZEU-SPEC-0005, and atomicity in ZEU-SPEC-0003. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  as comparative provenance only. Do not implement code or claim original-Zeus compatibility.
+specification:
+  objective: Define the pure deterministic finite-grid algorithm that selects an orthogonal road route.
+  bdd_scenarios:
+  - id: ZEU-ROAD-SEARCH-001
+    scenario: Resolve equal shortest routes in fixed neighbor order
+    steps:
+    - Given a finite grid with start at (0, 0), target at (1, 1), east as x plus one, west as x minus
+      one, north as y minus one, and south as y plus one
+    - And the only two shortest routes are east-then-south and south-then-east, while north and west from
+      the start are out of bounds
+    - When breadth-first search expands neighbors in north, east, south, west order
+    - Then it returns the east-then-south route as the first discovered shortest route
+    - And repeated searches over the same grid return the identical ordered cells
+  - id: ZEU-ROAD-SEARCH-002
+    scenario: Permit an occupied target only as the terminal route cell
+    steps:
+    - Given a traversable start, a connected traversable approach, and an in-bounds occupied target
+    - When the route search treats target occupancy as a terminal exception
+    - Then it may return the target as the final route cell without returning no_path solely for its occupancy
+    - And an occupied cell before the target remains blocked as an intermediate route cell
+  - id: ZEU-ROAD-SEARCH-003
+    scenario: Return no path for invalid endpoints or disconnected search space
+    steps:
+    - Given an out-of-bounds target, a non-traversable start, or no admissible connection to the target
+    - When route search is performed for any such case
+    - Then it returns explicit no_path with zero route cells
+    - And it does not return a partial route or endpoint-only fallback
+  - id: ZEU-ROAD-SEARCH-004
+    scenario: Return one cell when a valid start is also the target
+    steps:
+    - Given the start coordinate is in-bounds and traversable
+    - When the requested target equals the start
+    - Then search succeeds with the one-cell ordered route containing that coordinate
+    - And no world state is changed
+  - id: ZEU-ROAD-SEARCH-005
+    scenario: Search a route longer than one hundred transitions on the finite map
+    steps:
+    - Given a clear 64 by 64 grid with start (0,0) and target (63,38)
+    - When breadth-first search runs without an arbitrary distance cap
+    - Then it returns the shortest route of 101 transitions
+    - And the finite grid and visited-cell set bound the search
+  - id: ZEU-ROAD-SEARCH-006
+    scenario: Do not let occupied-target exception bypass blocked terrain
+    steps:
+    - Given an in-bounds target lies on terrain excluded from ordinary road routing
+    - When route search applies the terminal occupancy exception
+    - Then it returns no_path because target terrain is inadmissible
+    - And the occupancy exception does not make the target terrain traversable
+  scope:
+    in:
+    - Finite-grid endpoint validation, unit-cost BFS, deterministic tie resolution, ordered route output,
+      and no_path behavior.
+    out:
+    - Terrain and occupant classification for route-view cells, defined by ZEU-SPEC-0012.
+    - Ghost invalidation or submission suppression, which belong to ZEU-SPEC-0010.
+    - Route-to-command composition under ZEU-SPEC-0006, placement eligibility under ZEU-SPEC-0005, and
+      atomicity under ZEU-SPEC-0003.
+    - World mutation, fallback behavior, and original-Zeus compatibility claims.
+  grid:
+    domain: finite_set_of_addressable_cells
+    adjacency: orthogonal_edge_sharing
+    transition_cost: one
+  endpoints:
+    start: must_be_in_bounds_and_traversable
+    target: must_be_in_bounds
+    target_terrain: must_be_admitted_by_ordinary_road_route_classification
+    target_occupancy: bypass_occupancy_rejection_for_terminal_target_only
+    terminal_exception_scope: occupancy_only_never_terrain_or_bounds
+    invalid_required_coordinate: explicit_no_path
+    equal_start_and_target: one_cell_success_if_start_is_valid
+  search:
+    algorithm: breadth_first_search
+    neighbor_order:
+    - north
+    - east
+    - south
+    - west
+    tie_break: first_discovered_shortest_route
+    shortest: minimum_number_of_unit_cost_transitions
+    visited_cell_repetition: forbidden
+    maximum_simple_route_transitions: addressable_cell_count_minus_one
+    arbitrary_fixed_distance_cap: forbidden
+    complexity:
+      time: O(V+E)
+      auxiliary_space: O(V)
+      V: addressable_cells
+      E: orthogonal_adjacencies
+  result:
+    success: ordered_distinct_cells_from_start_to_target_inclusive
+    no_path: explicit_result_with_zero_route_cells
+    occupied_terminal_target_alone_is_no_path: false
+  failure:
+    causes:
+    - invalid_required_coordinate
+    - out_of_bounds_start_or_target
+    - non_traversable_start
+    - no_admissible_connection
+    partial_route: forbidden
+    fallback_route: forbidden
+    endpoint_only_fallback: forbidden
+    direct_trace_fallback: forbidden
+  purity:
+    world_mutation: forbidden
+    placement_eligibility_granted: false
+    placement_eligibility_authority: ZEU-SPEC-0005
+    atomic_composition_authority: ZEU-SPEC-0003
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0-or-later
+    authority: comparative_provenance_only
+    observations:
+    - engine/epathfinder.cpp:53-63 checks whether a neighbor is the finish before rejecting it for walkability.
+      This is a useful comparison for target handling, but does not establish that target terrain is buildable;
+      Zeusus deliberately narrows the exception to occupancy.
+    - The route-search contract is a Zeusus adaptation and does not assert original-Zeus compatibility.
+    original_zeus_compatibility: not_claimed
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-26T16:51:18Z'
+  notes: Materializes the pure finite-grid route-search algorithm delegated by ZEU-SPEC-0009; it makes
+    no runtime implementation or compatibility claim.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'

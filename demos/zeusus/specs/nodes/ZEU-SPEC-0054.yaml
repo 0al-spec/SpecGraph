@@ -1,0 +1,110 @@
+id: ZEU-SPEC-0054
+title: Calculate local appeal from civic decorations
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-14T06:37:14Z'
+updated_at: '2026-12-14T07:21:30Z'
+relates_to:
+- ZEU-SPEC-0032
+- ZEU-SPEC-0041
+depends_on:
+- ZEU-SPEC-0053
+- ZEU-SPEC-0058
+inputs:
+- docs/evidence/city-beautification-specgraph.md
+- docs/evidence/ezeus-beautification-source-trace.md
+outputs:
+- specs/nodes/ZEU-SPEC-0054.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0054.yaml
+prompt: Define the local appeal field produced by city decorations and the deterministic state consumers
+  can observe.
+acceptance:
+- A completed decoration adds a local contribution determined by its footprint and each distance band.
+- Independent sources stack, and commands immediately update the inputs for background calculation.
+- Appeal is reproducible from city state in headless play, saves and replay.
+- Current demo house eligibility remains governed by the adopted housing contract.
+- Only a complete background result for the current city and appeal revision can replace the published
+  field.
+acceptance_evidence:
+- criterion: A completed decoration adds a local contribution determined by its footprint and each distance
+    band.
+  evidence: ZEU-APPEAL-001 and ZEU-APPEAL-SCN-001 define the planned headless acceptance check.
+- criterion: Independent sources stack, and commands immediately update the inputs for background calculation.
+  evidence: ZEU-APPEAL-002 and ZEU-APPEAL-SCN-002 define the planned headless acceptance check.
+- criterion: Appeal is reproducible from city state in headless play, saves and replay.
+  evidence: ZEU-APPEAL-003 and ZEU-APPEAL-SCN-003 define the planned headless acceptance check.
+- criterion: Current demo house eligibility remains governed by the adopted housing contract.
+  evidence: ZEU-APPEAL-004 and ZEU-APPEAL-SCN-004 define the planned headless acceptance check.
+- criterion: Only a complete background result for the current city and appeal revision can replace the
+    published field.
+  evidence: ZEU-APPEAL-005 and ZEU-APPEAL-SCN-005 define the planned headless acceptance check.
+specification:
+  status_note: Proposed product contract for owner review. Scenarios describe future tests.
+  rules:
+    ZEU-APPEAL-001: An appeal profile is a list of signed integer contributions indexed by nonnegative
+      distance band. Distance is the minimum Chebyshev distance from the queried cell to any cell in the
+      source footprint; footprint cells use band zero. Each source contributes exactly once per queried
+      cell, including for a multi-cell footprint. Beyond the last band its contribution is zero. Evaluate
+      only in-bounds cells; clip at the map boundary.
+    ZEU-APPEAL-002: Sum contributions from all committed sources for each cell. The first civic definitions
+      may supply positive profiles; negative profiles require an explicitly specified source and are not
+      inferred from other city activity. Successful construction and demolition update the authoritative
+      source set and advance the appeal input revision when the city command commits, including while
+      paused. Rejected commands leave the source set and appeal input revision unchanged.
+    ZEU-APPEAL-003: The appeal field is derived from committed city facts and the active recorded rules,
+      without frame time or render state. Rebuilding it from saved or replayed sources gives the same
+      cell values. The city exposes cell appeal for a city read model and downstream consumers.
+    ZEU-APPEAL-004: Expose cell appeal independently of house progression. Applying it as a house upgrade
+      or downgrade requirement needs its own eligibility, timing and migration decision. ZEU-SPEC-0041
+      continues to govern the current demo.
+    ZEU-APPEAL-005: Calculate the field in the background from an immutable snapshot tagged with the city
+      and appeal input revision. Work may be coalesced across edits. Publish the newest matching complete
+      field atomically, including while paused. A result from a superseded revision or previous city has
+      no effect. Decorative consumers may show the last complete view for that same city while the new
+      result is pending. An authoritative simulation policy that requires current appeal must use the
+      result for its prescribed logical input revision under ZEU-SPEC-0058.
+  bdd_scenarios:
+  - id: ZEU-APPEAL-SCN-001
+    scenario: Use one contribution per multi-cell source and clip at edges
+    steps:
+    - Given a 2 by 2 garden touching a map edge with test appeal bands 8, 4 and 1
+    - When appeal is queried on its footprint and at distances one, two and three
+    - Then the garden contributes 8, 4, 1 and 0 respectively
+    - And no cell across the opposite map edge receives its contribution
+  - id: ZEU-APPEAL-SCN-002
+    scenario: Remove only the demolished source while paused
+    steps:
+    - Given a paused city where two gardens contribute 4 and 1 to the same cell
+    - When an authorized paused command demolishes the first garden and the matching background result
+      completes
+    - Then the queried cell changes from 5 to 1 without advancing simulation time
+    - And a rejected demolition leaves the source revision and published value unchanged
+  - id: ZEU-APPEAL-SCN-003
+    scenario: Rebuild equivalent appeal headlessly
+    steps:
+    - Given a city grown through a sequence of completed and demolished decorations
+    - When the city is saved and reloaded and the same command history is replayed headlessly
+    - Then the resulting appeal values agree for every cell
+  - id: ZEU-APPEAL-SCN-004
+    scenario: Keep current housing policy independent
+    steps:
+    - Given two otherwise equivalent demo houses with different local appeal and the same resource eligibility
+    - When the existing housing rules evaluate both over the same interval
+    - Then both have the same progression eligibility
+  - id: ZEU-APPEAL-SCN-005
+    scenario: Discard superseded appeal results across edits and a city switch
+    steps:
+    - Given a published appeal field and pending work for that city after two edits
+    - When the newer result completes before the older result
+    - Then only the newer matching revision is published
+    - When a result from that city completes after switching to a different city
+    - Then the newly opened city does not expose any values from the previous city
+  source_provenance:
+    decision: Adapted from eZeus appeal. Zeusus proposes integer bands, grid distance and revision-checked
+      background publication. The owner requested background computation across the game. Profile values
+      are balance data; scenario numbers are fixtures.
+    source: eZeus 474a96206278293dbd9cde6d506b5570934f8acf, GPL-3.0. eHeatGetters selects value and range,
+      eHeatMap adds distance-attenuated contributions, and eBuilding::appeal averages the house footprint.
+      Its exact circular falloff and housing thresholds are not adopted here.

@@ -1,0 +1,216 @@
+id: ZEU-SPEC-0002
+title: Zeusus Decision Ledger Pilot
+kind: spec
+created_at: '2026-09-23T21:48:00Z'
+updated_at: '2026-09-23T21:53:20Z'
+status: specified
+maturity: 0.4
+inputs:
+- .specgraph/decision-ledger-intent.md
+outputs:
+- specs/nodes/ZEU-SPEC-0002.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0002.yaml
+acceptance:
+- Records stable decision IDs, current status, decision date and authority, adopted rule, rationale, consequences,
+  source documents, evidence, relationships and review triggers.
+- Does not invent alternatives or rationale that are absent from the recorded source; unknown historical
+  deliberation remains explicitly unknown.
+- 'Records three accepted Zeusus decisions: renderer-independent engine, cargo-preserving loaded-hauler
+  demolition behavior, and renderer-owned mode-specific hit testing.'
+- Treats the ledger as a SpecGraph product-workspace project-spec record and traceability mirror; it does
+  not claim that this pilot exercises the separately documented canonical Node format with metadata.type=decision
+  or replaces detailed ADR and constitution text.
+- Distinguishes authored Zeusus rules and architecture from eZeus source observations; makes no claim
+  of original-Zeus compatibility.
+acceptance_evidence:
+- criterion: Records stable decision IDs, current status, decision date and authority, adopted rule, rationale,
+    consequences, source documents, evidence, relationships and review triggers.
+  evidence: specification.decisions contains three records with these fields or an explicit unknown value
+    where historical deliberation was not captured.
+- criterion: Does not invent alternatives or rationale that are absent from the recorded source; unknown
+    historical deliberation remains explicitly unknown.
+  evidence: The ledger does not invent alternatives or rationale; each decision record marks considered_options
+    as not_recorded_in_source, and record_contract.unknown_policy keeps unknown historical deliberation
+    explicitly unknown.
+- criterion: 'Records three accepted Zeusus decisions: renderer-independent engine, cargo-preserving loaded-hauler
+    demolition behavior, and renderer-owned mode-specific hit testing.'
+  evidence: 'specification.decisions records exactly three accepted Zeusus decisions with status adopted:
+    ZEU-DEC-0001 is the renderer-independent engine decision, ZEU-DEC-0002 is the cargo-preserving loaded-hauler
+    demolition behavior decision, and ZEU-DEC-0003 is the renderer-owned mode-specific hit testing decision.'
+- criterion: Treats the ledger as a SpecGraph product-workspace project-spec record and traceability mirror;
+    it does not claim that this pilot exercises the separately documented canonical Node format with metadata.type=decision
+    or replaces detailed ADR and constitution text.
+  evidence: known_limitations says these are structured entries inside a kind=spec project-spec node and
+    that this pilot does not exercise canonical Node records with metadata.type=decision; record_contract.source_of_truth
+    keeps ADR and constitution as the detailed project contracts.
+- criterion: Distinguishes authored Zeusus rules and architecture from eZeus source observations; makes
+    no claim of original-Zeus compatibility.
+  evidence: ZEU-DEC-0003 records its renderer-owned mode-specific hit testing as an authored Zeusus architecture
+    decision and labels the eZeus pointer-input source only as a limited source observation; authority_and_evidence.ezeus_boundary
+    says that eZeus does not establish original-Zeus behavior, and the scope excludes claims of original-Zeus
+    compatibility.
+prompt: Refine only the structure and traceability contract for this small Zeusus decision-ledger pilot.
+  Preserve all three adopted decisions and their authority. Do not invent historical alternatives, change
+  project rules, modify SpecGraph core policy, or claim that eZeus establishes the adopted behavior.
+specification:
+  objective: Record a small set of accepted Zeusus decisions in the product workspace with enough provenance
+    and evidence to understand their current status without replacing their detailed project contracts.
+  scope:
+    in:
+    - Three accepted architecture and engine decisions already recorded in Zeusus project sources.
+    - Stable decision identifiers, status, date, authority, adopted rule, rationale, consequences, references,
+      relationships, evidence class and review triggers.
+    - A bounded test of representing decision records inside a SpecGraph project spec.
+    out:
+    - New gameplay or renderer behavior.
+    - Claims of original-Zeus compatibility.
+    - Claims that this pilot exercises canonical Decision nodes or immutable event-store semantics.
+    - Replacement of ADRs, constitution, source code, or tests as the detailed behavior authority.
+  record_contract:
+    required_fields:
+    - id
+    - title
+    - status
+    - decided_at
+    - authority
+    - adopted_rule
+    - rationale
+    - consequences
+    - considered_options
+    - source_documents
+    - evidence
+    - relationships
+    - review_trigger
+    unknown_policy: Use not_recorded_in_source when prior deliberation or provenance is not preserved;
+      do not reconstruct it as fact.
+    supersession_policy: Preserve prior records and add an explicit successor relationship when a decision
+      changes; do not silently rewrite the history of an accepted decision.
+    source_of_truth: ADRs and constitution remain the detailed Zeusus contracts for this pilot; this SpecGraph
+      node tracks decision state and traceability links.
+  decisions:
+  - id: ZEU-DEC-0001
+    title: Renderer-independent authoritative engine
+    status: adopted
+    decided_at: '2026-09-23'
+    authority: user_direction
+    adopted_rule: Domain, rules, simulation and runtime own authoritative gameplay; renderers consume
+      snapshots and submit commands, and do not drive simulation through frame callbacks.
+    rationale: Keep gameplay behavior independent of the current RealityKit renderer and possible future
+      renderer adapters.
+    consequences:
+    - Renderer selection and frame pacing cannot alter authoritative simulation rules.
+    - The same runtime contract can be used by the native client and headless CLI.
+    considered_options: not_recorded_in_source
+    source_documents:
+    - docs/adr/0001-renderer-independent-runtime.md
+    - constitution.md#1-the-simulation-owns-the-game
+    evidence:
+      class: adopted_project_contract
+      references:
+      - docs/adr/0001-renderer-independent-runtime.md
+      - docs/evidence/city-runtime.md
+    relationships:
+      supersedes: []
+      depends_on: []
+      conflicts_with: []
+    review_trigger: Revisit if an engine requirement is proposed that imports renderer types or takes
+      frame duration as authoritative simulation input.
+  - id: ZEU-DEC-0002
+    title: Loaded haulers preserve cargo when an endpoint is demolished
+    status: adopted
+    decided_at: '2026-09-23'
+    authority: user_direction
+    adopted_rule: Demolishing an endpoint does not delete a loaded hauler or its cargo; a missing receiver
+      releases its reservation and leaves the hauler waiting for reassignment, while a missing source
+      permits delivery to the existing receiver before an empty retirement, subject to the documented
+      return-phase rule.
+    rationale: The actor owns cargo after dispatch; demolition of its source building must not imply death
+      of the separate transit actor.
+    consequences:
+    - Cargo and actor lifecycle remain valid across demolition and save/load.
+    - A receiver reservation is released when that receiver no longer exists.
+    considered_options: not_recorded_in_source
+    source_documents:
+    - constitution.md#5-transit-actors-own-in-flight-cargo
+    - docs/evidence/logistics-cancellation.md
+    - docs/evidence/logistics-save-invariants.md
+    evidence:
+      class: behaviorally_tested_project_rule
+      scenarios:
+      - ZEU-LOGISTICS-003
+      - ZEU-LOGISTICS-004
+      - ZEU-LOGISTICS-005
+      - ZEU-LOGISTICS-006
+    relationships:
+      supersedes: []
+      depends_on:
+      - ZEU-DEC-0001
+      conflicts_with: []
+    review_trigger: Revisit only if a new user-approved cargo ownership or demolition lifecycle contract
+      changes the documented actor-preservation behavior.
+  - id: ZEU-DEC-0003
+    title: Entity hit testing belongs to renderer input adapters
+    status: adopted
+    decided_at: '2026-09-23'
+    authority: user_direction
+    adopted_rule: The engine owns cell identity, occupancy, footprint and entity commands, while presentation
+      adapters own hit testing; a 3D adapter may target a rendered model and a legacy 2D sprite adapter
+      may restrict targeting to occupied footprint cells.
+    rationale: Hit testing depends on presentation geometry and must not turn into a renderer dependency
+      in the authoritative engine.
+    consequences:
+    - Engine contracts can be tested without model or sprite geometry.
+    - Later visual acceptance can validate the distinct 3D and legacy 2D policies.
+    considered_options: not_recorded_in_source
+    source_documents:
+    - constitution.md#1-the-simulation-owns-the-game
+    - docs/adr/0003-switchable-renderer-camera-modes.md
+    - docs/references/ezeus-engine-contracts.md#3-pointer-input-and-target-selection
+    evidence:
+      class: adopted_architecture_with_unverified_visual_acceptance
+      references:
+      - docs/adr/0003-switchable-renderer-camera-modes.md
+      - docs/evidence/map-tap-camera-regression.md
+    source_observation:
+      repository_revision: 474a96206278293dbd9cde6d506b5570934f8acf
+      source: widgets/egamewidget.cpp, eGameWidget::pixToId and tile-mediated pointer handling
+      status: limited_source_observation_not_original_game_verification
+    relationships:
+      supersedes: []
+      depends_on:
+      - ZEU-DEC-0001
+      conflicts_with: []
+    review_trigger: Revisit adapter policies during visual UX acceptance or if renderer-independent engine
+      identity and occupancy contracts change.
+  known_limitations:
+  - The current product workspace stores these entries as structured data inside a kind=spec node; this
+    pilot does not exercise SpecGraph's separately documented canonical Node format with metadata.type=decision.
+  - Considered alternatives from the original conversations were not captured as durable records and are
+    not reconstructed here.
+  - This spec and its run receipts are not runtime gameplay, visual, original-game, or physical-device
+    evidence.
+  authority_and_evidence:
+    decision_authority: The three adopted decisions originate in user direction recorded in the current
+      project history and corresponding project documents.
+    ezeus_boundary: The eZeus pointer-input finding is a source observation used for context only; it
+      does not establish original-Zeus behavior or determine the adopted Zeusus policy.
+    runtime_evidence: Existing tests are linked only for the cargo behavior; SpecGraph validation proves
+      artifact structure and refinement, not gameplay correctness.
+provenance:
+  actor_id: codex-agent
+  authority_class: authored
+  recorded_at: '2026-09-23T21:51:00Z'
+  notes: Structured ledger pilot authored from existing accepted Zeusus decisions. Historical alternatives
+    are explicitly marked unknown. The canonical Node Decision format is documented in SpecGraph but was
+    not exercised through this product-workspace pilot.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260923T215226Z-ZEU-SPEC-0002-24adf3bf
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: ''
+last_gate_at: '2026-09-23T21:53:20.814789+00:00'

@@ -1,0 +1,253 @@
+id: ZEU-SPEC-0009
+title: Obstacle-Aware Road-Stroke Integration
+kind: spec
+created_at: '2026-09-26T12:00:00Z'
+updated_at: '2026-09-27T14:36:30Z'
+status: reviewed
+maturity: 0.8
+refines:
+- ZEU-SPEC-0006
+inputs:
+- specs/nodes/ZEU-SPEC-0006.yaml
+- specs/nodes/ZEU-SPEC-0003.yaml
+- specs/nodes/ZEU-SPEC-0005.yaml
+- specs/nodes/ZEU-SPEC-0010.yaml
+- specs/nodes/ZEU-SPEC-0011.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+- specs/nodes/ZEU-SPEC-0013.yaml
+- specs/nodes/ZEU-SPEC-0015.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0009.yaml
+acceptance:
+- The internal route planner consumes a finite placement grid and uses deterministic strategy passes from
+  child ZEU-SPEC-0015, delegating pure orthogonal route search and ordered endpoint-inclusive output to
+  child ZEU-SPEC-0011; strategy selection is hidden engine/game-design/UX configuration, not a player
+  option.
+- Route-view cell classification is defined by child ZEU-SPEC-0012, including empty candidates, existing-road
+  connectors, blocked intermediate occupants, non-buildable terrain, and ordinary-water exclusion.
+- The start must be in-bounds and traversable. The target must be in-bounds and have road-admissible terrain;
+  occupancy alone does not cause route no_path. The occupancy-only terminal exception is defined by ZEU-SPEC-0011
+  and the occupied-target preview behavior by ZEU-SPEC-0010.
+- Route-search admissibility does not grant placement eligibility. Valid-preview command expansion is
+  defined by ZEU-SPEC-0013; each emitted leaf requires complete-footprint preflight under ZEU-SPEC-0005,
+  and any failed leaf causes ZEU-SPEC-0003 to reject the entire root without world change.
+- This node specifies optional road-stroke route strategy under ZEU-SPEC-0006; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  is comparative provenance only, not policy or compatibility evidence.
+acceptance_evidence:
+- criterion: The internal route planner consumes a finite placement grid and uses deterministic strategy
+    passes from child ZEU-SPEC-0015, delegating pure orthogonal route search and ordered endpoint-inclusive
+    output to child ZEU-SPEC-0011; strategy selection is hidden engine/game-design/UX configuration, not
+    a player option.
+  evidence: specification.route_grid defines finite orthogonal placement-grid search; child ZEU-SPEC-0015
+    defines deterministic internal planner passes and hidden strategy selection, while child ZEU-SPEC-0011
+    defines pure route search and ordered endpoint-inclusive output.
+- criterion: Route-view cell classification is defined by child ZEU-SPEC-0012, including empty candidates,
+    existing-road connectors, blocked intermediate occupants, non-buildable terrain, and ordinary-water
+    exclusion.
+  evidence: child ZEU-SPEC-0012 defines an immutable route-view snapshot and the required cell classes
+    while leaving placement eligibility to ZEU-SPEC-0005.
+- criterion: The start must be in-bounds and traversable. The target must be in-bounds and have road-admissible
+    terrain; occupancy alone does not cause route no_path. The occupancy-only terminal exception is defined
+    by ZEU-SPEC-0011 and the occupied-target preview behavior by ZEU-SPEC-0010.
+  evidence: specification.endpoint_rules requires an in-bounds traversable start and an in-bounds target
+    with road-admissible terrain, while ZEU-SPEC-0011 bypasses only target occupancy; ZEU-SPEC-0010 defines
+    preview validity for occupied terminals.
+- criterion: Route-search admissibility does not grant placement eligibility. Valid-preview command expansion
+    is defined by ZEU-SPEC-0013; each emitted leaf requires complete-footprint preflight under ZEU-SPEC-0005,
+    and any failed leaf causes ZEU-SPEC-0003 to reject the entire root without world change.
+  evidence: specification.placement_boundary retains ZEU-SPEC-0005 complete-footprint preflight and ZEU-SPEC-0003
+    atomic root rejection without authoritative world change; ZEU-SPEC-0013 owns valid-preview command
+    expansion.
+- criterion: This node specifies optional road-stroke route strategy under ZEU-SPEC-0006; eZeus revision
+    474a96206278293dbd9cde6d506b5570934f8acf is comparative provenance only, not policy or compatibility
+    evidence.
+  evidence: specification.scope keeps route strategy under ZEU-SPEC-0006, and specification.source_provenance
+    identifies the eZeus revision as comparative provenance without policy authority or compatibility
+    claim.
+prompt: Act as the integration aggregate coordinating obstacle-aware road-stroke routing under ZEU-SPEC-0006.
+  The internal route planner's deterministic strategy passes and initial straight-first preference are
+  specified by ZEU-SPEC-0015, while route-view classification, pure finite-grid search, occupied-target
+  ghost validity, and valid-preview command expansion are defined by ZEU-SPEC-0012, ZEU-SPEC-0011, ZEU-SPEC-0010,
+  and ZEU-SPEC-0013 respectively. Strategy selection is hidden engine/game-design/UX configuration, not
+  a player option. Preserve complete-footprint eligibility under ZEU-SPEC-0005 and atomic composition
+  under ZEU-SPEC-0003. Treat eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf as comparative provenance
+  only. Do not implement runtime code or claim original-Zeus compatibility.
+specification:
+  objective: Coordinate the handoff from internal route strategy through one route-view snapshot, route
+    selection, preview validity, and valid-preview command expansion under ZEU-SPEC-0006.
+  scope:
+    in:
+    - Parent integration and dependency boundaries among route-view classification, route search, ghost-preview
+      validity, and valid-preview command expansion.
+    - Integration of hidden deterministic route-planner strategy passes and the initial straight-first
+      preference delegated to ZEU-SPEC-0015.
+    - Preservation of complete-footprint eligibility under ZEU-SPEC-0005 and root atomicity under ZEU-SPEC-0003.
+    out:
+    - Direct grid tracing or geometric stroke rasterization.
+    - Pointer sampling, renderer hit testing, camera projection, camera behavior, or paused-runtime timing.
+    - Generic placement eligibility rules beyond routing classification; complete-footprint eligibility
+      is defined by ZEU-SPEC-0005.
+    - Composite validation or commit implementation defined by ZEU-SPEC-0003.
+    - Shared engine or road-definition ownership of route policy.
+    - Internal route planner strategy passes and straight-first preference, specified by ZEU-SPEC-0015.
+  route_grid:
+    supplied_by: immutable_route_view_snapshot_under_ZEU-SPEC-0012
+    domain: finite_set_of_addressable_placement_grid_cells
+    adjacency: orthogonal_edge_sharing_neighbors_only
+    cost: one_per_cell_transition
+    distance_limit: none_beyond_finite_grid_reachable_cells
+    maximum_simple_route_transitions: addressable_cell_count_minus_one
+    start_and_end_included_in_output: true
+    intermediate_and_endpoint_cells_use_same_traversability_rules: false
+    terminal_target_occupancy_exception: ZEU-SPEC-0011
+  endpoint_rules:
+    start_must_be_in_bounds_and_traversable: true
+    target_must_be_in_bounds: true
+    target_terrain_must_be_road_admissible: true
+    terminal_occupancy_alone_causes_no_path: false
+    algorithm_contract: ZEU-SPEC-0011
+  traversability:
+    terrain:
+      road_buildable: traversable
+      road_not_buildable: blocked
+    classification_contract: ZEU-SPEC-0012
+    occupancy:
+      empty: traversable_candidate
+      existing_road_connector: traversable
+      other_occupant_on_intermediate_cell: blocked
+      non_complementary_occupied_terminal_target: endpoint_exception_then_preview_invalid
+      existing_road_batch_member: complementary_tile_entry_under_ZEU-SPEC-0013
+    existing_road_effect: permits_connection_and_traversal; yields_a_complementary_tile_entry_and_no_placement_leaf
+    search_filter_grants_placement_eligibility: false
+    evidence_limit: terrain_and_occupancy_are_route_view_inputs_not_claims_of_specific_runtime_provider_support
+  search_contract:
+    algorithm_specification: ZEU-SPEC-0011
+    successful_output: ordered_distinct_cells_from_start_through_end_inclusive
+    adapter_mapping: valid_preview_to_ordered_composite_under_ZEU-SPEC-0013
+    route_policy_owner: hidden_engine_game_design_ux_configuration
+    route_planner_strategy_contract: ZEU-SPEC-0015
+    road_or_wall_definition_owns_policy: false
+    shared_engine_system_owns_policy: false
+  integration_flow:
+    route_view_snapshot: ZEU-SPEC-0012
+    strategy_passes_and_initial_straight_first_preference: ZEU-SPEC-0015
+    per_segment_search: ZEU-SPEC-0011
+    preview_validity: ZEU-SPEC-0010
+    valid_preview_expansion: ZEU-SPEC-0013
+    route_selection_uses_same_snapshot_for_classification_and_expansion: true
+    strategy_selection_visibility: hidden_engine_game_design_ux_configuration
+    player_selectable_strategy: false
+    finite_grid_search_boundary: addressable_cells_only_no_arbitrary_distance_cap
+  failure_semantics:
+    out_of_bounds_endpoint: explicit_no_path
+    blocked_start: explicit_no_path
+    disconnected_endpoints: explicit_no_path
+    no_path_route_cells: 0
+    no_path_placement_leaves: 0
+    generation_changes_world_state: false
+    partial_path_fallback: forbidden
+    endpoint_only_fallback: forbidden
+    fallback_to_direct_trace: forbidden
+  placement_boundary:
+    route_admissibility: search_filter_only
+    every_emitted_leaf_requires: ZEU-SPEC-0005_complete_footprint_preflight
+    failed_leaf_effect: ZEU-SPEC-0003_rejects_entire_root_without_authoritative_world_change
+    successful_route_does_not_guarantee_placement_success: true
+    per_cell_mutation_outside_atomic_root: forbidden
+  bdd_scenarios:
+  - id: ZEU-ROAD-ROUTE-001
+    scenario: Return the inclusive shortest route through clear cells
+    steps:
+    - Given a finite grid with a clear orthogonal path between traversable start and end cells
+    - When the obstacle-aware road route is generated
+    - Then it returns the shortest ordered sequence of distinct cells including both endpoints
+    - And the adapter maps those cells in order to placement leaves without changing world state
+  - id: ZEU-ROAD-ROUTE-002
+    scenario: Detour around a blocked obstacle
+    steps:
+    - Given grid x=0..2,y=0..2 with start (0,1), target (2,1), and center cell (1,1) blocked
+    - When the obstacle-aware road route is generated
+    - Then it returns [(0,1),(0,0),(1,0),(2,0),(2,1)] as the first shortest route under north,east,south,west
+      order
+    - And the blocked cell is absent from the route
+  - id: ZEU-ROAD-ROUTE-003
+    scenario: Resolve tied shortest routes deterministically
+    steps:
+    - Given two equal-length shortest routes between traversable endpoints
+    - When the route is generated repeatedly from the same route view
+    - Then child ZEU-SPEC-0011 selects the same route using its fixed neighbor order
+  - id: ZEU-ROAD-ROUTE-004
+    scenario: Connect to an existing road with a complementary batch entry
+    steps:
+    - Given a traversable route ends at an existing road cell and includes empty placement candidates
+      before it
+    - When the obstacle-aware road route is generated
+    - Then the existing road cell is the final route cell and is represented by a complementary tile entry,
+      not a placement leaf
+    - And the complete ordered batch is submitted atomically with the complementary entry revalidated
+      at application
+  - id: ZEU-ROAD-ROUTE-005
+    scenario: Reject blocked or out-of-bounds endpoints
+    steps:
+    - Given the start is outside the finite grid or is not traversable, or the target is outside the finite
+      grid
+    - When the route is generated
+    - Then the result is explicit no_path with no route cells and no placement leaves
+    - And an in-bounds occupied target alone is not treated as route no_path
+  - id: ZEU-ROAD-ROUTE-006
+    scenario: Return no path for disconnected endpoints
+    steps:
+    - Given traversable endpoints separated by blocked cells with no orthogonal connection
+    - When the route is generated
+    - Then the result is explicit no_path with no route cells and no placement leaves
+    - And no endpoint-only or partial fallback is attempted
+  - id: ZEU-ROAD-ROUTE-007
+    scenario: Reject the entire command when a routed leaf is invalid
+    steps:
+    - Given a successful route mapped to ordered road leaves and one leaf fails complete-footprint preflight
+    - When the parent composite root is preflighted
+    - Then ZEU-SPEC-0003 rejects the entire root without authoritative world change
+    - And no route prefix, subset, or per-cell effect is applied
+  source_provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    license: GPL-3.0-or-later
+    authority: comparative_provenance_only
+    observations:
+    - widgets/egamewidget.cpp:1264-1285 roadPath permits buildable terrain, road-or-empty underBuildingType,
+      walkable elevation, constrains same city, and searches orthogonally with maxDist 100. Zeusus deliberately
+      has no arbitrary 100-step cap; search is bounded by its finite route-view grid.
+    - engine/epathfinder.cpp:14-83 uses a FIFO deque with unit steps and deterministic neighbor enumeration.
+    - The inspected roadPath predicate does not establish how independent character/actor occupancy affects
+      routing; Zeusus blocking rules for all other occupied intermediate cells are authored product policy.
+    - widgets/egamewidgetbuild.cpp:757-780 builds each route cell separately, falls back to one endpoint
+      cell when no route exists, and ignores build results; this contract explicitly rejects those fallback
+      and per-cell effect semantics.
+    - engine/egameboard.cpp:3702-3746 applies further placement eligibility checks.
+    - LICENSE.md identifies GNU GPL version 3; no code or assets are copied into Zeusus.
+    policy_authority: does_not_establish_Zeusus_policy_or_original_Zeus_compatibility
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    implementation_evidence: absent
+    route_strategy_owner: tool_or_input_configuration
+    composition_authority: ZEU-SPEC-0003
+    placement_eligibility_authority: ZEU-SPEC-0005
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-26T12:00:00Z'
+  notes: Materializes the obstacle-aware orthogonal road routing concern delegated by ZEU-SPEC-0006. Comparative
+    eZeus observations are provenance only and do not define Zeusus policy.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260927T102231Z-ZEU-SPEC-0009-60bbeee4
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Owner accepted the reviewed route-planner integration and approves this parent candidate;
+  continue detail refinement in the planner child.
+last_gate_at: '2026-09-27T14:36:30.384549+00:00'

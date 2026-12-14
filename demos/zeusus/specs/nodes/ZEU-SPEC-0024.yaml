@@ -1,0 +1,218 @@
+id: ZEU-SPEC-0024
+title: Explicit Anchors for Legacy World Sprites
+kind: spec
+created_at: '2026-10-03T19:19:00Z'
+updated_at: '2026-10-04T22:22:19Z'
+status: reviewed
+maturity: 0.9
+refines:
+- ZEU-SPEC-0004
+inputs:
+- specs/nodes/ZEU-SPEC-0004.yaml
+- docs/adr/0003-switchable-renderer-camera-modes.md
+- .specgraph/legacy-sprite-anchor-intent.md
+outputs:
+- specs/nodes/ZEU-SPEC-0024.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0024.yaml
+acceptance:
+- Each raster asset used by the legacy world renderer declares an explicit image-space anchor and a corresponding
+  footprint-local world anchor, with an anchor calibration status; rendering does not infer a shared bottom-center
+  or image-center origin.
+- The legacy renderer maps the declared image-space anchor to the declared footprint-local world anchor
+  while preserving the selected asset's pixel aspect ratio and the accepted LEGACY orthographic 2:1 source
+  projection with yaw 45 degrees and elevation 30 degrees; visual-key or image-size changes do not move
+  the logical footprint contact point.
+- Placement previews and committed renderables use the same asset-anchor transform for equal definition,
+  footprint, and camera-mode inputs; the transform changes no authoritative world state, EntityID, occupancy,
+  selection identity, save data, replay state, or engine command.
+- Camera hit testing continues to map adjacent world cells according to the accepted LEGACY orthographic
+  2:1 profile and the free-perspective camera remains unchanged; sprite anchors affect presentation only
+  and do not replace grid-cell identity or footprint rules.
+- Anchor values derived from GOG assets are labeled project-authored and provisional until visually calibrated;
+  eZeus source is limited comparative code evidence and does not establish original-Zeus behavior or licensing
+  permission to copy its implementation or assets. Local GOG images remain outside version control and
+  distribution.
+acceptance_evidence:
+- criterion: Each raster asset used by the legacy world renderer declares an explicit image-space anchor
+    and a corresponding footprint-local world anchor, with an anchor calibration status; rendering does
+    not infer a shared bottom-center or image-center origin.
+  evidence: specification.anchor_catalog defines explicit normalized image coordinates, footprint-local
+    grid coordinates, and calibration status; scenario ZEU-LEGACY-ANCHOR-001 exercises the declared mapping.
+- criterion: The legacy renderer maps the declared image-space anchor to the declared footprint-local
+    world anchor while preserving the selected asset's pixel aspect ratio and the accepted LEGACY orthographic
+    2:1 source projection with yaw 45 degrees and elevation 30 degrees; visual-key or image-size changes
+    do not move the logical footprint contact point.
+  evidence: specification.projection_transform defines the anchor-to-anchor mapping under the accepted
+    LEGACY orthographic 2:1 source projection, yaw 45 degrees, and elevation 30 degrees; scenario ZEU-LEGACY-ANCHOR-002
+    changes the visual tier while retaining the ground contact point.
+- criterion: Placement previews and committed renderables use the same asset-anchor transform for equal
+    definition, footprint, and camera-mode inputs; the transform changes no authoritative world state,
+    EntityID, occupancy, selection identity, save data, replay state, or engine command.
+  evidence: specification.shared_projection_and_isolation requires one renderer projection path and lists
+    the prohibited engine effects; scenario ZEU-LEGACY-ANCHOR-003 compares preview and committed presentation.
+- criterion: Camera hit testing continues to map adjacent world cells according to the accepted LEGACY
+    orthographic 2:1 profile and the free-perspective camera remains unchanged; sprite anchors affect
+    presentation only and do not replace grid-cell identity or footprint rules.
+  evidence: specification.camera_and_input_boundary preserves the accepted LEGACY orthographic 2:1 profile,
+    existing picking contract, and unchanged free-perspective camera; scenario ZEU-LEGACY-ANCHOR-004 checks
+    sampled cells, including adjacent-cell 2:1 spacing, independently from visual anchors.
+- criterion: Anchor values derived from GOG assets are labeled project-authored and provisional until
+    visually calibrated; eZeus source is limited comparative code evidence and does not establish original-Zeus
+    behavior or licensing permission to copy its implementation or assets. Local GOG images remain outside
+    version control and distribution.
+  evidence: specification.provenance.zeus_gog_assets marks images local-only, excluded from version control
+    and distribution, and anchor values project-authored and provisional pending visual calibration; specification.provenance.ezeus
+    pins revision 474a96206278293dbd9cde6d506b5570934f8acf as code observation only, with original-Zeus
+    behavior unverified and no copying or distribution permission inferred.
+prompt: Refine only the renderer-owned anchor contract for legacy raster assets. Preserve the accepted
+  LEGACY orthographic 2:1 source projection with yaw 45 degrees and elevation 30 degrees, and existing
+  engine/cell-picking contracts. Require explicit per-asset image and footprint anchors, one shared transform
+  for placement previews and committed renderables, and provenance status for provisional values. Compare
+  eZeus only as code observation at the pinned revision; do not claim original-Zeus compatibility, copy
+  source, or import local GOG images into version control or distribution.
+specification:
+  objective: Define how legacy raster assets map to grid footprints through explicit anchors without changing
+    authoritative world identity or accepted camera behavior.
+  scope:
+    in:
+    - Explicit asset image anchors and footprint-local world anchors for terrain, roads, buildings, and
+      placement previews.
+    - A shared legacy-renderer transform that maps the declared image point to the declared footprint
+      point.
+    - Stable building ground contact across visual tiers and asset frame dimensions.
+    - Provenance and visual-calibration status for project-authored asset metadata.
+    out:
+    - Changing the accepted LEGACY orthographic 2:1 source projection, yaw 45 degrees, elevation 30 degrees,
+      zoom, or pan behavior.
+    - Changing engine cells, entity IDs, footprints, commands, occupancy, gameplay, saves, or replay.
+    - Defining 3D model hit testing or the visual appearance of new assets.
+    - Claims of original-Zeus compatibility or redistribution rights for GOG resources.
+  anchor_catalog:
+    image_space:
+      coordinate_origin: upper_left
+      coordinate_unit: normalized_0_to_1
+      x_axis: right
+      y_axis: down
+    footprint_space:
+      coordinate_origin: footprint_north_west_corner
+      coordinate_unit: grid_cells
+      x_axis: map_x_positive
+      y_axis: map_y_positive
+    required_per_asset:
+    - visual_key
+    - image_anchor
+    - footprint_anchor
+    - calibration_status
+    calibration_status_values:
+    - provisional
+    - visually_calibrated
+    - source_metadata_verified
+    implicit_shared_origin_allowed: false
+    missing_anchor_visual_acceptance: not_eligible
+  projection_transform:
+    operation: map_declared_image_anchor_to_declared_footprint_anchor
+    preserve_source_pixel_aspect_ratio: true
+    legacy_camera_profile:
+      projection: orthographic
+      source_lattice_ratio: '2:1'
+      yaw_degrees: 45
+      elevation_degrees: 30
+      perspective: false
+      arbitrary_rotation: false
+    camera_profile_selection_owner: existing_camera_contract
+    camera_pose_or_projection_changes: false
+    level_specific_ground_contact_changes: false
+  shared_projection_and_isolation:
+    preview_and_committed_assets_share_transform: true
+    authoritative_entity_origin_changes: false
+    engine_state_changes: false
+    picking_policy_changes: false
+    save_or_replay_changes: false
+  camera_and_input_boundary:
+    legacy_projection: accepted_legacy_orthographic_2_to_1_source_profile
+    legacy_source_lattice_ratio: '2:1'
+    legacy_yaw_degrees: 45
+    legacy_elevation_degrees: 30
+    legacy_perspective: false
+    legacy_arbitrary_rotation: false
+    legacy_camera_profile_selection_owner: existing_camera_contract
+    free_perspective: unchanged
+    world_cell_identity: unchanged
+    input_mapping: renderer camera projection to existing map-cell identity
+  provenance:
+    zeus_gog_assets:
+      repository_status: local_only
+      version_control: excluded
+      distribution: excluded
+      anchor_authority: project_authored
+      default_calibration_status: provisional
+    ezeus:
+      repository_revision: 474a96206278293dbd9cde6d506b5570934f8acf
+      evidence_type: code_observation_only
+      observations:
+      - source: widgets/etilepainter.cpp:99-105
+        source_geometry: tile lattice is 60x30 pixels, a 2:1 orthographic source projection observation
+      - sprite crop metadata has no pivot field
+      - texture offsets default to zero and may be assigned separately
+      - building texture position includes footprint-span-specific displacement
+      evidence_class: limited_source_code_observation
+      original_zeus_behavior_verified: false
+      source_copy_permitted_by_this_spec: false
+      asset_copy_or_distribution_permitted_by_this_spec: false
+  implementation_obligations:
+  - Each catalog record maps to stable visual keys and explicit anchors without building-name branches
+    in shared transform code.
+  - The same projection transform is used for placement preview and committed world renderables.
+  - Stable SpecGraph scenario IDs are carried into focused renderer tests and evidence records.
+  - Camera and engine contracts remain independently testable.
+  bdd_scenarios:
+  - id: ZEU-LEGACY-ANCHOR-001
+    scenario: A declared image anchor maps to the declared footprint point
+    steps:
+    - Given a raster asset with declared image-space and footprint-local anchors
+    - When the legacy renderer projects the asset for a grid footprint
+    - Then the declared image point coincides with the projected footprint point
+    - And no implicit shared bottom-center or image-center origin is substituted
+  - id: ZEU-LEGACY-ANCHOR-002
+    scenario: House visual tiers keep a stable ground contact point
+    steps:
+    - Given one house footprint and two raster visual tiers with separately declared anchors
+    - When the renderer changes the visual tier
+    - Then both anchors map to the same footprint-local ground contact point
+    - And entity origin, occupancy, and engine state remain unchanged
+  - id: ZEU-LEGACY-ANCHOR-003
+    scenario: Placement preview and committed entity share an anchor transform
+    steps:
+    - Given the same definition, footprint, visual key, and legacy camera mode
+    - When the renderer presents the candidate and then the committed entity
+    - Then both presentations map their declared image anchor to the same world point
+    - And preview presentation creates no authoritative entity or command
+  - id: ZEU-LEGACY-ANCHOR-004
+    scenario: Sprite anchoring does not change cell picking
+    steps:
+    - Given the accepted LEGACY orthographic 2:1 profile and a raster asset whose image extends beyond
+      its footprint
+    - When the input adapter maps sampled touch points to the ground plane
+    - Then cell selection follows the existing projected grid mapping
+    - And image anchor or artwork overhang does not redefine world-cell identity
+    - And adjacent projected cells follow the 2:1 source-lattice spacing
+provenance:
+  actor_id: codex-agent
+  authority_class: authored
+  recorded_at: '2026-10-03T19:19:00Z'
+  notes: Drafted from the observed legacy sprite alignment concern and pinned eZeus source inspection.
+    Anchor values remain provisional and no original-Zeus behavior is inferred.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261004T221921Z-ZEU-SPEC-0024-9e46196e
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Owner explicitly approved replacing mathematical isometry with legacy orthographic2:1
+  yaw45/elevation30 on2026-10-05. Inspected candidate: five aligned criteria; existing scenario IDs preserved;
+  only accepted profile boundary changed. Source/runtime/visual evidence remain distinct; retained historical
+  migration-text classifier finding is not proof of an actual runtime failure.'
+last_gate_at: '2026-10-04T22:22:19.680773+00:00'

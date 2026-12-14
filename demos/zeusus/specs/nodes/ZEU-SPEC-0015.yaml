@@ -1,0 +1,177 @@
+id: ZEU-SPEC-0015
+title: Internal Road-Route Planner Strategy Passes
+kind: spec
+created_at: '2026-09-27T00:00:00Z'
+updated_at: '2026-09-27T16:00:32Z'
+status: reviewed
+maturity: 0.7
+refines:
+- ZEU-SPEC-0009
+inputs:
+- specs/nodes/ZEU-SPEC-0009.yaml
+- specs/nodes/ZEU-SPEC-0011.yaml
+- specs/nodes/ZEU-SPEC-0012.yaml
+- specs/nodes/ZEU-SPEC-0016.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0015.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0015.yaml
+acceptance:
+- The internal road-route planner applies deterministic sequential strategy passes that may plan over
+  route segments using the reusable component and composition contract in ZEU-SPEC-0016; strategy selection
+  is hidden engine/game-design/UX configuration and is not presented to players. Passes rank choices lexicographically
+  using ordered priorities without numeric weights.
+- The initial user-directed strategy prefers to continue along the intended virtual straight direction
+  until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham, rejoins at the first continuation
+  cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's fixed north, east,
+  south, west first-discovery order for ties. This policy is original Zeusus design and is not inferred
+  from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
+- Strategy passes consume route-view classifications from ZEU-SPEC-0012 and delegate finite-grid route
+  search to pure algorithm ZEU-SPEC-0011; they do not change cell classification, preview validity, command
+  expansion, placement eligibility, or atomic composition boundaries. Search transition cost is one under
+  ZEU-SPEC-0011; strategy ranking is lexicographic ordered priorities without numeric weights, and path-selection
+  preferences (directness, detour, rejoin) are not treasury price. The provisional Zeusus demo treasury
+  charge is 2 funds per new road tile and 0 additional funds for an existing complementary road cell;
+  aggregate funds are checked for composite leaves before atomic apply.
+acceptance_evidence:
+- criterion: The internal road-route planner applies deterministic sequential strategy passes that may
+    plan over route segments using the reusable component and composition contract in ZEU-SPEC-0016; strategy
+    selection is hidden engine/game-design/UX configuration and is not presented to players. Passes rank
+    choices lexicographically using ordered priorities without numeric weights.
+  evidence: specification.planner defines deterministic sequential passes over route segments and keeps
+    component composition under ZEU-SPEC-0016 and strategy selection in hidden engine/game-design/UX configuration
+    with player visibility disabled; specification.ranking orders strategy priorities lexicographically
+    and forbids numeric weights.
+- criterion: The initial user-directed strategy prefers to continue along the intended virtual straight
+    direction until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham, rejoins at
+    the first continuation cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's
+    fixed north, east, south, west first-discovery order for ties. This policy is original Zeusus design
+    and is not inferred from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
+  evidence: specification.initial_preference records the original Zeusus straight-first preference, Bresenham
+    rasterization, first continuation-cell rejoin, and ZEU-SPEC-0011 north/east/south/west first-discovery
+    tie order; provenance limits eZeus to comparison and does not claim it evidences straight-first behavior.
+- criterion: Strategy passes consume route-view classifications from ZEU-SPEC-0012 and delegate finite-grid
+    route search to pure algorithm ZEU-SPEC-0011; they do not change cell classification, preview validity,
+    command expansion, placement eligibility, or atomic composition boundaries. Search transition cost
+    is one under ZEU-SPEC-0011; strategy ranking is lexicographic ordered priorities without numeric weights,
+    and path-selection preferences (directness, detour, rejoin) are not treasury price. The provisional
+    Zeusus demo treasury charge is 2 funds per new road tile and 0 additional funds for an existing complementary
+    road cell; aggregate funds are checked for composite leaves before atomic apply.
+  evidence: specification.boundaries consumes ZEU-SPEC-0012 classifications, delegates unit-transition
+    search to ZEU-SPEC-0011, preserves ZEU-SPEC-0010, ZEU-SPEC-0013, ZEU-SPEC-0005, and ZEU-SPEC-0003
+    responsibilities, and states the lexicographic strategy ranking and separate provisional treasury
+    charges for new and complementary road cells.
+prompt: Specify the internal road-route planner strategy boundary. Define deterministic sequential strategy
+  passes that can plan over route segments, keep strategy selection hidden as engine/game-design/UX configuration,
+  and record the initial user-directed preference to continue along the intended virtual straight direction
+  until an obstacle, then detour. Prefer minimum step count first. Use Bresenham rasterization, rejoin at the first continuation cell on
+  the intended straight line beyond the obstacle, and reuse ZEU-SPEC-0011's north/east/south/west first-discovery
+  order for ties. Rank strategies lexicographically with ordered priorities and no numeric weights; separate
+  route-selection preferences from treasury price. Preserve the provisional demo charge of 2 funds per
+  new road tile, 0 additional funds for an existing complementary road cell, and aggregate funds checking
+  across composite leaves before atomic apply. Treat the strategy as original Zeusus design; eZeus revision
+  474a96206278293dbd9cde6d506b5570934f8acf is comparison only and does not evidence straight-first behavior.
+  Consume route-view classification from ZEU-SPEC-0012 and delegate pure unit-cost finite-grid search
+  to ZEU-SPEC-0011. Preserve preview, composition, complete-footprint eligibility, and atomicity boundaries
+  in ZEU-SPEC-0010, ZEU-SPEC-0013, ZEU-SPEC-0005, and ZEU-SPEC-0003. Do not implement runtime code or
+  claim original-Zeus compatibility.
+specification:
+  objective: Define the road-specific preferences, ranking, cost boundary, and interfaces for the internal
+    route planner; reusable composition-of-strategies behavior is delegated to ZEU-SPEC-0016.
+  strategy_composition: ZEU-SPEC-0016
+  planner:
+    strategy_passes: sequential
+    deterministic_for_same_inputs_and_configuration: true
+    may_plan_over: route_segments
+    strategy_selection_owner: hidden_engine_game_design_ux_configuration
+    player_visible_strategy_selection: false
+  initial_preference:
+    primary_priority: minimum_orthogonal_step_count_to_endpoint
+    policy: continue_along_intended_virtual_straight_direction_until_obstacle_then_detour
+    authority: user_directed_original_Zeusus_design
+    eZeus_revision_474a96206278293dbd9cde6d506b5570934f8acf: comparative_provenance_only
+    discretization: Bresenham
+    detour_rejoin: first_continuation_cell_on_intended_straight_line_beyond_obstacle
+    tie_resolution: ZEU-SPEC-0011_north_east_south_west_first_discovery_order
+  ranking:
+    method: lexicographic_ordered_priorities
+    numeric_weights: forbidden
+    path_selection_criteria_are_treasury_construction_price: false
+    path_selection_preferences:
+    - directness
+    - detour
+    - rejoin
+    route_search_transition_cost: 1_from_ZEU-SPEC-0011
+  treasury_price:
+    status: provisional_Zeusus_demo_charge
+    new_road_tile_funds: 2
+    existing_complementary_road_cell_additional_funds: 0
+    composite_leaf_funds_aggregate_checked_before_atomic_apply: true
+  boundaries:
+    route_view_classification: ZEU-SPEC-0012
+    pure_finite_grid_route_search: ZEU-SPEC-0011
+    occupied_target_ghost_validity: ZEU-SPEC-0010
+    valid_preview_command_expansion: ZEU-SPEC-0013
+    complete_footprint_eligibility: ZEU-SPEC-0005
+    atomic_composition: ZEU-SPEC-0003
+    strategy_passes_change_these_contracts: false
+  unresolved:
+    other_strategy_priority_order: unresolved
+  provenance:
+    repository: eZeus
+    revision: 474a96206278293dbd9cde6d506b5570934f8acf
+    authority: comparative_provenance_only
+    straight_first_behavior_evidenced: false
+    license: GPL-3.0-or-later
+    observations:
+    - engine/epathfinderbase.h and engine/epathfinder.cpp provide an optional per-tile callback.
+    - eGameWidget::roadPath in widgets/egamewidget.cpp supplies no callback.
+    - engine/edifficulty.cpp has road price 2 and avenue price 10 with a difficulty multiplier.
+    original_zeus_compatibility: not_claimed
+  bdd_scenarios:
+  - id: ZEU-ROAD-PLANNER-001
+    scenario: Keep strategy selection hidden while applying sequential passes
+    steps:
+    - Given an internal planner with configured deterministic passes and route segments
+    - When the planner selects a route strategy
+    - Then it applies passes sequentially over the available route segments
+    - And it does not expose strategy selection to players
+  - id: ZEU-ROAD-PLANNER-002
+    scenario: Prefer the intended virtual straight direction until an obstacle
+    steps:
+    - Given a route segment with an unobstructed intended virtual straight direction followed by an obstacle
+    - When the initial user-directed strategy is applied
+    - Then it selects a route with minimum orthogonal step count to the endpoint
+    - And among equal-length candidates it prefers continuation along that direction before detouring
+    - And it rasterizes the intended line with Bresenham and rejoins at the first continuation cell beyond
+      the obstacle
+    - And equal choices reuse ZEU-SPEC-0011's north, east, south, west first-discovery order
+  - id: ZEU-ROAD-PLANNER-003
+    scenario: Keep route preference ranking separate from treasury price
+    steps:
+    - Given strategy choices with ordered priorities for directness, detour, and rejoin
+    - When the planner ranks those choices
+    - Then it applies lexicographic priorities without numeric weights
+    - And it treats ZEU-SPEC-0011's unit transition cost as route-search cost rather than treasury price
+    - And provisional demo treasury price is 2 funds per new road tile and 0 additional funds per existing
+      complementary road cell
+    - And aggregate funds for composite leaves are checked before atomic apply
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-27T00:00:00Z'
+  notes: Captures the user-directed internal route-planner strategy concern while preserving existing
+    search, classification, preview, eligibility, and atomicity ownership.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260927T155119Z-ZEU-SPEC-0015-d18b72e3
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: 'Owner explicitly authorized one child spec and delegated high-level structure decisions.
+  Approve this one-child hierarchy: ZEU-SPEC-0015 road-specific planner delegates the Composition-of-Strategies
+  contract to ZEU-SPEC-0016 as the first concrete pilot of the project-wide constitution principle. Candidate
+  status and graph reconciliation were validated; no implementation claims.'
+last_gate_at: '2026-09-27T16:00:32.929287+00:00'

@@ -1,0 +1,215 @@
+id: ZEU-SPEC-0007
+title: Paused Runtime Boundary for Composite World Commands
+kind: spec
+created_at: '2026-09-24T08:22:00Z'
+updated_at: '2026-09-30T19:01:45Z'
+status: linked
+maturity: 0.6
+refines:
+- ZEU-SPEC-0003
+inputs:
+- specs/nodes/ZEU-SPEC-0003.yaml
+outputs:
+- specs/nodes/ZEU-SPEC-0007.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0007.yaml
+acceptance:
+- For a paused runtime, the approved immediate_paused_flush policy applies the entire accepted root at
+  serialized paused_command_flush without advancing game time; explicit_tick_deferral remains the rejected
+  alternative and defers the entire root until an explicit user-triggered tick.
+- For both paused policies, application is all-or-none at that policy boundary; a running root applies
+  before the next simulation phases, and leaves do not interleave with simulation phases.
+- Final preflight evaluates the current authoritative transaction state and resources; a stale assessment
+  does not authorize commit, and any invalid executable leaf rejects the entire root without domain mutation.
+- Each command returns an explicit accepted-or-rejected outcome and a refreshed snapshot; SpecificationCore
+  mapping of the root contract to runtime behavior is an implementation obligation.
+- 'Evidence remains bounded: Zeusus SimulationRuntime.enqueue flushes a single action while paused and
+  ReplayTests cover paused edits without proving batch behavior; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  is code-observation-only for synchronous builds during pause while time advancement is gated, with no
+  original-Zeus compatibility claim.'
+acceptance_evidence:
+- criterion: For a paused runtime, the approved immediate_paused_flush policy applies the entire accepted
+    root at serialized paused_command_flush without advancing game time; explicit_tick_deferral remains
+    the rejected alternative and defers the entire root until an explicit user-triggered tick.
+  evidence: specification.policy_contract.immediate_paused_flush applies the entire accepted root at serialized
+    paused_command_flush with advances_game_time false; specification.policy_contract.explicit_tick_deferral
+    marks the entire-root explicit user-triggered-tick alternative rejected.
+- criterion: For both paused policies, application is all-or-none at that policy boundary; a running root
+    applies before the next simulation phases, and leaves do not interleave with simulation phases.
+  evidence: specification.atomic_application requires all-or-none root application under either paused
+    policy and no phase interleaving; specification.policy_contract.running applies a running root before
+    next_simulation_phases.
+- criterion: Final preflight evaluates the current authoritative transaction state and resources; a stale
+    assessment does not authorize commit, and any invalid executable leaf rejects the entire root without
+    domain mutation.
+  evidence: specification.stale_preview_revalidation requires preflight against current authoritative
+    transaction state and resources; any invalid executable leaf rejects the entire root with no domain
+    mutation.
+- criterion: Each command returns an explicit accepted-or-rejected outcome and a refreshed snapshot; SpecificationCore
+    mapping of the root contract to runtime behavior is an implementation obligation.
+  evidence: specification.command_result requires an explicit accepted-or-rejected outcome and refreshed
+    snapshot; specification.implementation_obligations assigns SpecificationCore mapping as an implementation
+    obligation.
+- criterion: 'Evidence remains bounded: Zeusus SimulationRuntime.enqueue flushes a single action while
+    paused and ReplayTests cover paused edits without proving batch behavior; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+    is code-observation-only for synchronous builds during pause while time advancement is gated, with
+    no original-Zeus compatibility claim.'
+  evidence: specification.evidence_boundaries.zeusus records SimulationRuntime.enqueue single-action paused
+    flush and ReplayTests paused-edit coverage with composite_batch_behavior_proven false; specification.evidence_boundaries.ezeus
+    records revision 474a96206278293dbd9cde6d506b5570934f8acf only as code observation of synchronous
+    builds during pause and gated time advancement, with original_zeus_compatibility_established false.
+prompt: Refine only the paused-runtime application boundary for generic composite world commands. Human
+  approved immediate_paused_flush on 2026-09-30; retain explicit_tick_deferral as the rejected alternative.
+  Preserve all-or-none root application. Record Zeusus single-action paused flush and ReplayTests paused-edit
+  coverage as evidence that does not prove batch behavior. Record eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf
+  only as code observation of synchronous builds during pause while time advancement is gated. Do not
+  claim original-Zeus compatibility or implement runtime code.
+specification:
+  objective: Define the paused-runtime application boundary for generic composite world-command roots,
+    including whole-root application, preflight, and command result.
+  scope:
+    in:
+    - Comparison of immediate whole-root flush while paused and whole-root deferral until an explicit
+      user-triggered tick, recording the approved policy and rejected alternative.
+    - All-or-none root application at the selected policy boundary and running-root ordering before simulation
+      phases.
+    - Current-state/resource preflight, command outcome with refreshed snapshot, and bounded evidence
+      provenance.
+    out:
+    - Runtime implementation beyond stating the SpecificationCore mapping obligation.
+    - Renderer cadence and input gesture expansion.
+    - Claims that single-action observations prove composite batch behavior or original-Zeus compatibility.
+  paused_policies:
+    immediate_paused_flush:
+      action: apply_entire_accepted_root
+      approved_by_operator_on: '2026-09-30'
+      application_boundary: serialized_paused_command_flush
+      advances_game_time: false
+    explicit_tick_deferral:
+      action: defer_entire_root_until_explicit_user_triggered_tick
+      disposition: rejected_alternative
+      application_boundary: explicit_user_triggered_tick
+      advances_game_time_before_tick: false
+  atomicity_under_each_policy:
+    invalid_root_applies_leaves: 0
+    valid_root_applies: every_leaf_together_at_selected_policy_boundary
+    partial_leaf_application: forbidden
+    leaf_order: parent_contract_deterministic_order
+  evidence_boundaries:
+    zeusus:
+      observations:
+      - SimulationRuntime.enqueue flushes a single action immediately while paused.
+      - ReplayTests cover paused edits.
+      composite_batch_behavior_proven: false
+      authority: limited_current_code_and_test_observation
+    ezeus:
+      repository: eZeus
+      revision: 474a96206278293dbd9cde6d506b5570934f8acf
+      license: GPL-3.0
+      observations:
+      - At revision 474a96206278293dbd9cde6d506b5570934f8acf, code invokes builds synchronously during
+        pause while time advancement is gated.
+      - These observations do not establish Zeusus policy or original-Zeus compatibility.
+      source_locations:
+      - file: widgets/egamewidget.cpp
+        symbol: eGameWidget::mouseReleaseEvent
+        lines: 2056-2065
+        supports: paused_input_dispatch
+      - file: widgets/egamewidgetbuild.cpp
+        symbol: eGameWidget::buildMouseRelease
+        lines: 757-780
+        supports: synchronous_per_cell_road_build_calls
+      - file: engine/egameboard.cpp
+        symbol: eGameBoard::build
+        lines: 3822-3839
+        supports: synchronous_single_footprint_build_entry
+      - file: widgets/egamewidgetpaint.cpp
+        symbol: eGameWidget::paintEvent
+        lines: 381-404
+        supports: pause_gates_game_time_advancement
+      - file: widgets/egamewidget.cpp
+        symbol: eGameWidget::switchPause
+        lines: 1752-1772
+        supports: pause_toggles_pause_state_and_label
+      command_queue_or_shared_tick_boundary_found_in_this_path: false
+      evidence_kind: code_observation_only
+      Zeusus_policy_established: false
+      original_zeus_compatibility_established: false
+  decision_state:
+    selected_policy: immediate_paused_flush
+    selection_authority: operator approval, 2026-09-30
+    rejected_alternative: explicit_tick_deferral
+    status: selected_for_specification
+  authority_and_evidence:
+    authority_class: user_directed_project_contract
+    implementation_evidence: bounded_code_observations_only
+    runtime_behavior_implemented_by_this_spec: false
+  atomic_application:
+    paused_policy: entire root applies together at selected boundary or no leaf applies
+    running_policy: entire root applies before next simulation phases
+    interleave_simulation_phases_between_leaves: false
+    partial_leaf_application: forbidden
+  stale_preview_revalidation:
+    final_preflight_uses:
+    - current_authoritative_transaction_state
+    - current_authoritative_resources
+    stale_assessment_authorizes_commit: false
+    invalid_executable_leaf: reject_entire_root_without_domain_mutation
+  command_result:
+    accepted_or_rejected: explicit_command_outcome
+    snapshot: refreshed_snapshot
+  implementation_obligations:
+    SpecificationCore: map the generic composite root contract, final preflight, paused flush boundary,
+      and command result to runtime behavior.
+  policy_contract:
+    immediate_paused_flush:
+      application: entire accepted root at serialized paused_command_flush
+      advances_game_time: false
+    explicit_tick_deferral:
+      disposition: rejected_alternative
+      application: entire root at explicit_user_triggered_tick
+      advances_game_time_before_tick: false
+    running:
+      application: root before next simulation phases
+  scenarios:
+  - id: paused-valid-root-no-time
+    given: The runtime is paused and an accepted composite root passes final preflight against current
+      authoritative transaction state and resources.
+    when: The root reaches serialized paused_command_flush under immediate_paused_flush.
+    then: Every leaf applies together, no simulation tick, calendar advancement, or system phase advances,
+      and the command returns an explicit accepted outcome with a refreshed snapshot.
+  - id: paused-rejection-no-mutation
+    given: The runtime is paused and at least one executable leaf in the composite root is invalid under
+      final preflight.
+    when: The root reaches the paused command boundary.
+    then: The entire root is rejected, no leaf or domain state mutates, and the command returns an explicit
+      rejected outcome with a refreshed snapshot.
+  - id: running-root-order
+    given: The runtime is running with a composite root ready for application.
+    when: The root is processed for the next simulation cycle.
+    then: The entire root applies before the next simulation phases, preserving root atomicity and deterministic
+      leaf order.
+  - id: stale-assessment-current-resources
+    given: A prior assessment exists but authoritative transaction state or resources have since changed.
+    when: Final preflight evaluates the root at application time.
+    then: Preflight uses current authoritative state and resources; a stale assessment cannot authorize
+      commit, and any invalid executable leaf rejects the whole root without domain mutation.
+provenance:
+  actor_id: codex-agent
+  authority_class: authored_candidate
+  recorded_at: '2026-09-24T08:22:00Z'
+  notes: Records the operator-approved immediate_paused_flush boundary, explicit_tick_deferral as rejected
+    alternative, all-or-none root application, preflight and result obligations, and four stable runtime
+    scenarios. Evidence remains bounded; eZeus provenance is code-observation only.
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20260930T185934Z-ZEU-SPEC-0007-df6e11e1
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Reviewed exact validated candidate under user-approved 2026-09-30 immediate-paused-flush
+  contract. Five aligned criteria and four BDD scenarios; no implementation evidence claimed. Approval
+  covers specification, not runtime verification.
+last_gate_at: '2026-09-30T19:01:45.790038+00:00'

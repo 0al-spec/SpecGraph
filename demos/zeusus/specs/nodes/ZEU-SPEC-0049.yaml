@@ -1,0 +1,200 @@
+id: ZEU-SPEC-0049
+title: Deterministic scheduling of simulation checks
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-03T18:49:00Z'
+updated_at: '2026-12-13T07:22:00Z'
+relates_to:
+- ZEU-SPEC-0007
+- ZEU-SPEC-0017
+- ZEU-SPEC-0032
+- ZEU-SPEC-0036
+- ZEU-SPEC-0038
+- ZEU-SPEC-0039
+- ZEU-SPEC-0040
+inputs:
+- constitution.md
+- docs/performance-diagnostics.md
+outputs:
+- specs/nodes/ZEU-SPEC-0049.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0049.yaml
+prompt: Reduce repeated simulation checks by scheduling deterministic work for a rule and an owner in
+  game ticks.
+acceptance:
+- A scheduled check runs by its exact deadline, on a relevant input change, or when its configured check
+  interval expires.
+- Scheduled rules preserve the baseline phase order, entity order, elapsed progress and authoritative
+  results.
+- A paused command or saved city preserves the exact progress used to derive the next scheduled check.
+- Baseline, scheduled and shadow runs can be selected with a configuration fixed for the run.
+- Owners opt in by rule and capability after parity and timing evidence.
+- Only a committed command removes derived work for demolished owners, including area demolition.
+- An opt-in phase index selects owners by capability in stable order and refreshes on membership changes.
+- At speed 16 a single publication covers sixteen individually verified simulation boundaries.
+acceptance_evidence:
+- criterion: A scheduled check runs by its exact deadline, on a relevant input change, or when its configured
+    check interval expires.
+  evidence: ZEU-TICK-SCHED-001 and ZEU-TICK-SCHED-SCN-001.
+- criterion: Scheduled rules preserve the baseline phase order, entity order, elapsed progress and authoritative
+    results.
+  evidence: ZEU-TICK-SCHED-002 and ZEU-TICK-SCHED-SCN-002.
+- criterion: A paused command or saved city preserves the exact progress used to derive the next scheduled
+    check.
+  evidence: ZEU-TICK-SCHED-003 and ZEU-TICK-SCHED-SCN-003.
+- criterion: Baseline, scheduled and shadow runs can be selected with a configuration fixed for the run.
+  evidence: ZEU-TICK-SCHED-004 and ZEU-TICK-SCHED-SCN-004.
+- criterion: Owners opt in by rule and capability after parity and timing evidence.
+  evidence: ZEU-TICK-SCHED-005 and ZEU-TICK-SCHED-SCN-005.
+- criterion: Only a committed command removes derived work for demolished owners, including area demolition.
+  evidence: ZEU-TICK-SCHED-006 and ZEU-TICK-SCHED-SCN-006.
+- criterion: An opt-in phase index selects owners by capability in stable order and refreshes on membership
+    changes.
+  evidence: ZEU-TICK-SCHED-007 and ZEU-TICK-SCHED-SCN-007.
+- criterion: At speed 16 a single publication covers sixteen individually verified simulation boundaries.
+  evidence: ZEU-TICK-SCHED-002 and ZEU-TICK-SCHED-004 and ZEU-TICK-SCHED-SCN-008.
+specification:
+  rules:
+    ZEU-TICK-SCHED-001: A check belongs to a rule and a stable owner identity. Evaluate it at the first
+      applicable slot following input invalidation, at the exact gameplay deadline, or at its maximum
+      check interval, whichever comes first. A check interval is independent of a gameplay duration. Multiple
+      reasons for the same slot cause one check. Remove pending work when its owner is removed.
+    ZEU-TICK-SCHED-002: Use integer simulation ticks. Preserve command order, phase order and the ordering
+      within each phase. Changes made in an earlier phase are visible in later phases of the same tick.
+      Accumulate using the existing rate and preserve the remainder, the exact threshold tick, and the
+      effects of the rule. Apply a rate change in the same slot as in the baseline. A 16-tick runtime
+      batch has the same gameplay boundaries as sixteen individual advances.
+    ZEU-TICK-SCHED-003: Paused command application can invalidate checks and preserves time. Save and
+      replay preserve canonical counters, cutovers, events and RNG. Derived check state is rebuilt from
+      the restored world. Reads of saved counters expose progress through the current tick.
+    ZEU-TICK-SCHED-004: Baseline remains the default. Scheduled runs enable supported rules using a fixed
+      profile. Shadow runs independently advance baseline and scheduled engines from the same state and
+      commands, compare the complete world at tick boundaries and report the first divergence. Measurements
+      and audit costs do not affect the world or choose the profile during a run.
+    ZEU-TICK-SCHED-005: The first supported owner is occupied housing. Water and culture checks use their
+      existing separate periods and preserve progress through vacancy. Gradual housing checks use the
+      same eligibility, exact transition threshold and reset behavior as ZEU-SPEC-0032. Extend scheduling
+      to production when worker and inventory dependencies can be accounted for. Extend it to service
+      and logistics actors when routes, targets, reservations and phase order can be accounted for. Select
+      check intervals by state parity and separate Release timings.
+    ZEU-TICK-SCHED-006: Commit derived owner changes at the same atomic boundary as the command. Single
+      and area removals cancel each removed house's schedule and cached assessments. Preserve surviving
+      owners' progress and pending checks. A rejected or rolled back root leaves those entries intact.
+    ZEU-TICK-SCHED-007: When phase indexing is explicitly enabled for a scheduled engine or a shadow candidate,
+      derive ascending entity IDs after command flush. Include providers with positive job capacity in
+      service dispatch, housing or production in economy, and presses, carding sheds and growers' lodges
+      in the husbandry site loop. Membership may overlap. Retain all owners for logistics cleanup and
+      daily employment. Reuse IDs only while membership is unchanged. Invalidate on insertion (including
+      vendors), removal, profile change or world replacement. Use current facts at each slot, including
+      staffing, inventory, route availability and reservations. Keep actor iteration, daily and monthly
+      work and RNG order intact. Baseline retains its independent full scans.
+  bdd_scenarios:
+  - id: ZEU-TICK-SCHED-SCN-001
+    scenario: A gameplay deadline precedes the next interval check
+    steps:
+    - Given a housing resource reaches its threshold before the next interval check
+    - When a scheduled tick reaches the threshold
+    - Then the resource is consumed on the same tick as in the baseline
+    - And an input invalidation or a coincident check interval never consumes it twice
+  - id: ZEU-TICK-SCHED-SCN-002
+    scenario: Delivery and consumption ordering is preserved
+    steps:
+    - Given a service delivers water in the same tick as a house consumption deadline
+    - When the engine applies its phases in order
+    - Then the house consumes from the updated stock and its transition sees the resulting stock
+    - And the complete world equals the baseline after the tick
+  - id: ZEU-TICK-SCHED-SCN-003
+    scenario: A restored partially accumulated house resumes exactly
+    steps:
+    - Given a saved house with partial progress in an upkeep or transition counter
+    - When the city is restored and running resumes
+    - Then the first scheduled event and the stored progress match the baseline
+    - And paused commands preserve the clock and cancel removed owners' pending work
+  - id: ZEU-TICK-SCHED-SCN-004
+    scenario: Shadow checks compare the two engine worlds
+    steps:
+    - Given a baseline and a scheduled engine initialized from the same city and commands
+    - When the shadow run advances the engines
+    - Then it compares complete state at each tick boundary, including RNG and gameplay events
+    - And the check interval and diagnostic timing cannot change gameplay deadlines
+  - id: ZEU-TICK-SCHED-SCN-005
+    scenario: Stable housing can skip repeated checks
+    steps:
+    - Given housing stays eligible for its current level and its input facts stay unchanged
+    - When it advances across multiple ticks under the scheduled profile
+    - Then the planner reuses the result until invalidation or the configured check interval
+    - And the observable world matches the baseline throughout
+  - id: ZEU-TICK-SCHED-SCN-006
+    scenario: Paused area edits commit or discard pending work with the world
+    steps:
+    - Given occupied houses with scheduled work and a pending area selection
+    - When a stale selection is rejected and a valid selection removes one house while paused
+    - Then rejection preserves the schedules and acceptance cancels only the removed owner's work
+    - And neither operation advances the clock
+  - id: ZEU-TICK-SCHED-SCN-007
+    scenario: Stable capability lists tolerate changes of inputs and ownership
+    steps:
+    - Given an indexed city with providers, producers, houses and buildings without timed economy work
+    - When staffing or inventory changes and a command replaces an owner without changing the total count
+    - Then unchanged membership reuses ordered IDs while changed membership reflects the replacement
+    - And a restored city rebuilds membership and matches baseline at every tick
+  - id: ZEU-TICK-SCHED-SCN-008
+    scenario: A speed batch crosses a gameplay deadline
+    steps:
+    - Given a shadow city with a consumption deadline inside the next sixteen ticks
+    - When one running speed 16 batch completes
+    - Then all sixteen world and revision boundaries match the reference advances
+    - And the runtime publishes the completed batch without intermediate snapshots
+  observability:
+    non_interference:
+    - The diagnostic report lives outside WorldState and saved gameplay data.
+    - The execution profile is fixed for a run and gameplay reads integer tick progress.
+    excluded_attributes:
+    - rawSavePayload
+    - rawCommandPayload
+    obligations:
+    - id: tick_scheduling_report
+      event: tick-scheduling report
+      boundary: After a completed headless run
+      attributes:
+      - mode
+      - upkeepCheckInterval
+      - housingCheckInterval
+      - checks
+      - phaseIndexEnabled
+      - checks.phaseIndexBuilds
+      - stepTiming
+      expected_outcomes:
+      - Reports count actual and skipped checks for each enabled pilot rule.
+      - Compare timing independently from shadow comparison work.
+      scenario_ids:
+      - ZEU-TICK-SCHED-SCN-001
+      - ZEU-TICK-SCHED-SCN-005
+      - ZEU-TICK-SCHED-SCN-007
+    - id: tick_scheduling_shadow_result
+      event: shadow comparison report
+      boundary: After comparison at the tick or paused command boundary
+      attributes:
+      - comparedBoundaries
+      - firstMismatch
+      expected_outcomes:
+      - Report equal boundaries or the first divergent tick and affected state field.
+      scenario_ids:
+      - ZEU-TICK-SCHED-SCN-002
+      - ZEU-TICK-SCHED-SCN-003
+      - ZEU-TICK-SCHED-SCN-004
+      - ZEU-TICK-SCHED-SCN-006
+      - ZEU-TICK-SCHED-SCN-008
+  source_provenance:
+    decision: The owner approved a shared tick scheduler, per-rule opt-in, shadow comparison and timing
+      experiments. Phase and timing parity are Zeusus design requirements.
+    comparison: eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf, GPL v3. engine/eboardcity.cpp
+      eBoardCity::incTime accumulates coverage and buildings/eshepherbuildingbase.cpp eShepherBuildingBase::timeChanged
+      accumulates work before spawning. Zeusus defines its own scheduling abstraction. Original Zeus behavior
+      is unverified.
+    phase_index: Adapted from eZeus at the same revision and license. buildings/ebuilding.cpp eBuilding::sTimedBuilding
+      and engine/egameboard.cpp eGameBoard::registerBuilding and incTime maintain a timed subset. Zeusus
+      selects by capability per phase. widgets/egamewidgetpaint.cpp calls incTime(mSpeed) and repeats
+      five times at maximum speed. Zeusus keeps renderer-independent integer advances to preserve intermediate
+      events, including multiple deadlines in one batch.
