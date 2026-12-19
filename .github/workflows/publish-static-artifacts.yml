@@ -220,7 +220,7 @@ jobs:
             --bundle-dir dist/specgraph-public/workspaces/zeusus \
             --consumer-repo external/SpecSpace \
             --consumer-commit bd3de6137ebe5c2fa2c53079b699f6d9d18f89da \
-            --workspace-id zeusus --expected-node-count 49 --expected-edge-count 88
+            --workspace-id zeusus --expected-node-count 50 --expected-edge-count 91
 
       - name: Verify workspace bundles through real HTTP consumer
         run: |

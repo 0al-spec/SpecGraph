@@ -255,6 +255,12 @@
       "size_bytes": 6336
     },
     {
+      "path": "specs/nodes/ZEU-SPEC-0051.yaml",
+      "root": "specs",
+      "sha256": "5d49c4d219b92a5480f50338d4176bfc16ebafd1d5873dad8b8aa394730ea613",
+      "size_bytes": 5884
+    },
+    {
       "path": "specs/nodes/ZEU-SPEC-0052.yaml",
       "root": "specs",
       "sha256": "87f3624397bb850216c0bb9a38b0756baa529b8332fb40d3ce3bd3c2c968638c",
@@ -299,8 +305,8 @@
     {
       "path": "runs/candidate_spec_graph.json",
       "root": "runs",
-      "sha256": "cd90201f4745883fb76a13c2938eb657a0adc451051e71df59dadde50fc7212c",
-      "size_bytes": 149037
+      "sha256": "1e98cbddfc9a894ac1f29a0722ae9f949d1d8d434bd5c0d6592c99a660ea01c4",
+      "size_bytes": 152301
     },
     {
       "path": "runs/platform_product_workspace_initialization_execution_report.json",
@@ -311,8 +317,8 @@
     {
       "path": "runs/zeusus/candidate_spec_graph.json",
       "root": "runs",
-      "sha256": "cd90201f4745883fb76a13c2938eb657a0adc451051e71df59dadde50fc7212c",
-      "size_bytes": 149037
+      "sha256": "1e98cbddfc9a894ac1f29a0722ae9f949d1d8d434bd5c0d6592c99a660ea01c4",
+      "size_bytes": 152301
     },
     {
       "path": "runs/zeusus/platform_product_workspace_initialization_execution_report.json",
@@ -327,7 +333,7 @@
       "size_bytes": 267
     }
   ],
-  "generated_at": "2026-12-14T07:43:12Z",
+  "generated_at": "2026-12-19T12:17:03Z",
   "git": {
     "ref": null,
     "sha": null
@@ -357,12 +363,12 @@
   },
   "roots": {
     "runs": {
-      "byte_count": 307107,
+      "byte_count": 313635,
       "file_count": 5
     },
     "specs": {
-      "byte_count": 426920,
-      "file_count": 49
+      "byte_count": 432804,
+      "file_count": 50
     }
   },
   "safety_gate": {

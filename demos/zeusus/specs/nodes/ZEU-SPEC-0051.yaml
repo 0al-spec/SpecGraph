@@ -1,0 +1,105 @@
+id: ZEU-SPEC-0051
+title: City Council as a buildable civic seat
+kind: spec
+created_at: '2026-12-13T19:14:00Z'
+updated_at: '2026-12-13T19:21:41Z'
+status: linked
+maturity: 0.5
+relates_to:
+- ZEU-SPEC-0017
+- ZEU-SPEC-0029
+inputs:
+- docs/evidence/city-council.md
+outputs:
+- specs/nodes/ZEU-SPEC-0051.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0051.yaml
+prompt: Add the approved City Council model as a permanent civic building with a financial overview in
+  Zeusus.
+acceptance:
+- The City Council is offered as one 6 by 9 ordinary building for 125 drachmas.
+- One built or already planned civic seat prevents a duplicate without partial construction.
+- Selecting the built council shows live city finances without changing taxation.
+- The build palette and placed building use the game's existing placement, selection, and shared scene
+  lighting.
+- Existing demo saves and replays still open with their original content and history.
+acceptance_evidence:
+- criterion: The City Council is offered as one 6 by 9 ordinary building for 125 drachmas.
+  evidence: ZEU-COUNCIL-001 and ZEU-COUNCIL-SCN-001 confirm the ordinary building offer is one 6 by 9
+    City Council priced at 125 drachmas.
+- criterion: One built or already planned civic seat prevents a duplicate without partial construction.
+  evidence: ZEU-COUNCIL-002 and ZEU-COUNCIL-SCN-002 confirm one built or already planned civic seat blocks
+    a duplicate without charge or partial construction.
+- criterion: Selecting the built council shows live city finances without changing taxation.
+  evidence: ZEU-COUNCIL-003 and ZEU-COUNCIL-SCN-003 confirm selecting the built council shows live treasury
+    and monthly balance while taxation remains unchanged.
+- criterion: The build palette and placed building use the game's existing placement, selection, and shared
+    scene lighting.
+  evidence: ZEU-COUNCIL-004 and ZEU-COUNCIL-SCN-004 confirm the build palette and placed City Council
+    use existing placement, ordinary selection, and shared scene lighting.
+- criterion: Existing demo saves and replays still open with their original content and history.
+  evidence: ZEU-COUNCIL-005 and ZEU-COUNCIL-SCN-005 confirm existing demo saves retain original content
+    and replays retain their recorded history when opened.
+specification:
+  rules:
+    ZEU-COUNCIL-001: The city council is a 6 by 9 civic seat for 125 drachmas. Apply ordinary land, relief,
+      occupancy and treasury placement rules to its whole footprint.
+    ZEU-COUNCIL-002: Allow one council per city, counting both existing councils and earlier valid leaves
+      in the proposed command. Reject a duplicate without spending money or accepting a partial batch.
+      Demolition releases the seat.
+    ZEU-COUNCIL-003: Selection of a built council opens the Civic finances section with live treasury
+      and monthly balance. This role does not change the existing Tax Office, tax receipts or city balance
+      rules. The administrative view is available without staffing and has no upkeep.
+    ZEU-COUNCIL-004: Offer City Council in the ordinary build menu. The native three-dimensional scene
+      uses the authored Krokeia model centred and scaled to the footprint with the common scene light.
+      The building is selectable and demolishable through ordinary game interaction.
+    ZEU-COUNCIL-005: A save or replay whose only missing catalog entry is this additive council remains
+      compatible. Open the saved city with the current catalog and replay historical commands with the
+      catalog that recorded them. Preserve strict checks for other catalog edits.
+  bdd_scenarios:
+  - id: ZEU-COUNCIL-SCN-001
+    scenario: Construct the civic seat
+    steps:
+    - Given a city with an empty level 6 by 9 site and at least 125 drachmas
+    - When the player confirms a City Council at the site
+    - Then one council occupies its full footprint and 125 drachmas are charged once
+  - id: ZEU-COUNCIL-SCN-002
+    scenario: Keep one civic seat in a city
+    steps:
+    - Given a city with room for two councils
+    - When the player requests both councils in one atomic batch or a second one while a council exists
+    - Then the conflicting command is rejected without charge or partial construction
+    - And the player may build again after demolishing the existing council
+  - id: ZEU-COUNCIL-SCN-003
+    scenario: Read city finances
+    steps:
+    - Given a built City Council and a current city snapshot
+    - When the player selects the council
+    - Then the inspector shows the snapshot treasury and monthly balance
+    - And tax collection behaves the same whether a council exists or not
+  - id: ZEU-COUNCIL-SCN-004
+    scenario: Inspect the built model in the city
+    steps:
+    - Given the City Council in the build palette and a clear site
+    - When the player builds the council and inspects its location
+    - Then the 3D scene shows the Krokeia model within its footprint
+    - And ordinary selection opens the City Council inspector
+  - id: ZEU-COUNCIL-SCN-005
+    scenario: Open a city recorded before the council was available
+    steps:
+    - Given a city save and replay recorded with the immediate predecessor demo catalog
+    - When the player opens the city or replays its history
+    - Then the saved city retains its state and offers the new council
+    - And historical commands execute under their recorded catalog
+gate_state: none
+proposed_status: null
+proposed_maturity: null
+required_human_action: '-'
+last_gate_run_id: 20261213T192019Z-ZEU-SPEC-0051-5bd848f6
+last_worktree_path: ''
+last_branch: ''
+last_gate_decision: approve
+last_gate_note: Reviewed the formatted candidate against the owner-authorized City Council work. It maps
+  acceptance evidence to all five unchanged BDD scenarios, introduces no new gameplay behavior or graph
+  edges, and passes canonical lint.
+last_gate_at: '2026-12-13T19:21:41.234136+00:00'

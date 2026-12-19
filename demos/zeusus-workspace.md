@@ -1,13 +1,12 @@
 # Zeusus specification workspace
 
-This fixed read-only snapshot comes from the Zeusus source revision recorded in
-`runs/candidate_spec_graph.json`. It includes the 49 committed specification
-YAML files at that revision, including authored rules and scenarios. The
-candidate-graph transport is a view of those specs and preserves their authored
-status. The source repository remains the authority, and this snapshot makes no
-implementation or approval claim. The graph omits the unresolved link from
-`ZEU-SPEC-0052` to `ZEU-SPEC-0051`, whose source was uncommitted at export.
-The original YAML retains the reference.
+This fixed read-only snapshot comes from the Zeusus source revisions recorded in
+`runs/candidate_spec_graph.json`. It includes 50 committed specification YAML
+files, including authored rules and scenarios. The City Council specification
+`ZEU-SPEC-0051` comes from the nested product workspace's committed revision.
+Its publication resolves the previously missing link from `ZEU-SPEC-0052`.
+The candidate-graph transport preserves authored status. The source
+repositories remain authoritative.
 
 The publication uses a Platform binding produced by an isolated workspace
 initialization. The public copy redacts local paths. The bundle is generated
