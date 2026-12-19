@@ -1567,6 +1567,55 @@
       "source_sha256": "6d31cb6fe4270e0b1129746f63d395aa9d1f87f8541f9f103ed0772f50275e87"
     },
     {
+      "id": "ZEU-SPEC-0051",
+      "title": "City Council as a buildable civic seat",
+      "kind": "spec",
+      "status": "linked",
+      "maturity": 0.5,
+      "description": "Add the approved City Council model as a permanent civic building with a financial overview in Zeusus.",
+      "requirements": [
+        {
+          "id": "ZEU-COUNCIL-001",
+          "statement": "The city council is a 6 by 9 civic seat for 125 drachmas. Apply ordinary land, relief, occupancy and treasury placement rules to its whole footprint."
+        },
+        {
+          "id": "ZEU-COUNCIL-002",
+          "statement": "Allow one council per city, counting both existing councils and earlier valid leaves in the proposed command. Reject a duplicate without spending money or accepting a partial batch. Demolition releases the seat."
+        },
+        {
+          "id": "ZEU-COUNCIL-003",
+          "statement": "Selection of a built council opens the Civic finances section with live treasury and monthly balance. This role does not change the existing Tax Office, tax receipts or city balance rules. The administrative view is available without staffing and has no upkeep."
+        },
+        {
+          "id": "ZEU-COUNCIL-004",
+          "statement": "Offer City Council in the ordinary build menu. The native three-dimensional scene uses the authored Krokeia model centred and scaled to the footprint with the common scene light. The building is selectable and demolishable through ordinary game interaction."
+        },
+        {
+          "id": "ZEU-COUNCIL-005",
+          "statement": "A save or replay whose only missing catalog entry is this additive council remains compatible. Open the saved city with the current catalog and replay historical commands with the catalog that recorded them. Preserve strict checks for other catalog edits."
+        }
+      ],
+      "acceptance_criteria": [
+        {
+          "statement": "The City Council is offered as one 6 by 9 ordinary building for 125 drachmas."
+        },
+        {
+          "statement": "One built or already planned civic seat prevents a duplicate without partial construction."
+        },
+        {
+          "statement": "Selecting the built council shows live city finances without changing taxation."
+        },
+        {
+          "statement": "The build palette and placed building use the game's existing placement, selection, and shared scene lighting."
+        },
+        {
+          "statement": "Existing demo saves and replays still open with their original content and history."
+        }
+      ],
+      "source_path": "specs/nodes/ZEU-SPEC-0051.yaml",
+      "source_sha256": "5d49c4d219b92a5480f50338d4176bfc16ebafd1d5873dad8b8aa394730ea613"
+    },
+    {
       "id": "ZEU-SPEC-0052",
       "title": "Build the seven Krokeia religious sites directly",
       "kind": "spec",
@@ -2174,6 +2223,16 @@
       "target_id": "ZEU-SPEC-0030"
     },
     {
+      "source_id": "ZEU-SPEC-0051",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0017"
+    },
+    {
+      "source_id": "ZEU-SPEC-0051",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0029"
+    },
+    {
       "source_id": "ZEU-SPEC-0052",
       "edge_kind": "relates_to",
       "target_id": "ZEU-SPEC-0017"
@@ -2182,6 +2241,11 @@
       "source_id": "ZEU-SPEC-0052",
       "edge_kind": "relates_to",
       "target_id": "ZEU-SPEC-0029"
+    },
+    {
+      "source_id": "ZEU-SPEC-0052",
+      "edge_kind": "relates_to",
+      "target_id": "ZEU-SPEC-0051"
     },
     {
       "source_id": "ZEU-SPEC-0053",
@@ -2323,5 +2387,9 @@
       "edge_kind": "relates_to",
       "target_id": "ZEU-SPEC-0054"
     }
-  ]
+  ],
+  "source_git_revisions": {
+    "zeusus_product_workspace": "320c336de71234d77b90ad28f4674868f2c6d251",
+    "zeusus_outer_repository": "fb6f948660deb211d8f011076ea814ea676449f7"
+  }
 }
