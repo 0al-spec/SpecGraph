@@ -3,12 +3,8 @@
 import json
 import sys
 
-from supervisor import (
-    inspect_canonical_graph_health,
-    load_specs,
-    presence_state,
-    relation_ids,
-)
+from specgraphkit_graph_health import node_facts
+from supervisor import inspect_canonical_graph_health, load_specs
 
 TOPOLOGY_FIELDS = (
     "source_spec_id",
@@ -25,21 +21,7 @@ def main() -> None:
     cases = []
     for spec in specs:
         kind = str(spec.data.get("kind", ""))
-        refines = spec.data.get("refines")
-        nodes.append(
-            {
-                "id": spec.id,
-                "title": spec.title,
-                "kind": kind,
-                "depends_on": spec.depends_on,
-                "refines": [str(item) for item in refines] if isinstance(refines, list) else [],
-                "supersedes": relation_ids(spec.data, "supersedes"),
-                "superseded_by": relation_ids(spec.data, "superseded_by"),
-                "presence_state": presence_state(spec.data),
-                "gate_state": spec.gate_state,
-                "last_outcome": str(spec.data.get("last_outcome", "")),
-            }
-        )
+        nodes.append(node_facts(spec))
         if spec.id and kind.strip() == "spec":
             report = inspect_canonical_graph_health(node=spec, specs=specs)
             missing_targets = next(

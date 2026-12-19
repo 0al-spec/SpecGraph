@@ -347,3 +347,37 @@ fields and the ordered missing dependency IDs on stdout. Invalid input exits
 with code 2 and a JSON `error` field. The command works in an empty directory
 after receiving the graph facts. The Supervisor continues to use Python for
 its graph-health reports and all write decisions.
+
+### Compare a target through Supervisor
+
+Use a trusted absolute path to `s4-graph-health` and the SHA-256 recorded
+for that build. The executable runs with your permissions in a temporary
+directory. A matching digest identifies its bytes and does not sandbox it.
+
+```sh
+python tools/supervisor.py --target-spec SG-SPEC-0003 --observe-graph-health \
+  --compare-swift --preview-binary "$SPECGRAPH_KIT_GRAPH_HEALTH" \
+  --preview-sha256 "$pin"
+```
+
+Exit 0 returns a single JSON object with `comparison` set to `matched`.
+Read `observation.topology` for the target ID, title, diagnostic outcome,
+active subtree and excluded historical descendants. The ordered
+`observation.missing_dependency_target_ids` list preserves repeated IDs.
+A match can include missing dependencies. Python still computes the other
+health signals and recommendations.
+
+The response identifies the binary, policy and JSON snapshot by SHA-256.
+Pass its `state_sha256` as `--preview-state` to repeat the comparison for
+the same target, raw YAML files and policy. Selection queues are outside
+this query. The Supervisor rechecks these inputs before and after running
+Swift. Use a stable workspace because changes reverted between reads can
+escape detection.
+
+Exit 2 supplies no observation. Check the command syntax on stderr or
+read the JSON error. For `stale_preview`, inspect the changed inputs and
+start a fresh comparison. For `graph_health_mismatch`, read
+`fields` to locate the disagreement. Compare the plain Python report
+and the Swift query above on the same graph. No automatic
+fallback occurs. Omit the comparison and preview flags to inspect the
+ordinary Python report.

@@ -55594,6 +55594,15 @@ def _standalone_command_error(command: str) -> int:
     return 1
 
 
+def graph_health_target(specs: list[SpecNode], target_spec: str) -> SpecNode:
+    node = index_specs(specs).get(target_spec.strip())
+    if node is None:
+        raise ValueError(f"Spec not found: {target_spec}")
+    if str(node.data.get("kind", "")).strip() != "spec":
+        raise ValueError(f"Explicit target is not a spec node: {target_spec}")
+    return node
+
+
 def _run_graph_health_observation(
     specs: list[SpecNode],
     *,
@@ -55610,13 +55619,10 @@ def _run_graph_health_observation(
             file=sys.stderr,
         )
         return 1
-    index = index_specs(specs)
-    node = index.get(str(target_spec).strip())
-    if node is None:
-        print(f"Spec not found: {target_spec}", file=sys.stderr)
-        return 1
-    if str(node.data.get("kind", "")).strip() != "spec":
-        print(f"Explicit target is not a spec node: {target_spec}", file=sys.stderr)
+    try:
+        node = graph_health_target(specs, str(target_spec))
+    except ValueError as error:
+        print(error, file=sys.stderr)
         return 1
 
     snapshot = inspect_canonical_graph_health(node=node, specs=specs)
@@ -58783,7 +58789,13 @@ def main(
 
 
 if __name__ == "__main__":
-    # Give the inspection route its own closed grammar before any operational mode.
+    # Each inspection route has a closed grammar before any operational mode.
+    if any(arg.split("=", 1)[0] == "--compare-swift" for arg in sys.argv[1:]):
+        sys.modules.setdefault("supervisor", sys.modules[__name__])
+        from specgraphkit_graph_health import main as compare_graph_health
+
+        raise SystemExit(compare_graph_health())
+
     if any(
         arg.split("=", 1)[0] in {"--selection-preview", "--selection-engine"}
         or arg.startswith("--preview-")
@@ -58847,7 +58859,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--observe-graph-health",
         action="store_true",
-        help="Print non-mutating graph-health diagnostics for --target-spec and its subtree",
+        help=(
+            "Print non-mutating graph-health diagnostics for --target-spec and its subtree. "
+            "For an explicit Swift comparison, see --compare-swift --help."
+        ),
     )
     parser.add_argument(
         "--validate-transition-packet",

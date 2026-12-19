@@ -232,6 +232,13 @@ Non-mutating subtree inspection. Use this when you want to understand:
 - whether a subtree still contains active versus historical descendants
 - what rewrite/merge action the current graph health recommends
 
+For one read-only [Swift comparison](../tools/swift/SpecGraphKit/README.md#compare-a-target-through-supervisor),
+add `--compare-swift --preview-binary "$SPECGRAPH_KIT_GRAPH_HEALTH" --preview-sha256 "$pin"`
+with a trusted absolute path to `s4-graph-health` and its independently recorded digest.
+Exit 0 confirms equality for the five topology fields and the ordered missing dependency IDs.
+The JSON result can still describe an unhealthy graph. Exit 2 publishes no observation.
+The standard command above keeps its Python report and needs no Swift installation.
+
 When `techspec_handoff_candidate` is present, proposal-oriented flows now
 prefer explicit handoff over deeper canonical slicing:
 
