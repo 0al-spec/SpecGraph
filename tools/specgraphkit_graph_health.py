@@ -70,6 +70,15 @@ def read_sources() -> dict[Path, bytes]:
 
 
 def graph_state(target: str, sources: dict[Path, bytes]) -> str:
+    # The ordinary observation checks queue integrity before inspecting a target.
+    # Valid work items do not participate in graph-health calculations.
+    if sg.RUNS_DIR.is_symlink():
+        raise ValueError("Expected a local runs directory")
+    for path in (sg.proposal_queue_path(), sg.refactor_queue_path()):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"Expected a regular queue file: {path.name}")
+    if errors := sg.runtime_artifact_integrity_errors():
+        raise ValueError("\n".join(errors))
     if sg.load_supervisor_policy()[1] != sg.SUPERVISOR_POLICY_SHA256:
         raise PreviewError("stale_preview")
     files = {path.name: digest(content) for path, content in sources.items()}

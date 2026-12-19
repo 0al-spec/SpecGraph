@@ -369,10 +369,11 @@ health signals and recommendations.
 
 The response identifies the binary, policy and JSON snapshot by SHA-256.
 Pass its `state_sha256` as `--preview-state` to repeat the comparison for
-the same target, raw YAML files and policy. Selection queues are outside
-this query. The Supervisor rechecks these inputs before and after running
-Swift. Use a stable workspace because changes reverted between reads can
-escape detection.
+the same target, raw YAML files and policy. The Supervisor checks the
+integrity of both work queues as in an ordinary observation. Valid queue
+contents do not affect this token. The Supervisor rechecks graph inputs
+and queue integrity before and after running Swift. Use a stable workspace
+because changes reverted between reads can escape detection.
 
 Exit 2 supplies no observation. Check the command syntax on stderr or
 read the JSON error. For `stale_preview`, inspect the changed inputs and

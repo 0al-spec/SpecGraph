@@ -54,11 +54,12 @@ def executable(root, body):
 
 
 def invoke(root, *args, code=2):
+    had_runs = (root / "runs").exists()
     run = subprocess.run(
         [*COMMAND, *args], cwd=root, capture_output=True, text=True, timeout=15, check=False
     )
     assert run.returncode == code, (run.stderr, run.stdout)
-    assert not (root / "runs").exists()
+    assert (root / "runs").exists() == had_runs
     assert not (root / ".worktrees").exists()
     return run.stdout
 
@@ -114,6 +115,36 @@ def test_closed_grammar_and_pins_precede_invocation(workspace):
             "error": "invalid_graph_health_input"
         }
     assert not marker.exists()
+
+
+@pytest.mark.parametrize("name", ["proposal_queue.json", "refactor_queue.json"])
+def test_comparison_respects_supervisor_queue_integrity(workspace, name):
+    runs = workspace / "runs"
+    runs.mkdir()
+    queue = runs / name
+    queue.write_text("[")
+    marker = workspace / "called"
+    flags = executable(workspace, f"echo ran > {shlex.quote(str(marker))}")
+    assert json.loads(invoke(workspace, *OBSERVE, *flags)) == {
+        "error": "invalid_graph_health_input"
+    }
+    assert not marker.exists()
+    assert queue.read_text() == "["
+
+    queue.write_text("[]")
+    flags = executable(workspace, f"echo '{json.dumps(EXPECTED)}'")
+    first = json.loads(invoke(workspace, *OBSERVE, *flags, code=0))
+    queue.write_text("[{}]")
+    guard = ["--preview-state", first["state_sha256"]]
+    assert json.loads(invoke(workspace, *OBSERVE, *flags, *guard, code=0)) == first
+    assert queue.read_text() == "[{}]"
+    assert list(runs.iterdir()) == [queue]
+
+    # Simulate an external writer corrupting a queue while the probe runs.
+    flags = executable(
+        workspace, f"echo '[' > {shlex.quote(str(queue))}\necho '{json.dumps(EXPECTED)}'"
+    )
+    assert json.loads(invoke(workspace, *OBSERVE, *flags)) == {"error": "stale_preview"}
 
 
 @pytest.mark.parametrize(
