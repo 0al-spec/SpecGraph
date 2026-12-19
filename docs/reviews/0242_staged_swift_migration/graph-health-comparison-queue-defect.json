@@ -1,0 +1,39 @@
+{
+  "artifact_kind": "supervisor_target_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SUPERVISOR-GRAPH-HEALTH-COMPARISON-QUEUE-INTEGRITY",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0242_staged_swift_migration.md",
+  "graph_registration": "docs/reviews/0242_staged_swift_migration/graph-links.json",
+  "intent_handle": "user_intent::0242-staged-swift-migration",
+  "operator_request_handle": "operator_request::0242-staged-swift-migration",
+  "proposal_handle": "proposal::0242-staged-swift-migration",
+  "affected_contract": "tools/supervisor.py --observe-graph-health --target-spec ID --compare-swift",
+  "spec_refs": [
+    "SG-SPEC-0003"
+  ],
+  "baseline": {
+    "base_revision": "e0f82ac150aac3e3c2982ac6a96a7dd0a09450ca",
+    "source_path": "tools/specgraphkit_graph_health.py",
+    "source_sha256": "a739681f256f3fa79594657c4abce764cbf0e8237ec4f20cbf17128a78d66db8",
+    "reproduction": "Install the PR revision in a temporary runtime. Observe one valid spec in a separate workspace with invalid JSON in runs/proposal_queue.json. Repeat with --compare-swift and a pinned s4-graph-health.",
+    "observed": "Ordinary observation refused the malformed proposal queue with exit 1. The comparison invoked Swift and returned matched with exit 0. The pre-invocation regression also failed for refactor_queue.json."
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "The comparison dispatch precedes the ordinary Supervisor runtime artifact check.",
+  "fix": {
+    "implementation_refs": [
+      "tools/specgraphkit_graph_health.py::graph_state",
+      "tools/supervisor.py::runtime_artifact_integrity_errors"
+    ],
+    "scope": "Require the existing queue integrity check at capture and each freshness check. Valid work item edits do not affect the graph state token."
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "result": "For each queue the comparison now rejects malformed input before invoking Swift and withholds a matching response if the queue becomes malformed during evaluation. A change between two valid lists preserves the comparison.",
+    "test_refs": [
+      "tests/test_graph_health_comparison.py::test_comparison_respects_supervisor_queue_integrity"
+    ]
+  },
+  "admission": "not_evaluated"
+}

@@ -3,51 +3,27 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
-import os
-import re
-import stat
 import subprocess
 import sys
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any
-
-import yaml
 
 import specgraphkit_snapshot as exporter
 import supervisor as sg
 from selection_preview_freshness_spec import PREVIEW_FRESH_SPEC, PreviewFreshness
-
-INPUT_ERRORS = (OSError, ValueError, TypeError, RuntimeError, OverflowError, yaml.YAMLError)
-
-
-class PreviewError(Exception):
-    pass
-
-
-def digest(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def encoded(value: Any) -> bytes:
-    return (json.dumps(value, sort_keys=True, allow_nan=False) + "\n").encode()
-
-
-def file_digest(path: Path, *, optional: bool = False) -> str | None:
-    try:
-        mode = path.lstat().st_mode
-    except FileNotFoundError:
-        if optional:
-            return None
-        raise
-    if not stat.S_ISREG(mode):
-        raise ValueError(f"Expected regular file: {path.name}")
-    return digest(path.read_bytes())
+from swift_preview import (
+    INPUT_ERRORS,
+    PreviewError,
+    digest,
+    encoded,
+    file_digest,
+    swift_observation,
+    validate_preview_options,
+)
 
 
 def source_digest() -> str:
@@ -106,41 +82,6 @@ def python_observation() -> tuple[int, dict[str, Any]]:
     return 0, result
 
 
-def swift_observation(binary: Path, pin: str, payload: bytes) -> tuple[int, dict[str, Any]]:
-    # Run the verified bytes, even if the operator later replaces the original path.
-    if not stat.S_ISREG(binary.stat().st_mode) or not os.access(binary, os.X_OK):
-        raise PreviewError("invalid_preflight")
-    executable = binary.read_bytes()
-    if digest(executable) != pin:
-        raise PreviewError("preflight_digest_mismatch")
-    with TemporaryDirectory(prefix="sg-preview-") as scratch:
-        command = Path(scratch).resolve() / "s4-preflight"
-        command.write_bytes(executable)
-        command.chmod(0o500)
-        run = subprocess.run(
-            [str(command)],
-            input=payload,
-            cwd=scratch,
-            env={"PATH": "/unavailable"},
-            capture_output=True,
-            timeout=30,
-            check=False,
-        )
-    if run.returncode not in (0, 1) or run.stderr:
-        raise PreviewError("preflight_failed")
-    try:
-        value = json.loads(
-            run.stdout.decode(),
-            object_pairs_hook=exporter.unique_object,
-            parse_constant=exporter.reject_constant,
-        )
-    except (ValueError, RecursionError) as exc:
-        raise PreviewError("invalid_preflight_output") from exc
-    if not isinstance(value, dict):
-        raise PreviewError("invalid_preflight_output")
-    return run.returncode, value
-
-
 def require_fresh(state: str, expected: str | None = None) -> None:
     try:
         end = capture()
@@ -158,7 +99,9 @@ def preview(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     reference = python_observation()
     result = reference
     if args.preview_engine == "swift":
-        result = swift_observation(args.preview_binary, args.preview_sha256, start.snapshot)
+        result = swift_observation(
+            args.preview_binary, args.preview_sha256, start.snapshot, operation="preflight"
+        )
     require_fresh(start.state, args.preview_state)
     if result != reference:
         raise PreviewError("preview_mismatch")
@@ -229,17 +172,7 @@ def main() -> int:
     if args.selection_engine and args.preview_engine:
         parser.error("--preview-engine requires --selection-preview")
     args.preview_engine = args.selection_engine or args.preview_engine or "python"
-    if args.preview_state is not None and not re.fullmatch("[0-9a-f]{64}", args.preview_state):
-        parser.error("--preview-state requires a lowercase SHA-256")
-    if args.preview_engine == "swift":
-        if not (
-            args.preview_binary
-            and args.preview_binary.is_absolute()
-            and re.fullmatch("[0-9a-f]{64}", args.preview_sha256 or "")
-        ):
-            parser.error("Swift requires an absolute --preview-binary and --preview-sha256")
-    elif args.preview_binary is not None or args.preview_sha256 is not None:
-        parser.error("Swift binary options require --preview-engine swift")
+    validate_preview_options(parser, args, swift=args.preview_engine == "swift")
     try:
         code, response = preview(args)
         if args.selection_engine:

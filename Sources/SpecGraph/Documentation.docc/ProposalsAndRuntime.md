@@ -69,6 +69,16 @@ a prompt. Use `--dry-run --selection-engine python` for a checked return.
 This is an opt-in inspection of a single untargeted choice. There is no
 persistent switch or automatic fallback.
 
+For a targeted comparison use `--observe-graph-health --target-spec SG-SPEC-0003`
+with `--compare-swift`, a trusted absolute `--preview-binary` path to
+`s4-graph-health` and the expected `--preview-sha256`. Python and Swift
+share a snapshot. Exit 0 confirms agreement on the source ID, title,
+diagnostic outcome, active subtree, historical descendants and ordered
+missing dependency IDs. Missing targets can be present in a matching
+report. The `--preview-state` token covers the target, raw graph and policy.
+On `stale_preview` or `graph_health_mismatch` the command exits 2 and
+withholds the observation. Plain graph-health inspection stays in Python.
+
 The `specgraphkit-consumer.yml` workflow exercises one-day release archives
 in separate jobs without a checkout. Verify the tested revision, both
 SHA-256 digests, dependencies and consumer logs for macOS 15 arm64 and

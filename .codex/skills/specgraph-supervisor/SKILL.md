@@ -55,6 +55,14 @@ rechecks inputs after rendering. On failure discard the result and inspect
 the diagnostic. Return explicitly with `--dry-run --selection-engine python`
 and the same state guard. Plain `--dry-run` keeps the original Python path.
 
+For a read-only subtree report, use `--observe-graph-health --target-spec ID`.
+Only for a requested [Swift comparison](../../../tools/swift/SpecGraphKit/README.md#compare-a-target-through-supervisor),
+add `--compare-swift --preview-binary "$SPECGRAPH_KIT_GRAPH_HEALTH" --preview-sha256 "$pin"`.
+Use a trusted absolute path to `s4-graph-health` and its independently supplied digest.
+Check the missing dependency IDs even on exit 0. A match covers topology and
+missing targets only. Exit 2 yields no observation. Investigate the error
+before retrying. This operation creates no run or execution authority.
+
 One targeted refinement:
 
 ```bash
