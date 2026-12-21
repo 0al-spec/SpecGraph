@@ -1,0 +1,31 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "40648e4ec56edf92b965fa24bec2b72a0dff20a3",
+  "decisions": [
+    {
+      "change_sha256": "8448faefa5b6958aaf3754b7520cd2a9dba5e61e98bd5c10671534221ae1418e",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft specifies a join between one criterion and one operation. Existing retained-run lookup and provider code are unchanged.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "093bbf840787c1045dc11126c7843c1df161245a1def1028567fd5ad3291c328",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "Coverage, observed use and stale refusal are proposed interpretation cases for a later adapter. No verifier is shipped.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "f44ef0c149452cef17eab36e08f967f10cc3f595495a853dd8e2c87bec5d5586",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposed handoff separates a diagnostic trace from admission. No new trust decision or canonical transition executes.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "561ff5dcd281ae2233b13125ee9129f088bf8833272cdb4afce1da719f08b499",
+  "pr_body_sha256": "bfecb4f09edc6f98c8c2b75999fcca9aeeff912918c8d1107d2342ad4d487677",
+  "schema_version": 1,
+  "source_scope_sha256": "633c15e1a9ed9be80fe50e4582f3be8099fe77095b5506226068f47bcdf25615"
+}
