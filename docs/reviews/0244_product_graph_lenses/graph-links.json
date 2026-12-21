@@ -1,0 +1,48 @@
+{
+  "artifact_kind": "proposal_registration_observation",
+  "schema_version": 1,
+  "recorded_at": "2026-12-21T09:00:35.251409+00:00",
+  "source_base_revision": "a7531de82c0fd30160fd0c08c6c3cb76497c21b1",
+  "proposal_id": "0244",
+  "target_spec_id": "SG-SPEC-0021",
+  "specdraft": {
+    "sketch": "speclink",
+    "revision": "334133eb294142dca5f7da234bcc1363",
+    "nodes": [
+      "product-lenses",
+      "lens-sib",
+      "lens-view-offer",
+      "lens-foundation",
+      "lens-request"
+    ],
+    "canonical": false,
+    "metadata_sha256": "b06da7223cc490b2f1073c778cf41c2ed1755eaeb1802877741736bec8150130"
+  },
+  "source_ref": "docs/archive/proposal_sources/0244_product_graph_lenses.md",
+  "source_sha256": "8ed528d13fe9ea8bdd2fdfc5ba09b0b8e1cc65ede4cf0711e6763c14024166fd",
+  "proposal_ref": "docs/proposals/0244_product_graph_lenses.md",
+  "proposal_sha256": "f2592a6c63bbb5dcfa3a81b670dc5b6d9f8e16c0fed2b725651a25fd6731fd6d",
+  "intent_ref": "docs/proposals/0244_product_graph_lenses.intent.yaml",
+  "intent_sha256": "95a4a90bac5fe89113725e0fde1860d1991e2f99ea5907fdb5b717926932cc26",
+  "operator_request_sha256": "ca2e94bfd2b158e9f33c4993594630946de45e98aaa3c8388ad7ae1482559507",
+  "handles": {
+    "user_intent": "user_intent::0244-product-graph-lenses",
+    "operator_request": "operator_request::0244-product-graph-lenses",
+    "proposal": "proposal::0244-product-graph-lenses"
+  },
+  "paths": {
+    "user_intent": "intent_layer/nodes/user_intent--0244-product-graph-lenses--08f40d72.json",
+    "operator_request": "intent_layer/nodes/operator_request--0244-product-graph-lenses--4432d3ce.json",
+    "proposal": "proposal_lane/nodes/proposal--0244-product-graph-lenses--7ef8e07e.json"
+  },
+  "registration_method": [
+    "normalize_operator_request_packet",
+    "sync_user_intent_node",
+    "sync_operator_request_node",
+    "sync_tracked_proposal_lane_node"
+  ],
+  "executor_invoked": false,
+  "canonical_mutations_allowed": false,
+  "evidence_admission_allowed": false,
+  "next_action": "Can the inspector and Supervisor preserve scope and missing inputs for all three registered SIB packs?"
+}
