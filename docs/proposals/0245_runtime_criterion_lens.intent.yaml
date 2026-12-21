@@ -1,0 +1,16 @@
+id: SG-RFC-0245
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0245_runtime_criterion_lens.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0245_runtime_criterion_lens.md
+atoms:
+  intents:
+  - id: RUNTIME-BIND
+    statement: Bind one exact declaration to a scoped passport claim and a retained operation without inferring a pointer from a trace or scenario.
+  - id: RUNTIME-SCOPE
+    statement: Keep observed activity, missing input, contradictory handoff, stale refusal and measured zero distinguishable at the requested scope.
+  - id: RUNTIME-TRUST
+    statement: Preserve independent provenance, recheck status and admission with or without a sampled trace, without changing canonical state.

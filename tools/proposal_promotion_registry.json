@@ -3154,5 +3154,18 @@
     "required_provenance_links": [
       "source_draft_ref"
     ]
+  },
+  {
+    "proposal_id": "0245",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0245_runtime_criterion_lens.md"
+    ],
+    "motivating_concern": "An observed trace for a feature cannot by itself identify which acceptance criterion and revision a run checked.",
+    "normalized_title": "Runtime evidence for a criterion",
+    "bounded_scope": "Read one pinned operation through an EvidenceProvider with separate coverage, conformance and admission. No execution or evidence promotion.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]
