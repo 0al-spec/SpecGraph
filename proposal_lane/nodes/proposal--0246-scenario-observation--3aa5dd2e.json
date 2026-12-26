@@ -1,0 +1,80 @@
+{
+  "artifact_kind": "proposal_lane_node",
+  "schema_version": 1,
+  "title": "Implementation Handoff Proposal for SG-SPEC-0003 (missing_caller_diagnostic)",
+  "created_at": "2026-12-26T14:22:31.684049+00:00",
+  "updated_at": "2026-12-26T14:22:31.684058+00:00",
+  "policy_reference": {
+    "artifact_path": "tools/proposal_lane_policy.json",
+    "artifact_sha256": "cf16a8601fee008b754a9852160bb249386fc6182e9500fad95e72adc585eabc",
+    "version": 1
+  },
+  "proposal_repository_presence": {
+    "tracked_presence": "repository_tracked",
+    "path_class": "proposal_node_path",
+    "persistence_boundary": "review_visible_repository_separate_from_runtime",
+    "tracked_path": "proposal_lane/nodes/proposal--0246-scenario-observation--3aa5dd2e.json"
+  },
+  "proposal_handle": {
+    "handle_value": "proposal::0246-scenario-observation",
+    "handle_status": "active"
+  },
+  "proposal_authority_state": "under_review",
+  "proposal_target_region": {
+    "target_kind": "canonical_node",
+    "target_reference": "SG-SPEC-0003",
+    "change_scope": "missing_caller_diagnostic"
+  },
+  "proposal_lineage_link": [
+    {
+      "lineage_role": "motivated_by",
+      "source_kind": "canonical_node",
+      "source_reference": "SG-SPEC-0003"
+    },
+    {
+      "lineage_role": "derived_from",
+      "source_kind": "runtime_artifact",
+      "source_reference": "docs/reviews/0246_scenario_observation/defect.json"
+    },
+    {
+      "lineage_role": "motivated_by",
+      "source_kind": "intent_layer_node",
+      "source_reference": "user_intent::0246-scenario-observation"
+    },
+    {
+      "lineage_role": "derived_from",
+      "source_kind": "intent_layer_node",
+      "source_reference": "operator_request::0246-scenario-observation"
+    }
+  ],
+  "proposal_artifact_link": [
+    {
+      "artifact_role": "supporting_runtime_artifact",
+      "reference_kind": "runtime_artifact",
+      "reference_value": "docs/reviews/0246_scenario_observation/defect.json"
+    }
+  ],
+  "proposal_payload": {
+    "proposal_type": "implementation_handoff_proposal",
+    "trigger": "confirmed_runtime_observation",
+    "recommended_action": "review_scenario_observation_and_controls",
+    "signal": "missing_caller_diagnostic",
+    "source_work_item_type": "implementation_work",
+    "execution_policy": "emit_proposal",
+    "transition_profile": "",
+    "packet_type": "",
+    "target_artifact_class": "",
+    "user_intent_handle": "user_intent::0246-scenario-observation",
+    "operator_request_handle": "operator_request::0246-scenario-observation"
+  },
+  "runtime_bridge": {
+    "proposal_queue_status": "review_pending",
+    "supporting_run_ids": [],
+    "occurrence_count": null,
+    "threshold": null,
+    "proposal_artifact_path": "docs/reviews/0246_scenario_observation/defect.json",
+    "applied_run_id": "",
+    "applied_at": "",
+    "operator_request_handle": "operator_request::0246-scenario-observation"
+  }
+}

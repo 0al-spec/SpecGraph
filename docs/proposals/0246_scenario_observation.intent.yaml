@@ -1,0 +1,16 @@
+id: SG-RFC-0246
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0246_scenario_observation.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0246_scenario_observation.md
+atoms:
+  intents:
+  - id: SCENARIO-BIND
+    statement: Bind one explicit obligation to the selected node bytes and one BDD step, preserving a review gap for missing, stale or mismatched observations.
+  - id: SCENARIO-CALL
+    statement: Require the reported actor, call site and effect to match the obligation and a distinct witness source to report the same operation and effect.
+  - id: SCENARIO-SCOPE
+    statement: Keep both advisory states provider-reported with admission unevaluated and preserve the original structural report when the options are omitted.
