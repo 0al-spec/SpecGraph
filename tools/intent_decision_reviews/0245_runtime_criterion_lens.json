@@ -1,0 +1,31 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "11879c6326ccba55c46b1b4e41a7cf66f95c6ec5",
+  "decisions": [
+    {
+      "change_sha256": "8448faefa5b6958aaf3754b7520cd2a9dba5e61e98bd5c10671534221ae1418e",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The draft distinguishes the upstream example from the Git revision that declares the criterion. It defines their link to one operation without changing the retained-run reader or provider.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "093bbf840787c1045dc11126c7843c1df161245a1def1028567fd5ad3291c328",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "Coverage, observed use and stale refusal are proposed interpretation cases for a later adapter. No verifier is shipped.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "f44ef0c149452cef17eab36e08f967f10cc3f595495a853dd8e2c87bec5d5586",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The proposed handoff separates a diagnostic trace from admission. No new trust decision or canonical transition executes.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "561ff5dcd281ae2233b13125ee9129f088bf8833272cdb4afce1da719f08b499",
+  "pr_body_sha256": "8b897e40d98cebd38cddb3d4bc45d623ad1c117a614f5b73604014b8757f98c6",
+  "schema_version": 1,
+  "source_scope_sha256": "ec811f7f8783e54d6d9c12c117e5ba5e7c680b530ffdbc8b93acf9b35b33c8d0"
+}
