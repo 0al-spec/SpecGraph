@@ -2853,6 +2853,8 @@ def metrics_feedback_policy_reference() -> dict[str, Any]:
     }
 
 
+# SG-SPEC-0023, edge_contract.compatibility_matrix[depends_on].target_kinds.
+DEPENDENCY_TARGET_KINDS = {"spec", "requirement", "code_surface"}
 READY_DEP_STATUSES = {"reviewed", "frozen"}
 TRACE_READY_DEP_STATUSES = READY_DEP_STATUSES | {"linked"}
 WORKABLE_STATUSES = {"outlined", "specified"}
@@ -7672,8 +7674,9 @@ Refinement mode: explicit_target_refine
         mode_section = """
 
 Refinement mode: ancestor_reconcile
-- This spec appears semantically unlocked by descendant specs that already exist.
-- Focus on reconciling this ancestor with the current graph state.
+- The declared `depends_on` targets exist. Check evidence against the current graph.
+- A dependency can cross branches. Follow `refines` for ancestry and preserve
+  refinement paths for explicitly delegated children.
 - Prefer updating links, acceptance_evidence, blockers,
   and status-readiness over expanding scope.
 - Do not open new independent refinement branches unless
@@ -8841,11 +8844,28 @@ def validate_changed_spec_atomicity(
     return errors
 
 
+def declared_governance_children(node: SpecNode) -> set[str]:
+    """Read the explicit child assignments used by SG-SPEC-0002, 0016 and 0050."""
+    specification = node.data.get("specification")
+    if not isinstance(specification, dict):
+        return set()
+    assignments = specification.get("child_governance_map")
+    if not isinstance(assignments, list):
+        return set()
+    return {
+        str(item["child_spec"]).strip()
+        for item in assignments
+        if isinstance(item, dict) and item.get("child_spec")
+    }
+
+
 def validate_linkage_semantics(
     *,
     source_node: SpecNode,
     reconciled_node: SpecNode,
     index: dict[str, SpecNode],
+    source_specs: list[SpecNode] | None = None,
+    materialized_child_id: str = "",
 ) -> list[str]:
     errors: list[str] = []
     proposed_status = STATUS_PROGRESSION.get(source_node.status)
@@ -8859,15 +8879,31 @@ def validate_linkage_semantics(
         )
         return errors
 
+    # SG-SPEC-0014: depends_on declares blocking, not ancestry. An existing
+    # refinement path must not disappear when a candidate rewrites the graph.
+    claimed = declared_governance_children(source_node)
+    claimed.update(declared_governance_children(reconciled_node))
+    if source_specs:
+        claimed.update(child.id for child in subtree_nodes(source_node, source_specs)[1:])
+    claimed.update(child.id for child in subtree_nodes(reconciled_node, list(index.values()))[1:])
+    blocking_children = claimed.intersection(reconciled_node.depends_on)
+    if materialized_child_id:
+        blocking_children.add(materialized_child_id)
+
     for dep_id in reconciled_node.depends_on:
-        dep = index.get(dep_id)
-        if dep is None:
-            continue
-        refines = dep.data.get("refines", [])
-        if not isinstance(refines, list) or source_node.id not in {str(item) for item in refines}:
+        if str(index[dep_id].data.get("kind", "")) not in DEPENDENCY_TARGET_KINDS:
+            errors.append(f"Cannot advance to linked: invalid depends_on target kind for {dep_id}")
+
+    if blocking_children:
+        specs = [spec for spec in index.values() if spec.data.get("kind") == "spec"]
+        descendants = {item.id for item in subtree_nodes(reconciled_node, specs)[1:]}
+        for dep_id in sorted(blocking_children - descendants):
+            if dep_id in index and index[dep_id].data.get("kind") != "spec":
+                errors.append(f"Cannot advance to linked: declared child {dep_id} must be a spec")
+                continue
             errors.append(
-                f"Cannot advance to linked: dependency {dep_id} must declare "
-                f"refines: [{source_node.id}] to make the refinement chain explicit"
+                f"Cannot advance to linked: declared child {dep_id} must connect to "
+                f"{source_node.id} through refines"
             )
     return errors
 
@@ -8877,6 +8913,8 @@ def reconcile_graph(
     source_node: SpecNode,
     worktree_path: Path,
     changed_files: list[str],
+    source_specs: list[SpecNode] | None = None,
+    materialized_child_id: str = "",
 ) -> tuple[dict[str, Any], list[str]]:
     errors: list[str] = []
     try:
@@ -8931,6 +8969,8 @@ def reconcile_graph(
             source_node=source_node,
             reconciled_node=reconciled_node,
             index=index,
+            source_specs=source_specs,
+            materialized_child_id=materialized_child_id,
         )
     )
 
@@ -53369,6 +53409,7 @@ def _apply_split_proposal(
             source_node=node,
             worktree_path=worktree_path,
             changed_files=changed,
+            source_specs=specs,
         )
         validation_findings.extend(
             string_errors_to_validation_findings(
@@ -54410,6 +54451,10 @@ def _process_one_spec(
             source_node=node,
             worktree_path=worktree_path,
             changed_files=changed,
+            source_specs=specs,
+            materialized_child_id=(
+                child_materialization_hint["id"] if child_materialization_hint else ""
+            ),
         )
         if worktree_load_errors:
             atomicity_errors = list(worktree_load_errors)

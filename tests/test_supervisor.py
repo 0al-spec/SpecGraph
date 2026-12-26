@@ -4929,9 +4929,8 @@ def test_build_prompt_includes_ancestor_reconciliation_guidance(
     prompt = supervisor_module.build_prompt(node)
 
     assert "Refinement mode: ancestor_reconcile" in prompt
-    assert (
-        "This spec appears semantically unlocked by descendant specs that already exist." in prompt
-    )
+    assert "A dependency can cross branches." in prompt
+    assert "Follow `refines` for ancestry" in prompt
     assert "Prefer updating links, acceptance_evidence, blockers," in prompt
     assert "and status-readiness over expanding scope." in prompt
 
@@ -39629,10 +39628,12 @@ def test_main_keeps_linked_status_proposal_when_dependencies_not_review_ready(
     assert updated_root["last_reconciliation"]["work_dependencies_ready"] is False
 
 
+@pytest.mark.parametrize("parents", [["SG-SPEC-0001"], []])
 def test_main_auto_approve_reconciles_seed_to_linked_when_child_exists(
     supervisor_module: object,
     repo_fixture: Path,
     monkeypatch: pytest.MonkeyPatch,
+    parents: list[str],
 ) -> None:
     node_path = repo_fixture / "specs" / "nodes" / "SG-SPEC-0001.yaml"
     node_data = supervisor_module.get_yaml_module().safe_load(node_path.read_text(encoding="utf-8"))
@@ -39677,7 +39678,7 @@ def test_main_auto_approve_reconciles_seed_to_linked_when_child_exists(
                     "maturity": 0.55,
                     "depends_on": [],
                     "relates_to": [],
-                    "refines": ["SG-SPEC-0001"],
+                    "refines": parents,
                     "inputs": ["specs/nodes/SG-SPEC-0001.yaml"],
                     "outputs": ["specs/nodes/SG-SPEC-0002.yaml"],
                     "allowed_paths": ["specs/nodes/*.yaml"],
@@ -39734,7 +39735,7 @@ def test_main_auto_approve_reconciles_seed_to_linked_when_child_exists(
     child_data = supervisor_module.get_yaml_module().safe_load(
         child_path.read_text(encoding="utf-8")
     )
-    assert child_data["refines"] == ["SG-SPEC-0001"]
+    assert child_data["refines"] == parents
 
 
 def test_main_auto_approve_syncs_when_allowed_paths_empty(

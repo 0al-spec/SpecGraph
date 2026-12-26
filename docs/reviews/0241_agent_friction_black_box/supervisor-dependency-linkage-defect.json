@@ -1,0 +1,84 @@
+{
+  "artifact_kind": "supervisor_target_defect_observation",
+  "schema_version": 1,
+  "defect_id": "SUPERVISOR-LINKAGE-CROSS-BRANCH-DEPENDENCY",
+  "status": "fix_prepared_review_pending",
+  "source_ref": "docs/archive/proposal_sources/0241_agent_friction_black_box.md",
+  "graph_registration": "docs/reviews/0241_agent_friction_black_box/graph-links.json",
+  "intent_handle": "user_intent::0241-agent-friction-black-box",
+  "operator_request_handle": "operator_request::0241-agent-friction-black-box",
+  "proposal_handle": "proposal::0241-agent-friction-black-box",
+  "feedback_route": "docs/proposals/0241_agent_friction_black_box.md#return-to-the-graph",
+  "affected_contract": "Supervisor validation for specified to linked must distinguish a work prerequisite from a declared refinement dependency.",
+  "spec_refs": [
+    "SG-SPEC-0014#/acceptance/0",
+    "SG-SPEC-0014#/acceptance/1",
+    "SG-SPEC-0016",
+    "SG-SPEC-0023"
+  ],
+  "contract_refs": [
+    "specs/nodes/SG-SPEC-0014.yaml#L126-L129",
+    "specs/nodes/SG-SPEC-0016.yaml#L121-L126",
+    "specs/nodes/SG-SPEC-0023.yaml#L75-L86"
+  ],
+  "baseline": {
+    "base_revision": "a7531de82c0fd30160fd0c08c6c3cb76497c21b1",
+    "source_path": "tools/supervisor.py",
+    "source_sha256": "7d3b1ef168db3a0d855a09e191abe65d468bcbe4ace9403b8507186fbe701026",
+    "source_lines": "8844-8873",
+    "consumer": {
+      "origin": "https://github.com/0al-spec/SpecLink/pull/30",
+      "merge_revision": "4b2a3ff160719162ccb2af8c2ecdde064f2a9e6f",
+      "replay_revision": "cdae3539a177cbec11a9dd04d3621b1c287ebc5c",
+      "observation_ref": "https://github.com/0al-spec/SpecLink/blob/cdae3539a177cbec11a9dd04d3621b1c287ebc5c/.specgraph-workspace/docs/reviews/m2-route-contracts.md#supervisor-lifecycle-question",
+      "input_sha256": {
+        ".specgraph-workspace/specs/nodes/SPECLINK-SPEC-0026.yaml": "620205518b47ceded743068955bf20b8d720c0a9b3e732dc098668f79629653e",
+        ".specgraph-workspace/specs/nodes/SPECLINK-SPEC-0025.yaml": "90d2d1657de9052c9b03fabb6ac92532cc12c4aa83d0935ccdfcd79d0724a4c0"
+      },
+      "workspace_tree": "cfd1de4d0d734942d2cff2e17ad9cbdb80bae9d8"
+    },
+    "reproduction": "Load the 43 nodes from the pinned SpecLink workspace. Pass the unchanged specified SPECLINK-SPEC-0026 to validate_linkage_semantics as both source and reconciled node. Repeat through reconcile_graph with changed_files set to ['specs/nodes/SPECLINK-SPEC-0026.yaml'] and the same node bytes. M2 refines 0038 and depends on M1 for work order. M1 refines 0024. Neither declares M1 a child of M2.",
+    "observed": "Cannot advance to linked: dependency SPECLINK-SPEC-0025 must declare refines: [SPECLINK-SPEC-0026] to make the refinement chain explicit",
+    "semantic_dependencies_resolved": true,
+    "work_dependencies_ready": false,
+    "cycles": [],
+    "expected": "The dependency must still block work while M1 is unready. Its presence alone cannot require a new parent for M1."
+  },
+  "root_cause_class": "artifact_contract_validation_gap",
+  "root_cause": "The linkage loop required a direct reverse refines edge for every resolved depends_on target before distinguishing work order from declared parenthood.",
+  "fix": {
+    "implementation_refs": [
+      "tools/supervisor.py::validate_linkage_semantics",
+      "tools/supervisor.py::reconcile_graph"
+    ],
+    "scope": "An ordinary depends_on target may be a spec, requirement or code_surface under SG-SPEC-0023. A blocking child must be a spec connected through a direct or indirect refines path of specs under SG-SPEC-0016. Preserve cycle detection, work readiness and the separate review gate."
+  },
+  "verification": {
+    "status": "passed_local_checks",
+    "replay": "Extracted the pinned SpecLink workspace with git archive cdae353:.specgraph-workspace and verified both input hashes. Both validate_linkage_semantics and reconcile_graph reproduced the recorded diagnostic at a7531de8 and returned no errors with the prepared change. All 43 nodes remained unchanged. The prerequisite still blocks work. No lifecycle transition or merge was performed.",
+    "worktree_spec_count": 43,
+    "linkage_errors": [],
+    "reconciliation_errors": [],
+    "semantic_dependencies_resolved": true,
+    "work_dependencies_ready": false,
+    "cycles": [],
+    "test_refs": [
+      "tests/test_supervisor_linkage.py::test_cross_branch_dependency_is_not_a_child",
+      "tests/test_supervisor_linkage.py::test_reconcile_preserves_dependency_readiness_and_ancestry",
+      "tests/test_supervisor_linkage.py::test_runtime_preserves_separate_review_gate",
+      "tests/test_supervisor_linkage.py::test_linkage_rejects_missing_dependency",
+      "tests/test_supervisor_linkage.py::test_linkage_accepts_ordinary_dependency_kinds",
+      "tests/test_supervisor_linkage.py::test_linkage_rejects_non_spec_child",
+      "tests/test_supervisor_linkage.py::test_linkage_rejects_invalid_dependency_kind",
+      "tests/test_supervisor_linkage.py::test_reconcile_rejects_dependency_cycle",
+      "tests/test_supervisor_linkage.py::test_explicit_child_claim_requires_refines",
+      "tests/test_supervisor_linkage.py::test_reconcile_rejects_detached_refinement",
+      "tests/test_supervisor.py::test_main_auto_approve_reconciles_seed_to_linked_when_child_exists",
+      "tests/test_supervisor.py::test_build_prompt_includes_ancestor_reconciliation_guidance"
+    ],
+    "focused_tests_passed": 20,
+    "focused_test_command": "python -B -m pytest -q -o cache_dir=\"$PYTEST_CACHE\" tests/test_supervisor_linkage.py tests/test_supervisor.py::test_main_auto_approve_reconciles_seed_to_linked_when_child_exists tests/test_supervisor.py::test_build_prompt_includes_ancestor_reconciliation_guidance",
+    "replayed_supervisor_sha256": "e2821df4f507278bd34d070b96abdde9fd2e45e8705579c69bcf6ea59fb949aa"
+  },
+  "admission": "not_evaluated"
+}
