@@ -1,12 +1,12 @@
 {
   "artifact_kind": "specgraph.intent-decision-review/v1",
-  "base_sha": "40648e4ec56edf92b965fa24bec2b72a0dff20a3",
+  "base_sha": "11879c6326ccba55c46b1b4e41a7cf66f95c6ec5",
   "decisions": [
     {
       "change_sha256": "8448faefa5b6958aaf3754b7520cd2a9dba5e61e98bd5c10671534221ae1418e",
       "disposition": "contract_only",
       "implementation_refs": [],
-      "rationale": "The draft specifies a join between one criterion and one operation. Existing retained-run lookup and provider code are unchanged.",
+      "rationale": "The draft distinguishes the upstream example from the Git revision that declares the criterion. It defines their link to one operation without changing the retained-run reader or provider.",
       "specification_refs": []
     },
     {
@@ -25,7 +25,7 @@
     }
   ],
   "intent_delta_sha256": "561ff5dcd281ae2233b13125ee9129f088bf8833272cdb4afce1da719f08b499",
-  "pr_body_sha256": "bfecb4f09edc6f98c8c2b75999fcca9aeeff912918c8d1107d2342ad4d487677",
+  "pr_body_sha256": "8b897e40d98cebd38cddb3d4bc45d623ad1c117a614f5b73604014b8757f98c6",
   "schema_version": 1,
-  "source_scope_sha256": "633c15e1a9ed9be80fe50e4582f3be8099fe77095b5506226068f47bcdf25615"
+  "source_scope_sha256": "ec811f7f8783e54d6d9c12c117e5ba5e7c680b530ffdbc8b93acf9b35b33c8d0"
 }

@@ -28,16 +28,26 @@ route journals or arbitrary OpenTelemetry exports as Cucumber results.
 
 Use the [route fixture](https://github.com/0al-spec/SpecLink/tree/7cb23c31ad0f95db86bb60ac704383939e743712/Examples/Route)
 and its Observed passport and plan. Pin these inputs in a synthetic review
-fixture. The document commit below identifies source bytes only.
+fixture.
 
 | Field | Fixture |
 | --- | --- |
 | Workspace, node, scenario | `route-demo`, `DEMO-SPEC-0001`, `DEMO-ROUTE-001` |
-| Declaration commit | `7cb23c31ad0f95db86bb60ac704383939e743712` |
+| Upstream SpecLink commit | `7cb23c31ad0f95db86bb60ac704383939e743712` |
 | Node file SHA-256 | `3ac2eca00e1f6aa0b36124ae80c7ff3e61d6096c3dbb83c425efc1a68bff83cf` |
 | Proposed criterion address | `/acceptance/0` on those bytes only |
 | Passport and binding | `fp.demo.route@0.4.0`, `deterministic-selection`, `selection-binding` |
 | Profile and required scope | `first_available_v1`, `observed_use` |
+
+RFC 0240 requires a Git repository root. To prepare the declaration for lookup,
+export `Examples/Route/Workspace/` from the upstream commit into a separate,
+empty Git repository. Commit its contents with `specgraph.project.yaml` and
+`specs/` at the root. Check the SHA-256 of the committed
+`specs/nodes/DEMO-SPEC-0001.yaml` blob against the table. Retain that commit
+and record its full ID as the declaration revision alongside the upstream
+commit, source path and digest. Use the separate repository as `--workspace`
+and its pinned declaration revision as `--revision`. Recreating a commit from
+identical files can yield a different revision.
 
 The passport's contract locator names a scenario and node digest. Its
 criterion also mentions unchanged input, addressed separately in the YAML

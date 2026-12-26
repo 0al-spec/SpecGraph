@@ -1,8 +1,8 @@
 {
   "artifact_kind": "proposal_registration_observation",
   "schema_version": 1,
-  "recorded_at": "2026-12-21T09:04:16.675987+00:00",
-  "source_base_revision": "40648e4ec56edf92b965fa24bec2b72a0dff20a3",
+  "recorded_at": "2026-12-26T08:47:15.635864+00:00",
+  "source_base_revision": "11879c6326ccba55c46b1b4e41a7cf66f95c6ec5",
   "proposal_id": "0245",
   "target_spec_id": "SG-SPEC-0017",
   "specdraft": {
@@ -22,7 +22,7 @@
   "source_ref": "docs/archive/proposal_sources/0245_runtime_criterion_lens.md",
   "source_sha256": "40cf4f900a0c37103b916fd3d582b8f0c797cec6397ce1ccf55a35125b87a833",
   "proposal_ref": "docs/proposals/0245_runtime_criterion_lens.md",
-  "proposal_sha256": "581f6f990eaef165a09770efc25d75aa1cf37c5313c05957b1ccddee8206795c",
+  "proposal_sha256": "829c7a5f3b59060502f8ec583ce3418deade4a6661fbb84b7c3c64990835791d",
   "intent_ref": "docs/proposals/0245_runtime_criterion_lens.intent.yaml",
   "intent_sha256": "ed7ec6d7d36237758036b6775481a1fa0560e3befacfab337eba4cbda413e903",
   "operator_request_sha256": "3760db0e63b592679f8799a6f096a3912a664cf12fb7b800be5713d7598d6f2b",
