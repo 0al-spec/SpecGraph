@@ -69,6 +69,16 @@ a prompt. Use `--dry-run --selection-engine python` for a checked return.
 This is an opt-in inspection of a single untargeted choice. There is no
 persistent switch or automatic fallback.
 
+For a caller review, add `--scenario-obligation step.json` and optionally
+`--scenario-observation call.json` to Python graph-health inspection with
+an explicit target. Pin a native scenario step to the exact YAML and the
+report to the exact obligation. Read `scenario_observation` beside
+`graph_health`. A count without actor and call site leaves a `review_gap`.
+A `reported_match` requires the requested actor, call site and effect plus a
+distinct witness source on the same operation and effect. Both outcomes are
+provider-reported advisories with admission unevaluated. For the JSON fields
+see `docs/supervisor_manual.md` under graph-health observation.
+
 For a targeted comparison use `--observe-graph-health --target-spec SG-SPEC-0003`
 with `--compare-swift`, a trusted absolute `--preview-binary` path to
 `s4-graph-health` and the expected `--preview-sha256`. Python and Swift

@@ -232,6 +232,75 @@ Non-mutating subtree inspection. Use this when you want to understand:
 - whether a subtree still contains active versus historical descendants
 - what rewrite/merge action the current graph health recommends
 
+#### Check the caller at one scenario step
+
+A final write count can agree even when a callback replaced a direct call.
+To ask who made the call, supply a reviewed obligation separately from the
+provider's observation. Run from the workspace root. The target file, including
+comments and line endings, must match the digest in the obligation.
+
+```bash
+python3 tools/supervisor.py --observe-graph-health --target-spec APP-SPEC-0001 \
+  --scenario-obligation step.json --scenario-observation call.json
+```
+
+Example `step.json` (replace the example digest with the lowercase SHA-256
+of the exact node file). The index is zero-based in the selected native
+`specification.bdd_scenarios` entry's `steps`. Explicitly choose the actor,
+site and effect for this step. Check them against the specification before
+reading the supplied report.
+
+```json
+{
+  "schema_version": 1,
+  "spec_id": "APP-SPEC-0001",
+  "node_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "scenario_id": "direct",
+  "step_index": 1,
+  "actor": "consumer",
+  "call_site": "consumer.update",
+  "effect": "global_write"
+}
+```
+
+Example `call.json` (replace the digest with the SHA-256 of the exact
+`step.json` bytes). The operation and effect must also appear in a
+witness with a distinct source. Use nonempty, unpadded strings and
+exactly the fields shown. Both inputs use separate regular JSON files.
+
+```json
+{
+  "schema_version": 1,
+  "obligation_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "operation_id": "operation-a",
+  "source": "caller-probe",
+  "actor": "consumer",
+  "call_site": "consumer.update",
+  "effect": "global_write",
+  "witness": {"operation_id": "operation-a", "effect": "global_write", "source": "store"}
+}
+```
+
+Both summary and full output include `scenario_observation` next to
+`graph_health`. Read its `state` even on exit 0.
+
+- `review_gap` identifies the first unresolved binding or discrepancy in
+  `findings`. Omit the report to see `missing_observation`. An incomplete
+  report, including a count without a caller, yields `invalid_observation`.
+  A callback reporting the same effect under another actor yields
+  `actor_mismatch`. A stale node or obligation pin requires reviewing
+  the mapping and collecting a report for the selected version.
+- `reported_match` covers this step only. The caller, site and effect
+  are provider claims. A timestamp cannot attribute a call. Distinct source
+  labels alone cannot prove independence. Both states carry
+  `trust: provider_reported` and `admission: not_evaluated`.
+- An unreadable or malformed obligation exits 1 before printing a report.
+  An unreadable or malformed observation leaves a review gap. Use this
+  mode separately from Swift comparison, graph mutation and execution.
+
+See the [scenario observation contract](proposals/0246_scenario_observation.md)
+for the controls and scope.
+
 For one read-only [Swift comparison](../tools/swift/SpecGraphKit/README.md#compare-a-target-through-supervisor),
 add `--compare-swift --preview-binary "$SPECGRAPH_KIT_GRAPH_HEALTH" --preview-sha256 "$pin"`
 with a trusted absolute path to `s4-graph-health` and its independently recorded digest.
