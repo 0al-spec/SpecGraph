@@ -1,0 +1,31 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "a7531de82c0fd30160fd0c08c6c3cb76497c21b1",
+  "decisions": [
+    {
+      "change_sha256": "c74366963f4a00b9efbf33d82d1d390ed03cb06b6ba15c5d74c5dcc615b3dc56",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The RFC defines a proposed identity for a lens request. No selector, cache or renderer is changed.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "e4b215e60194d707845095576641c7f321b49a149429dd58f385d1a478569424",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "The producer already owns SIB values. This mapping documents per-pack scope, pricing and authority examples without changing registry policy or calculations.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "71333e5cad4a968edf5dbadceb237c9dd23bb918fd0b691c446ee080ef55e469",
+      "disposition": "contract_only",
+      "implementation_refs": [],
+      "rationale": "Gap semantics are acceptance cases for later readers. No gate or new predicate is executed by this registration.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "1610a0972c809014026a89338069878640aba3ac25f9cc6d7f34f9c4bac03786",
+  "pr_body_sha256": "467307ab5590f13f854e1f62476cbc8dc88cc55729b66d294292c2db531db1c6",
+  "schema_version": 1,
+  "source_scope_sha256": "89846493779c17ead3b762a525a47fdde72b4a5c175489b83f48196f88441e8c"
+}
