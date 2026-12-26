@@ -1,0 +1,16 @@
+id: SG-RFC-0244
+kind: proposal
+status: draft
+proposal_ref: docs/proposals/0244_product_graph_lenses.md
+provenance:
+  authored_by: agent
+  authority: proposal_draft
+  source_ref: docs/archive/proposal_sources/0244_product_graph_lenses.md
+atoms:
+  intents:
+  - id: LENS-IDENTITY
+    statement: Preserve the selected graph, subject and revision while people and agents inspect a versioned question on pinned inputs.
+  - id: LENS-SIB
+    statement: Read scoped SIB pack results with provenance, authority and missing inputs, keeping economic proxies distinct from observed cost.
+  - id: LENS-GAPS
+    statement: Expose stale, partial, invalid and unavailable evidence without fabricating zeroes, promoting a claim or changing the graph.

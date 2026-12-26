@@ -3141,5 +3141,31 @@
     "required_provenance_links": [
       "source_draft_ref"
     ]
+  },
+  {
+    "proposal_id": "0244",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0244_product_graph_lenses.md"
+    ],
+    "motivating_concern": "People and agents need to inspect one product through multiple lenses, including SIB, without inventing a node measurement from a workspace value.",
+    "normalized_title": "Product Graph Lenses",
+    "bounded_scope": "Define a read-only projection and scope checks for inspector and Supervisor. No new scores, readers or policy.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
+  },
+  {
+    "proposal_id": "0245",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0245_runtime_criterion_lens.md"
+    ],
+    "motivating_concern": "An observed trace for a feature cannot by itself identify which acceptance criterion and revision a run checked.",
+    "normalized_title": "Runtime evidence for a criterion",
+    "bounded_scope": "Read one pinned operation through an EvidenceProvider with separate coverage, conformance and admission. No execution or evidence promotion.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]

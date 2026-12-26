@@ -1,0 +1,25 @@
+{
+  "artifact_kind": "operator_request_packet",
+  "schema_version": 1,
+  "user_intent": {
+    "intent_handle": "user_intent::0245-runtime-criterion-lens",
+    "source_kind": "chat_instruction",
+    "source_summary": "Prepare a draft for Runtime evidence for a criterion. An observed trace for a feature cannot by itself identify which acceptance criterion and revision a run checked. See docs/archive/proposal_sources/0245_runtime_criterion_lens.md.",
+    "selected_node_ref": "SG-SPEC-0017",
+    "unresolved_questions": [
+      "Can a retained route run be joined to its exact criterion with and without a diagnostic trace?"
+    ]
+  },
+  "operator_request": {
+    "request_handle": "operator_request::0245-runtime-criterion-lens",
+    "target_spec_id": "SG-SPEC-0017",
+    "run_mode": "targeted_refine",
+    "operator_note": "Review a criterion-bound runtime projection under Product Graph Lenses. Preserve missing evidence and admission boundaries. Register for review only. Do not invoke an executor.",
+    "mutation_budget": [],
+    "run_authority": [],
+    "execution_profile": "standard",
+    "stop_conditions": [
+      "review_boundary_reached"
+    ]
+  }
+}

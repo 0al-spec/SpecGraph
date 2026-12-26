@@ -1,0 +1,25 @@
+{
+  "artifact_kind": "operator_request_packet",
+  "schema_version": 1,
+  "user_intent": {
+    "intent_handle": "user_intent::0244-product-graph-lenses",
+    "source_kind": "chat_instruction",
+    "source_summary": "Prepare a draft for Product Graph Lenses. People and agents need to inspect one product through multiple lenses, including SIB, without inventing a node measurement from a workspace value. See docs/archive/proposal_sources/0244_product_graph_lenses.md.",
+    "selected_node_ref": "SG-SPEC-0021",
+    "unresolved_questions": [
+      "Can the inspector and Supervisor preserve scope and missing inputs for all three registered SIB packs?"
+    ]
+  },
+  "operator_request": {
+    "request_handle": "operator_request::0244-product-graph-lenses",
+    "target_spec_id": "SG-SPEC-0021",
+    "run_mode": "targeted_refine",
+    "operator_note": "Review the lens contract first. Keep existing SIB authority and the canonical graph unchanged. Register for review only. Do not invoke an executor.",
+    "mutation_budget": [],
+    "run_authority": [],
+    "execution_profile": "standard",
+    "stop_conditions": [
+      "review_boundary_reached"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "artifact_kind": "proposal_registration_observation",
+  "schema_version": 1,
+  "recorded_at": "2026-12-26T08:47:15.635864+00:00",
+  "source_base_revision": "11879c6326ccba55c46b1b4e41a7cf66f95c6ec5",
+  "proposal_id": "0245",
+  "target_spec_id": "SG-SPEC-0017",
+  "specdraft": {
+    "sketch": "speclink",
+    "revision": "334133eb294142dca5f7da234bcc1363",
+    "nodes": [
+      "product-lenses",
+      "lens-foundation",
+      "lens-runtime",
+      "lens-otel",
+      "lens-ui",
+      "lens-request"
+    ],
+    "canonical": false,
+    "metadata_sha256": "b06da7223cc490b2f1073c778cf41c2ed1755eaeb1802877741736bec8150130"
+  },
+  "source_ref": "docs/archive/proposal_sources/0245_runtime_criterion_lens.md",
+  "source_sha256": "40cf4f900a0c37103b916fd3d582b8f0c797cec6397ce1ccf55a35125b87a833",
+  "proposal_ref": "docs/proposals/0245_runtime_criterion_lens.md",
+  "proposal_sha256": "829c7a5f3b59060502f8ec583ce3418deade4a6661fbb84b7c3c64990835791d",
+  "intent_ref": "docs/proposals/0245_runtime_criterion_lens.intent.yaml",
+  "intent_sha256": "ed7ec6d7d36237758036b6775481a1fa0560e3befacfab337eba4cbda413e903",
+  "operator_request_sha256": "3760db0e63b592679f8799a6f096a3912a664cf12fb7b800be5713d7598d6f2b",
+  "handles": {
+    "user_intent": "user_intent::0245-runtime-criterion-lens",
+    "operator_request": "operator_request::0245-runtime-criterion-lens",
+    "proposal": "proposal::0245-runtime-criterion-lens"
+  },
+  "paths": {
+    "user_intent": "intent_layer/nodes/user_intent--0245-runtime-criterion-lens--0af786fe.json",
+    "operator_request": "intent_layer/nodes/operator_request--0245-runtime-criterion-lens--ff567415.json",
+    "proposal": "proposal_lane/nodes/proposal--0245-runtime-criterion-lens--c9f130b5.json"
+  },
+  "registration_method": [
+    "normalize_operator_request_packet",
+    "sync_user_intent_node",
+    "sync_operator_request_node",
+    "sync_tracked_proposal_lane_node"
+  ],
+  "executor_invoked": false,
+  "canonical_mutations_allowed": false,
+  "evidence_admission_allowed": false,
+  "next_action": "Can a retained route run be joined to its exact criterion with and without a diagnostic trace?",
+  "related_proposal": "proposal::0244-product-graph-lenses"
+}
