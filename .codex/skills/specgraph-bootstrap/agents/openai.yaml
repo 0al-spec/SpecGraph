@@ -1,0 +1,4 @@
+interface:
+  display_name: "SpecGraph Bootstrap"
+  short_description: "Move one SpecGraph operation from Python to Swift"
+  default_prompt: "Use $specgraph-bootstrap to resume one SpecGraph migration step from the latest handoff and report only new evidence and the next step."

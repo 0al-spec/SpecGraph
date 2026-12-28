@@ -5,17 +5,14 @@ description: Operate the SpecGraph supervisor for bounded refinement, explicit t
 
 # SpecGraph Supervisor
 
+Use the root of the intended SpecGraph checkout or worktree for repository paths
+and commands. Confirm it contains `tools/supervisor.py` before proceeding.
+
 Read these files before the first supervisor action in the repo:
 
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/docs/supervisor_manual.md`
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/CONSTITUTION.md`
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/AGENTS.md`
-
-Assume repository root:
-
-```bash
-/Users/egor/Development/GitHub/0AL/SpecGraph
-```
+- `docs/supervisor_manual.md`
+- `CONSTITUTION.md`
+- `AGENTS.md`
 
 ## Core Rules
 
@@ -43,7 +40,7 @@ This returns JSON and defaults to Python. Reuse `state_sha256` with
 explicit Swift comparison, add `--preview-engine swift --preview-binary
 "$SPECGRAPH_KIT_PREFLIGHT" --preview-sha256 "$pin"` only with a trusted
 absolute executable and its independently supplied digest. See the
-[preview guide](../../../tools/swift/SpecGraphKit/README.md#switch-the-preview-engine-in-one-invocation).
+“Switch the preview engine in one invocation” section of `tools/swift/SpecGraphKit/README.md`.
 Exit 0 may give a null candidate. Exit 1 reports a cycle. On exit 2
 discard the response and inspect the error. For `stale_preview`, review
 the inputs again. A preview never grants execution permission.
@@ -56,7 +53,8 @@ the diagnostic. Return explicitly with `--dry-run --selection-engine python`
 and the same state guard. Plain `--dry-run` keeps the original Python path.
 
 For a read-only subtree report, use `--observe-graph-health --target-spec ID`.
-Only for a requested [Swift comparison](../../../tools/swift/SpecGraphKit/README.md#compare-a-target-through-supervisor),
+Only for a requested Swift comparison (see “Compare a target through Supervisor”
+in `tools/swift/SpecGraphKit/README.md`),
 add `--compare-swift --preview-binary "$SPECGRAPH_KIT_GRAPH_HEALTH" --preview-sha256 "$pin"`.
 Use a trusted absolute path to `s4-graph-health` and its independently supplied digest.
 Check the missing dependency IDs even on exit 0. A match covers topology and

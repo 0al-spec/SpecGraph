@@ -5,16 +5,13 @@ description: Run one explicit SpecGraph supervisor child-materialization pass fo
 
 # SpecGraph Supervisor Child Materialize
 
+Use the root of the intended SpecGraph checkout or worktree for repository paths
+and commands. Confirm it contains `tools/supervisor.py` before proceeding.
+
 Read first:
 
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/docs/supervisor_manual.md`
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/AGENTS.md`
-
-Assume repo root:
-
-```bash
-cd /Users/egor/Development/GitHub/0AL/SpecGraph
-```
+- `docs/supervisor_manual.md`
+- `AGENTS.md`
 
 Use this skill only when all are true:
 
