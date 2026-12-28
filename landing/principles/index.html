@@ -78,7 +78,7 @@
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#derive"/></svg>
         <div>
           <h3>Declare once. Generate the wiring.</h3>
-          <p>People decide what matters. An AI agent can model the domain and write the business logic. Generate the connections to code, tests and runtime observations from the same specification.</p>
+          <p>People decide what matters. An AI agent can model the domain and write the business logic. Generate links to code, tests and runtime observations from the same specification. Rebuild them without copying identifiers or asking the model again.</p>
         </div>
       </li>
       <li>
@@ -102,71 +102,108 @@
     <div class="wrap">
       <p class="index">02 / Example</p>
       <div class="demo-intro">
-        <h2>Three calls. <em>One label.</em></h2>
+        <h2>One rule. <em>Five scenarios.</em></h2>
         <div>
-          <p>An online shop promises express delivery for priority orders. At checkout the app chooses a shipping rate and passes it to the label printer.</p>
-          <p>Every label says EXPRESS. To catch a mistake, SpecLink compares the rate the app chose with the one the printer recorded.</p>
+          <p>A shop promises express shipping for every priority order, even if it ships in two parcels. The app chooses a rate and sends it to the label printer.</p>
+          <p>SpecLink checks the choice against the rule, then follows it through to the label. Start with the substitution. The label looks right and the test passes.</p>
         </div>
       </div>
       <fieldset class="demo">
         <legend class="visually-hidden">Choose a call to see its code and observations</legend>
         <input class="visually-hidden" type="radio" id="correct" name="call">
         <label for="correct">Correct</label>
+        <input class="visually-hidden" type="radio" id="choice" name="call">
+        <label for="choice">Wrong choice</label>
         <input class="visually-hidden" type="radio" id="masked" name="call" checked>
-        <label for="masked">Substituted</label>
+        <label for="masked">Substitution</label>
+        <input class="visually-hidden" type="radio" id="output" name="call">
+        <label for="output">Wrong label</label>
         <input class="visually-hidden" type="radio" id="gap" name="call">
         <label for="gap">No record</label>
         <div class="run">
           <div class="listing">
             <ol aria-label="Illustrative JavaScript">
-              <li><code><b>const</b> rate = choose(order)</code><span><b aria-hidden="true">✓</b> express</span></li>
-              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="when-correct"><b aria-hidden="true">✓</b> Passed on</span></li>
-              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span><b aria-hidden="true">×</b> Swapped</span></li>
+              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate"><b aria-hidden="true">✓</b> express</span><span class="when-choice bad"><b aria-hidden="true">×</b> standard</span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed"><b aria-hidden="true">✓</b> Passed on</span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad"><b aria-hidden="true">×</b> Swapped</span></li>
               <li class="block"><code><b>function</b> label(input) {</code></li>
               <li class="record"><code>  record(input)</code><span><b aria-hidden="true">✓</b> Recorded</span></li>
               <li class="unknown when-gap"><code>  // record(input)</code><span><b aria-hidden="true">?</b> No record</span></li>
-              <li class="use-rate"><code>  <b>return</b> input.toUpperCase()</code></li>
+              <li class="derived"><code>  <b>return</b> input.toUpperCase()</code></li>
               <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span><b aria-hidden="true">!</b> Override</span></li>
+              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad"><b aria-hidden="true">×</b> Wrong label</span></li>
               <li><code>}</code></li>
-              <li class="block"><code>assert(tag === <i>"EXPRESS"</i>)</code><span><b aria-hidden="true">✓</b> Test passed</span></li>
+              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark"><b aria-hidden="true">✓</b> Test passed</span><span class="standard-mark bad"><b aria-hidden="true">×</b> Test failed</span></li>
             </ol>
           </div>
           <div class="ticket" aria-hidden="true">
-            <div><span>Priority order</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
-            <strong>EXPRESS</strong>
+            <div><span class="express-rate">Priority order</span><span class="when-choice">Priority · 2 parcels</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
+            <strong><span class="express-mark">EXPRESS</span><span class="standard-mark">STANDARD</span></strong>
             <div class="barcode"></div>
             <div><span>Service label</span><span>SG—01</span></div>
           </div>
           <div class="report" aria-live="polite" aria-atomic="true">
             <ol class="trace">
-              <li><span>Decision</span><strong>express</strong></li>
+              <li>
+                <span>Decision</span>
+                <strong class="express-rate">express</strong>
+                <strong class="when-choice">standard</strong>
+              </li>
               <li>
                 <span>Printer input</span>
                 <strong class="when-correct">express</strong>
+                <strong class="when-choice">standard</strong>
                 <strong class="when-masked">standard</strong>
+                <strong class="when-output">express</strong>
                 <strong class="when-gap">Unknown</strong>
               </li>
-              <li><span>Printed mark</span><strong>EXPRESS</strong></li>
+              <li>
+                <span>Printed mark</span>
+                <strong class="express-mark">EXPRESS</strong>
+                <strong class="standard-mark">STANDARD</strong>
+              </li>
             </ol>
             <div class="finding when-correct">
               <h3>Match</h3>
-              <p>The app passed the chosen rate to the printer. The printer recorded express and used it to produce the label.</p>
+              <p>The app chose express. The printer recorded that same rate and printed EXPRESS. Both the rule and the handoff hold for this order.</p>
+            </div>
+            <div class="finding when-choice">
+              <h3>The choice was wrong</h3>
+              <p>This order has two parcels. An extra condition, <code>pieces === 1</code>, limits express to single parcels. The printer received exactly what the app chose. The original promise was already broken.</p>
             </div>
             <div class="finding when-masked">
-              <h3>Mismatch</h3>
+              <h3>The wrong rate reached the printer</h3>
               <p>The app sent standard instead of express. The template printed EXPRESS anyway. The test checked only the label, so it missed the bug.</p>
+            </div>
+            <div class="finding when-output">
+              <h3>The label was wrong</h3>
+              <p>The printer received express. Its template returned STANDARD. This time the test caught the error, and the input record shows where to look.</p>
             </div>
             <div class="finding when-gap">
               <h3>Evidence gap</h3>
-              <p>The call to record is commented out. Without a log entry, SpecLink cannot verify which rate reached the printer on this run.</p>
+              <p>The call to <code>record</code> is commented out. Without a log entry, SpecLink cannot verify which rate reached the printer on this run.</p>
             </div>
           </div>
         </div>
       </fieldset>
       <div class="notes">
-        <p>Simplified JavaScript based on Dispatch, a Swift example. These checks cover the call to the printer. They cannot confirm shipment.</p>
-        <a href="https://github.com/0al-spec/SpecLink/tree/a05e8045c83f571aad4fef839c50ac6c69073ccc/Examples/Dispatch">Inspect the example <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+        <p>Simplified JavaScript based on the BoundDispatch pilot in Swift. The checks stop at the label. Shipment needs separate evidence.</p>
+        <a href="https://github.com/0al-spec/SpecLink/tree/dd5ca1b68a0d082fb11ab93e8682d6550cca3e33/Examples/BoundDispatch">View Swift example <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
       </div>
+      <details class="wiring">
+        <summary><strong>What does SpecLink generate?</strong></summary>
+        <div>
+          <div>
+            <h3>The developer defines the rule</h3>
+            <p>The developer writes the rate selection and printing logic, chooses a template provider and identifies the field that holds the rate as it reaches the printer. The pilot declares this binding explicitly in <code>client.bind</code>.</p>
+          </div>
+          <div>
+            <h3>The generator connects the steps</h3>
+            <p>SpecLink generates the Swift code that connects the calls through <code>DecisionFlow</code>. Only the binding step gets the template reader. With recording enabled, the choice, input and return can be traced to the same call.</p>
+          </div>
+        </div>
+        <a class="underlined" href="https://github.com/0al-spec/SpecLink/blob/54a7fcfb9dc0f32d54c01bf7333fb4cec12f9402/.specgraph-workspace/docs/proposals/0010-executable-intent.md">Read the architecture proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+      </details>
     </div>
   </section>
 
