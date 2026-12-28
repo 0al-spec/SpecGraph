@@ -105,3 +105,24 @@ def test_no_abbreviated_apply(tmp_path):
     with pytest.raises(SystemExit):
         main(["skill", "sync", "--project", str(tmp_path), "--app"])
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("exists", "matches", "digest", "status", "writable", "safe"),
+    [
+        (False, False, "", "missing", True, True),
+        (True, True, "new", "current", False, True),
+        (True, False, "old", "outdated", True, True),
+        (True, False, "local", "modified", False, False),
+    ],
+)
+def test_sync_policy_without_filesystem(exists, matches, digest, status, writable, safe):
+    from specgraph.recognized_skill_spec import classify
+    from specgraph.safe_skill_selection_spec import SAFE_SELECTION
+    from specgraph.skill_copy import Selection, SkillCopy
+    from specgraph.writable_skill_spec import WRITABLE
+
+    decision = classify(SkillCopy(exists, matches, digest, ("new", "old")))
+    assert decision == status
+    assert WRITABLE.is_satisfied_by(decision) is writable
+    assert SAFE_SELECTION.is_satisfied_by(Selection(("missing", decision, "current"))) is safe
