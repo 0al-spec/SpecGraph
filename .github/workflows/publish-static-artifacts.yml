@@ -73,6 +73,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .[dev]
 
+      - name: Test landing page
+        run: python -m pytest -q tests/test_landing_page.py
+
       - name: Observe bound publication tests
         run: make test-publication-delivery
 
