@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From intent to outcome — SpecGraph principles</title>
+  <meta name="description" content="Five principles for preserving what people ask for through design, code, tests and release. Explore a real example where the right output hides a wrong decision.">
+  <link rel="canonical" href="https://specgraph.tech/principles/">
+  <link rel="alternate" hreflang="en" href="https://specgraph.tech/principles/">
+  <link rel="alternate" hreflang="ru" href="https://specgraph.tech/principles/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://specgraph.tech/principles/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="From intent to outcome — SpecGraph principles">
+  <meta property="og:description" content="Five principles for preserving what people ask for through design, code, tests and release. Explore a real example where the right output hides a wrong decision.">
+  <meta property="og:url" content="https://specgraph.tech/principles/">
+  <link rel="stylesheet" href="./principles.css">
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header class="page-head">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="./marks.svg#brand"/></svg>SpecGraph</a>
+    <nav aria-label="On this page">
+      <a href="#principles">Principles</a>
+      <a href="#example">Example</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <div class="utilities">
+      <div class="languages" role="group" aria-label="Language"><span aria-current="page">EN</span><span aria-hidden="true">/</span><a lang="ru" hreflang="ru" href="ru/">RU</a></div>
+      <a class="launch" href="https://specgraph.space">Open SpecSpace <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="content">
+  <div class="wrap intro">
+    <div class="hero-copy">
+      <p class="eyebrow">Executable intent</p>
+      <h1>From intent<br>to <em>outcome.</em></h1>
+      <p class="lead">Software can pass every test and still miss the point. SpecGraph connects what people ask for to what the running product actually does.</p>
+      <div class="actions">
+        <a class="primary" href="#example">Trace a decision <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
+        <a class="underlined" href="#principles">Read the principles</a>
+      </div>
+    </div>
+    <figure class="drawing">
+      <img src="./layers.svg" width="704" height="666" alt="From the original request through the domain model and code to an observable outcome." fetchpriority="high">
+      <ol class="layers" aria-hidden="true">
+        <li>Intent</li>
+        <li>Model</li>
+        <li>Code</li>
+        <li>Outcome</li>
+      </ol>
+    </figure>
+  </div>
+
+  <section id="principles" class="wrap split">
+    <div class="section-copy">
+      <p class="index">01 / Principles</p>
+      <h2>What makes intent <em>executable?</em></h2>
+      <p>A request becomes executable when you can say who acts, what should change and how to tell whether it happened.</p>
+    </div>
+    <ol class="principles">
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#source"/></svg>
+        <div>
+          <h3>Keep the original request.</h3>
+          <p>Save the author’s words, the context and the exceptions. Ask the author to decide when two readings would lead to different behavior.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#model"/></svg>
+        <div>
+          <h3>Model the change.</h3>
+          <p>An executable ontology defines who can act on what, and under which conditions. Compare the state before and after each action. Check what must stay the same, too.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#derive"/></svg>
+        <div>
+          <h3>Declare once. Generate the wiring.</h3>
+          <p>People decide what matters. An AI agent can model the domain and write the business logic. Generate the connections to code, tests and runtime observations from the same specification.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#trace"/></svg>
+        <div>
+          <h3>Check every handoff.</h3>
+          <p>Compare each step with the one before it and with the original request. Look for a case that passes every written check and still breaks the promise.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#effect"/></svg>
+        <div>
+          <h3>Follow the effect to the user.</h3>
+          <p>Check which version ran, who saw the change and whether they got the intended result. Feed any discrepancy back into the specification.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="example" class="example">
+    <div class="wrap">
+      <p class="index">02 / Example</p>
+      <div class="demo-intro">
+        <h2>Three calls. <em>One label.</em></h2>
+        <p>A priority order must reach the label renderer with express service. A template can print EXPRESS even if the renderer received standard. Compare three recorded calls.</p>
+      </div>
+      <fieldset class="demo">
+        <legend class="visually-hidden">Choose a recorded call</legend>
+        <input class="visually-hidden" type="radio" id="correct" name="call">
+        <label for="correct">Correct</label>
+        <input class="visually-hidden" type="radio" id="masked" name="call" checked>
+        <label for="masked">Substituted</label>
+        <input class="visually-hidden" type="radio" id="gap" name="call">
+        <label for="gap">Unobserved</label>
+        <div class="run">
+          <div class="report" aria-live="polite" aria-atomic="true">
+            <ol class="trace">
+              <li><span>Decision</span><strong>express</strong></li>
+              <li>
+                <span>Renderer input</span>
+                <strong class="when-correct">express</strong>
+                <strong class="when-masked">standard</strong>
+                <strong class="when-gap">Unknown</strong>
+              </li>
+              <li><span>Printed mark</span><strong>EXPRESS</strong></li>
+            </ol>
+            <div class="finding when-correct">
+              <h3>Match</h3>
+              <p>The renderer received the selected service. The printed mark agrees.</p>
+            </div>
+            <div class="finding when-masked">
+              <h3>Mismatch</h3>
+              <p>The renderer received standard. A template hid the substitution, so a test of the label alone would pass.</p>
+            </div>
+            <div class="finding when-gap">
+              <h3>Evidence gap</h3>
+              <p>The input event is missing. The label alone cannot tell us what the renderer received.</p>
+            </div>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div><span>Priority order</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
+            <strong>EXPRESS</strong>
+            <div class="barcode"></div>
+            <div><span>Service label</span><span>SG—01</span></div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="notes">
+        <p>Dispatch · A local Swift example from SpecLink. The check covers the software call. Actual shipment remains unverified.</p>
+        <a href="https://github.com/0al-spec/SpecLink/tree/a05e8045c83f571aad4fef839c50ac6c69073ccc/Examples/Dispatch">Inspect the example <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="evidence" class="wrap split">
+    <div class="section-copy">
+      <p class="index">03 / Evidence</p>
+      <h2>What can we <em>claim?</em></h2>
+      <p>Follow a requirement from agreement to release and use. Each claim needs evidence of its own. A missing link tells you what to check next.</p>
+      <a class="underlined" href="https://github.com/0al-spec/FeaturePassport/blob/d41deca2cd548d21a8599fd6532dac493697b10e/docs/proposals/0001_feature_runtime_evidence_layer.md">Read the proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+    </div>
+    <div class="levels">
+      <h3 class="mono">FeaturePassport · Proposed evidence levels</h3>
+      <details>
+        <summary><span class="mono">L0</span><strong>Specified</strong><span>What did we agree to?</span></summary>
+        <p>The source, revision and acceptance criterion identify what counts as success.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L1</span><strong>Implemented</strong><span>Where is the change?</span></summary>
+        <p>A code reference links this criterion to a particular change. A separate test record tells you what ran and what it checked.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L2</span><strong>Built</strong><span>Which build contains it?</span></summary>
+        <p>A build attestation links a specific artifact to the source revision and generated code used to build it.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L3</span><strong>Released</strong><span>Where did it ship?</span></summary>
+        <p>The release record identifies the production artifact, destination and time. A rollback changes which version you expect to find.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L4</span><strong>Runtime seen</strong><span>Which version ran?</span></summary>
+        <p>An observation from production identifies the running build. A test on a staging server can only tell you what ran there.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L5</span><strong>Feature exposed</strong><span>Who saw the feature?</span></summary>
+        <p>A rollout can make a feature visible to only part of the audience. Record exposure at the surface where it appears.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L6</span><strong>Path executed</strong><span>Did the operation run?</span></summary>
+        <p>Linked observations show which path ran for one operation. A decision and the value received by its consumer can differ.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L7</span><strong>Effect committed</strong><span>What actually changed?</span></summary>
+        <p>Compare durable state before and after the operation, or confirm the receiving system accepted its effect. Check for unwanted changes too.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L8</span><strong>Outcome completed</strong><span>Did the person get the result?</span></summary>
+        <p>Compare the observed result with the original criterion. Keep the conclusion within the audience and time window that the evidence covers.</p>
+      </details>
+    </div>
+  </section>
+  <section class="closing">
+    <div class="wrap">
+      <h2>Start with <em>one requirement.</em></h2>
+      <p>Write down what someone should be able to do. Then ask what you would need to observe to know it worked.</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/0al-spec/SpecGraph">Explore on GitHub <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+        <a class="underlined" href="/#contact">Discuss a pilot</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap bar">
+  <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="./marks.svg#brand"/></svg>SpecGraph</a>
+  <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
+</footer>
+</body>
+</html>
