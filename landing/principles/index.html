@@ -103,22 +103,45 @@
       <p class="index">02 / Example</p>
       <div class="demo-intro">
         <h2>Three calls. <em>One label.</em></h2>
-        <p>A priority order must reach the label renderer with express service. A template can print EXPRESS even if the renderer received standard. Compare three recorded calls.</p>
+        <div>
+          <p>An online shop promises express delivery for priority orders. At checkout the app chooses a shipping rate and passes it to the label printer.</p>
+          <p>Every label says EXPRESS. To catch a mistake, SpecLink compares the rate the app chose with the one the printer recorded.</p>
+        </div>
       </div>
       <fieldset class="demo">
-        <legend class="visually-hidden">Choose a recorded call</legend>
+        <legend class="visually-hidden">Choose a call to see its code and observations</legend>
         <input class="visually-hidden" type="radio" id="correct" name="call">
         <label for="correct">Correct</label>
         <input class="visually-hidden" type="radio" id="masked" name="call" checked>
         <label for="masked">Substituted</label>
         <input class="visually-hidden" type="radio" id="gap" name="call">
-        <label for="gap">Unobserved</label>
+        <label for="gap">No record</label>
         <div class="run">
+          <div class="listing">
+            <ol aria-label="Illustrative JavaScript">
+              <li><code><b>const</b> rate = choose(order)</code><span><b aria-hidden="true">✓</b> express</span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="when-correct"><b aria-hidden="true">✓</b> Passed on</span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span><b aria-hidden="true">×</b> Swapped</span></li>
+              <li class="block"><code><b>function</b> label(input) {</code></li>
+              <li class="record"><code>  record(input)</code><span><b aria-hidden="true">✓</b> Recorded</span></li>
+              <li class="unknown when-gap"><code>  // record(input)</code><span><b aria-hidden="true">?</b> No record</span></li>
+              <li class="use-rate"><code>  <b>return</b> input.toUpperCase()</code></li>
+              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span><b aria-hidden="true">!</b> Override</span></li>
+              <li><code>}</code></li>
+              <li class="block"><code>assert(tag === <i>"EXPRESS"</i>)</code><span><b aria-hidden="true">✓</b> Test passed</span></li>
+            </ol>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div><span>Priority order</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
+            <strong>EXPRESS</strong>
+            <div class="barcode"></div>
+            <div><span>Service label</span><span>SG—01</span></div>
+          </div>
           <div class="report" aria-live="polite" aria-atomic="true">
             <ol class="trace">
               <li><span>Decision</span><strong>express</strong></li>
               <li>
-                <span>Renderer input</span>
+                <span>Printer input</span>
                 <strong class="when-correct">express</strong>
                 <strong class="when-masked">standard</strong>
                 <strong class="when-gap">Unknown</strong>
@@ -127,27 +150,21 @@
             </ol>
             <div class="finding when-correct">
               <h3>Match</h3>
-              <p>The renderer received the selected service. The printed mark agrees.</p>
+              <p>The app passed the chosen rate to the printer. The printer recorded express and used it to produce the label.</p>
             </div>
             <div class="finding when-masked">
               <h3>Mismatch</h3>
-              <p>The renderer received standard. A template hid the substitution, so a test of the label alone would pass.</p>
+              <p>The app sent standard instead of express. The template printed EXPRESS anyway. The test checked only the label, so it missed the bug.</p>
             </div>
             <div class="finding when-gap">
               <h3>Evidence gap</h3>
-              <p>The input event is missing. The label alone cannot tell us what the renderer received.</p>
+              <p>The call to record is commented out. Without a log entry, SpecLink cannot verify which rate reached the printer on this run.</p>
             </div>
-          </div>
-          <div class="ticket" aria-hidden="true">
-            <div><span>Priority order</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
-            <strong>EXPRESS</strong>
-            <div class="barcode"></div>
-            <div><span>Service label</span><span>SG—01</span></div>
           </div>
         </div>
       </fieldset>
       <div class="notes">
-        <p>Dispatch · A local Swift example from SpecLink. The check covers the software call. Actual shipment remains unverified.</p>
+        <p>Simplified JavaScript based on Dispatch, a Swift example. These checks cover the call to the printer. They cannot confirm shipment.</p>
         <a href="https://github.com/0al-spec/SpecLink/tree/a05e8045c83f571aad4fef839c50ac6c69073ccc/Examples/Dispatch">Inspect the example <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
       </div>
     </div>
