@@ -2,6 +2,10 @@
 
 **SpecGraph makes product intent executable. It gives people and AI agents a shared model of the product they’re building.**
 
+**Setting up an existing product?** Start with [specgraph-adopt](.codex/skills/specgraph-adopt/SKILL.md).
+Install the [native runtime](#native-specgraph-runtime), [sync all project skills](#sync-project-skills)
+and run `specgraph doctor --project .` after migration. Initialization alone leaves skills uninstalled.
+
 Start with a simple idea, in your own words. What should change for the people
 who use your product? Why does it matter?
 
@@ -131,7 +135,7 @@ specgraph skill sync --project . --apply
 specgraph skill sync --project .
 ```
 
-The preview compares notes, project ontology and criterion evidence skills with
+The preview compares adoption, notes, project ontology and criterion evidence skills with
 the installed runtime. Exit 1 reports drift or a conflict. Missing skills and
 recognized older versions can be updated. A modified skill blocks the selection.
 Use `--name specgraph-project-ontology` to check just one. See the
@@ -169,7 +173,23 @@ executor setup and workspace initialization are separate from installation.
 See [proposal 0231](docs/proposals/0231_native_specgraph_runtime.md) for
 supported operations and limitations.
 
-Install the ontology skill into the project where the agent works. The product
+For full adoption, run each command separately. Review drift before applying.
+
+```sh
+PRODUCT="$PWD"
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT"
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT" --apply
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- doctor --project "$PRODUCT" --workspace "$WORKSPACE"
+```
+
+Doctor reads project skills, configuration and node YAML without writing. Exit 0 means
+these checks passed, 1 reports setup gaps (including an empty graph), 2 reports
+invalid arguments or a blocked path. Run Supervisor separately for graph health
+and check the rendered Scope in SpecSpace. For ordinary specs use lists of strings
+at `specification.scope.in` and `specification.scope.out`. Misplaced `out_of_scope`
+is a lint error.
+
+For ontology alone, install the ontology skill into the project where the agent works. The product
 project and its SpecGraph knowledge workspace may be different directories:
 
 ```sh

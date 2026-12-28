@@ -129,7 +129,9 @@ def test_cli_reports_skill_errors_as_json(tmp_path, capsys):
     assert destination.read_text() == "preserve me"
 
 
-@pytest.mark.parametrize("name", ["specgraph-project-ontology", "specgraph-criterion-evidence"])
+@pytest.mark.parametrize(
+    "name", ["specgraph-project-ontology", "specgraph-criterion-evidence", "specgraph-adopt"]
+)
 def test_cli_installs_named_skill_to_existing_project(tmp_path, capsys, name):
     project = tmp_path / "consumer project"
     project.mkdir()
@@ -149,7 +151,9 @@ def test_cli_installs_named_skill_to_existing_project(tmp_path, capsys, name):
     assert (destination / "SKILL.md").read_text() == "user-maintained instructions"
 
 
-@pytest.mark.parametrize("name", ["specgraph-project-ontology", "specgraph-criterion-evidence"])
+@pytest.mark.parametrize(
+    "name", ["specgraph-project-ontology", "specgraph-criterion-evidence", "specgraph-adopt"]
+)
 def test_named_skill_matches_repository_workflow(name):
     root = Path(__file__).resolve().parents[1]
     repository_skill = root / ".codex" / "skills" / name / "SKILL.md"

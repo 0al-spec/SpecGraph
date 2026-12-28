@@ -167,8 +167,43 @@ def validate_evidence_claim_declarations(data: dict[str, Any]) -> list[str]:
     return module.canonical_claim_errors(data)
 
 
+def validate_scope(data: dict[str, Any]) -> list[str]:
+    """SpecSpace selects root scope before specification.scope."""
+    errors = []
+    spec = data.get("specification")
+    spec = spec if isinstance(spec, dict) else {}
+    if "scope" in data and "scope" in spec:
+        errors.append("scope shadows specification.scope; keep only one")
+    for prefix, container in (("", data), ("specification.", spec)):
+        for alias, key in (
+            ("in_scope", "in"),
+            ("out_of_scope", "out"),
+            ("inScope", "in"),
+            ("outOfScope", "out"),
+        ):
+            if alias in container:
+                errors.append(f"{prefix}{alias} is invisible in SpecSpace; use {prefix}scope.{key}")
+        if "scope" not in container:
+            continue
+        scope = container["scope"]
+        if not isinstance(scope, dict):
+            errors.append(f"{prefix}scope must be a mapping with in/out lists")
+            continue
+        for key, values in scope.items():
+            if key not in ("in", "out"):
+                errors.append(
+                    f"{prefix}scope.{key} is invisible in SpecSpace; use scope.in or scope.out"
+                )
+            elif not isinstance(values, list) or not all(
+                isinstance(item, str) and item.strip() for item in values
+            ):
+                errors.append(f"{prefix}scope.{key} must be a list of non-empty strings")
+    return errors
+
+
 def _validate_spec_shape(data: dict[str, Any]) -> list[str]:
     messages: list[str] = validate_evidence_claim_declarations(data)
+    messages.extend(validate_scope(data))
 
     for field in SPEC_TIMESTAMP_FIELDS:
         value = data.get(field)
@@ -252,6 +287,7 @@ def inspect_yaml(path: Path, *, formatter_hint: bool = False) -> YamlLintResult:
             "spec_timestamps",
             "acceptance_shape",
             "acceptance_evidence_shape",
+            "scope_shape",
             "canonical_format",
         ),
         issues,
