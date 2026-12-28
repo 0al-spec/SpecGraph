@@ -2,7 +2,11 @@ name: SpecDraft distribution
 
 on:
   pull_request:
+    paths-ignore:
+      - 'landing/**'
   push:
+    paths-ignore:
+      - 'landing/**'
     branches: [main, master]
 
 permissions:
