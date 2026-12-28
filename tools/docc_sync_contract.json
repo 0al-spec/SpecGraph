@@ -95,7 +95,7 @@
         "Sources/SpecGraph/Documentation.docc/NativeRuntime.md",
         "Sources/SpecGraph/Documentation.docc/SpecDraftDistribution.md"
       ],
-      "required_terms": ["specgraph-adopt", "skill sync --project", "doctor --project"]
+      "required_terms": ["specgraph-adopt", "skill sync --project", "doctor --project", "bootstrap -- --project", "retry_skills"]
     },
     {
       "id": "worktree-lifecycle",

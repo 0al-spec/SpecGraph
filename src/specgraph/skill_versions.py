@@ -1,7 +1,10 @@
 """Reviewed file sets by skill. Prepend fingerprints with their source revision on updates."""
 
 KNOWN = {
-    "specgraph-adopt": ("70fdfe1825c4ec143c2edb66b01f352f1ac165da5e968299a90483a2e53b54c3",),
+    "specgraph-adopt": (
+        "f45f1c3d76058e1bc36de20fb4de8eef32db5c26221ae64b00141c7878577b67",
+        "70fdfe1825c4ec143c2edb66b01f352f1ac165da5e968299a90483a2e53b54c3",
+    ),
     "specgraph-bootstrap": (
         "faa947023b5fc6de932c55d0b53344c01529611dd3932cc4eea31520ba31d2bc",  # e5a1d06373
     ),

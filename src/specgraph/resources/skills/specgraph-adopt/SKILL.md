@@ -14,19 +14,28 @@ installation before creating one.
 
 Follow **Native SpecGraph runtime** in the SpecGraph README at the selected
 revision. Pin the full trusted commit and record it. Keep the runtime separate
-from the knowledge files. For a new workspace initialize an empty directory
-with `"$RUNTIME/specgraph-runtime" --workspace "$WS" init -- --project-id PRODUCT`.
-Never clear an existing product directory to satisfy init.
-
-Set PRODUCT to the absolute product directory and WS to the absolute workspace.
-Run these commands individually. Preview exits 1 for drift. Inspect local edits
-and stop before applying if blocked. Leave global skills unchanged.
+from the knowledge files. Set PRODUCT to the absolute existing product root
+and WS to the absolute knowledge workspace. For a new project use an empty
+knowledge directory and replace PRODUCT_ID with the project identifier.
 
 ```sh
 sg() { "$RUNTIME/specgraph-runtime" --workspace "$WS" "$@"; }
-sg draft -- skill sync --project "$PRODUCT"
-sg draft -- skill sync --project "$PRODUCT" --apply
-sg draft -- skill sync --project "$PRODUCT"
+sg bootstrap -- --project "$PRODUCT" --project-id PRODUCT_ID
+```
+
+Bootstrap initializes the workspace and installs the four skills in the
+product. Keep an existing populated workspace. For an existing installation
+preview `sg draft -- skill sync --project "$PRODUCT"` and review the plan
+before applying with `--apply`. Never overwrite modified skills.
+
+If the sandbox denies product writes, report incomplete setup. Give the
+operator the exact retry_skills command from the report for an authorized
+terminal. Keep the original product path even if the knowledge directory is
+writable. Do not substitute another directory or claim agent discovery.
+In a fresh session from the product root check that the relevant skill can
+be loaded. Verify files separately with the following command.
+
+```sh
 sg draft -- doctor --project "$PRODUCT" --workspace "$WS"
 ```
 

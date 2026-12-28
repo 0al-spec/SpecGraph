@@ -111,6 +111,21 @@ their origin. No model refinement or canonical publication is claimed.
 
 ## Check project setup
 
+For a new workspace, run the installed native launcher from the product root.
+Set WORKSPACE to an empty knowledge directory and replace PRODUCT_ID with the project ID.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" bootstrap -- --project "$PWD" --project-id PRODUCT_ID
+```
+
+Bootstrap initializes the workspace and installs four project skills, preserving
+local edits. Exit 0 confirms both steps. Exit 1 indicates a conflict, and
+a permission error returns 2. If skill installation fails after initialization,
+use the reported `retry_skills` arguments in a terminal allowed to write to
+the original product. Keep the product path unchanged. Start a fresh agent session
+from that root to check discovery. The receipt leaves `agent_discovery` at
+`not_checked` since installed files alone cannot establish use.
+
 Run `specgraph doctor --project .` after transferring existing documents.
 Add `--workspace /absolute/knowledge/workspace` for a separate knowledge root.
 Doctor reads project skills, configuration and node YAML under `specs/nodes/`.
