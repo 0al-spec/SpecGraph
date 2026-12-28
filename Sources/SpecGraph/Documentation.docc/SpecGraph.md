@@ -1,13 +1,19 @@
 # ``SpecGraph``
 
-SpecGraph is a specification graph for evolving agent-facing contracts,
-proposal traces, runtime evidence, and publication surfaces.
+Trace a product decision from its original wording to the behavior observed
+in a specific revision.
 
 ## Overview
 
-SpecGraph keeps specification work auditable by connecting canonical specs,
-proposal records, generated viewer surfaces, runtime evidence, and downstream
-handoff artifacts.
+Start with a quotation in SpecDraft. Agree on observable acceptance criteria
+before handing a specification to a coding agent through Supervisor. For a
+configured verification run, follow the feature's implementation and test
+bindings to the recorded outcome. Review the saved observation, the availability
+of its underlying inputs and evidence admission separately.
+
+The README.md walkthrough shows why a passing test can leave a product
+question unanswered. Start with <doc:SpecDraftDistribution> for a local sketch
+or <doc:NativeRuntime> for a product workspace.
 
 The runtime implementation remains in the Python tooling under `tools/`. This
 DocC catalog is the hosted technical documentation surface for operators and

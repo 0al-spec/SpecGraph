@@ -1,36 +1,144 @@
 # SpecGraph
 
-[![Coverage](https://img.shields.io/badge/coverage-pytest--cov-2ea44f)](https://pytest-cov.readthedocs.io/)
-[![Ruff](https://img.shields.io/badge/lint-ruff-46aef7?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/)
+**Trace a product decision from the words that started it to the behavior you can verify.**
 
-**SpecGraph is the executable product ontology for Intent-Driven Development.**
+An AI agent can generate code and a passing test from the same mistaken assumption.
+How would you catch it?
 
-It turns product intent into a structured, governed, and execution-ready graph that is:
+SpecGraph keeps the original request, the agreed acceptance criteria and the
+observed result available for comparison. Start with one decision. Follow it
+forward into a build, or work backward from a surprising result to the exact
+words the team approved.
 
-- machine-verifiable
-- human-readable
-- semantically structured
-- execution-connected
+```mermaid
+flowchart LR
+    I["Intent<br/>Original words"] --> S["Specification<br/>Expected behavior"]
+    S --> C["Code & tests<br/>Generated or written"]
+    C --> O["Outcome<br/>Observed behavior"]
+    S --> V{"Does it match?"}
+    O --> V
+    V --> R["Review<br/>Evidence and gaps"]
+    R -. "Revise or accept" .-> S
+```
 
-SpecGraph makes it possible to move from intent to implementation through specifications that remain understandable to humans, verifiable by machines, and traceable across the full software lifecycle.
+## What a green test can miss
+
+> “When I revoke access, the next request must be denied.”
+
+The implementation removes a permission. Its test checks that the permission
+disappeared. Both succeed. **Can the person still use an open session?**
+
+| What the team can inspect | What it tells you |
+| --- | --- |
+| Original request | The promise concerns the next request. |
+| Proposed criterion | Reuse a session opened before revocation. Expect the next request to be denied. |
+| Existing test | The permission was removed. The session was never used. |
+| Evidence gap | The team still needs to observe the response to that request. |
+
+This is an illustrative review. The open-session interpretation is a question
+for the product owner. Once agreed, it becomes a criterion the agent can implement
+and the team can check independently.
+
+## How intent travels through the system
+
+1. **Capture the conversation.** [SpecDraft](#try-specdraft) preserves quotations,
+   authors and revisions. An agent can propose an interpretation while the
+   original wording stays available.
+2. **Agree on observable behavior.** Give each specification an identity and
+   acceptance criteria. Link dependencies. An optional [ontology check](docs/project_ontology_context.md)
+   flags unknown terms for review. You can work with an incomplete graph.
+3. **Give an agent a bounded task.** [Supervisor](docs/supervisor_manual.md)
+   selects a specification and prepares the context for implementation and test
+   generation. The coding agent writes the code. Your test runner executes it.
+4. **Connect the result to the promise.** A FeaturePassport links the feature
+   to its implementation and tests. With configured bindings, an
+   [EvidenceProvider](docs/evidence_provider.md) compares expected and observed
+   behavior for a specific criterion.
+5. **Review the outcome.** [Look up retained evidence](.codex/skills/specgraph-criterion-evidence/SKILL.md)
+   by specification, revision and criterion. Check what ran, which observations
+   remain verifiable and whether the [admission policy](docs/evidence_claim_admission.md)
+   accepted the evidence. A missing journal stays visible even if a past report survived.
+
+Each step has its own scope. A passing observation supports the criterion and
+revision it covers. The product owner still decides whether that criterion
+captures the original intent.
+
+## Try SpecDraft
+
+With the [portable CLI installed](#installed-specdraft), capture the example in
+a fresh local sketch. No API key or model is needed for this step.
+
+```sh
+sketch="$(mktemp -d)/decision"
+specgraph notes read_notes --workspace "$sketch"
+specgraph notes update_notes --workspace "$sketch" <<'JSON'
+{
+  "expected_revision": null,
+  "source": {
+    "ref": "demo:decision-1",
+    "speaker": "human",
+    "quote": "When I revoke access, the next request must be denied."
+  },
+  "changes": [
+    {"op": "add", "id": "goal", "label": "Deny the next request", "parent_id": null}
+  ]
+}
+JSON
+specgraph notes read_notes --workspace "$sketch" --history-limit 1
+```
+
+The last command returns the saved revision. You now have a draft with a source
+quotation. To explore it visually, run
+`specgraph preview --workspace "$sketch" --port 0` and open the printed local URL.
+
+## Choose your setup
+
+| I want to… | Start here |
+| --- | --- |
+| Capture decisions and preview a draft | [Portable SpecDraft](#installed-specdraft) |
+| Run Supervisor against a product workspace | [Native SpecGraph runtime](#native-specgraph-runtime) |
+| Check which agent skills need updating | [Sync project skills](#sync-project-skills) |
+| Work on SpecGraph itself | [Development environment](#python-environment) · [Contributor skills](.codex/skills/README.md) |
+
+## Sync project skills
+
+With a CLI revision that includes `skill sync`, run this in the product project.
+
+```sh
+specgraph skill sync --project .
+# Review the JSON plan before writing.
+specgraph skill sync --project . --apply
+specgraph skill sync --project .
+```
+
+The preview compares notes, project ontology and criterion evidence skills with
+the installed runtime. Exit 1 reports drift or a conflict. Missing skills and
+recognized older versions can be updated. A modified skill blocks the selection.
+Use `--name specgraph-project-ontology` to check just one. See the
+[sync guide](Sources/SpecGraph/Documentation.docc/SpecDraftDistribution.md#synchronize-project-skills)
+for conflict handling and exit codes.
 
 ## Native SpecGraph runtime
 
-Proposal 0231 adds a separately installed snapshot of the full tracked SpecGraph
-source and a Python environment. It uses a full Git SHA and a new destination:
+Choose this for the full workflow. The installer creates a separate snapshot
+of the tracked SpecGraph source and a Python environment. It uses a full Git SHA and a new destination:
 
 ```sh
 # Select a trusted full commit SHA that includes tools/native_runtime.py.
-REVISION=<full-commit-sha>
+REVISION="REPLACE_WITH_A_REVIEWED_FULL_COMMIT_SHA"
+RUNTIME="$HOME/specgraph-runtime-$REVISION"
+WORKSPACE="/absolute/knowledge/workspace"
+installer="$(mktemp)"
 curl -fsSL "https://raw.githubusercontent.com/0al-spec/SpecGraph/$REVISION/tools/native_runtime.py" \
-  -o /tmp/specgraph-native-install.py
-python3 /tmp/specgraph-native-install.py install \
+  -o "$installer" &&
+python3 "$installer" install \
   --source https://github.com/0al-spec/SpecGraph.git \
-  --revision "$REVISION" --destination <new-runtime-directory>
-<new-runtime-directory>/specgraph-runtime --workspace <project-workspace> \
-  init -- --project-id <project-id>
-<new-runtime-directory>/specgraph-runtime --workspace <project-workspace> \
-  supervisor -- --target-spec <spec-id> --dry-run
+  --revision "$REVISION" --destination "$RUNTIME"
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" \
+  init -- --project-id PRODUCT
+# Once the workspace contains this spec, preview its task.
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" \
+  supervisor -- --target-spec PRODUCT-SPEC-0001 --dry-run
 ```
 
 The selected revision must include the installer. Python 3.10+, Git and network
@@ -45,7 +153,7 @@ Install the ontology skill into the project where the agent works. The product
 project and its SpecGraph knowledge workspace may be different directories:
 
 ```sh
-<new-runtime-directory>/specgraph-runtime --workspace /absolute/knowledge/workspace \
+"$RUNTIME/specgraph-runtime" --workspace /absolute/knowledge/workspace \
   draft -- skill install --name specgraph-project-ontology \
   --project /absolute/product/project
 ```
@@ -59,7 +167,7 @@ For an explicitly authored ontology composition, the native runtime can produce
 a readable HC/HCS review pair in the selected project:
 
 ```sh
-<new-runtime-directory>/specgraph-runtime --workspace /absolute/product/project \
+"$RUNTIME/specgraph-runtime" --workspace /absolute/product/project \
   ontology-overview -- --hc ontology/views/selection.hc --hcs ontology/views/selection.hcs \
   --hypercode /absolute/path/to/hypercode --ontologyc /absolute/path/to/ontologyc \
   --output-dir docs/reviews/ontology-new
@@ -72,9 +180,10 @@ explicitly; ordinary SpecDraft capture remains independent.
 
 ## Installed SpecDraft
 
-Proposal 0230 provides a separate Python runtime for notes and local preview.
-Install a reviewed release wheel into pipx; the candidate is not yet published
-on a package index:
+Choose this for notes, local preview and bundled project skills (proposal 0230).
+Install a reviewed wheel with pipx. To build one from a trusted checkout
+with Python 3.10+ and uv, run `uv build --wheel` and use the file in `dist/`.
+This candidate is not published on a package index.
 
 ```sh
 pipx install /path/to/specgraph-0.2.0-py3-none-any.whl
@@ -120,26 +229,3 @@ newer) explicitly.
 
 The Makefile runs `make check-python` before Python-backed targets and fails
 fast with a clear message when the selected interpreter is too old.
-
-## Model Layers
-
-SpecGraph is built on four foundational layers:
-
-- **Intent** as the source of truth
-- **Specifications** as governed artifacts
-- **Graph** as operational memory
-- **Code** as the derived and executable layer
-
-## Intent
-
-In SpecGraph, intent is not a vague description.  
-It is a precise, governed representation of what a product must be, how it must behave, and how its implementation can be validated.
-
-Intent is defined by:
-
-- completeness
-- correctness
-- contradiction resistance
-- traceability
-- bounded execution cost
-- human legibility
