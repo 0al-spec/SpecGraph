@@ -1,14 +1,24 @@
 # SpecGraph
 
-**Trace a product decision from the words that started it to the behavior you can verify.**
+**SpecGraph makes product intent executable. It gives people and AI agents a shared model of the product they’re building.**
 
-An AI agent can generate code and a passing test from the same mistaken assumption.
-How would you catch it?
+Start with a simple idea, in your own words. What should change for the people
+who use your product? Why does it matter?
 
-SpecGraph keeps the original request, the agreed acceptance criteria and the
-observed result available for comparison. Start with one decision. Follow it
-forward into a build, or work backward from a surprising result to the exact
-words the team approved.
+SpecGraph turns those goals into a graph of specifications. You can read it,
+question it and refine it. An AI agent can follow the same graph to generate
+code, run tests and bring the results back to you.
+
+The graph keeps four things connected throughout the life of the product.
+
+- **Intent.** Preserve the original words and the reasons behind each decision.
+- **Requirements.** See how one decision affects others and what still needs an answer.
+- **Implementation.** Trace a requirement to the code and tests that implement it.
+- **Outcome.** Compare what you asked for with what the software actually did.
+
+The goal is to keep that connection live from development through production.
+With runtime instrumentation, teams can observe behavior as it happens and
+trace recorded results back to the decision that shaped them.
 
 ```mermaid
 flowchart LR
@@ -22,6 +32,9 @@ flowchart LR
 ```
 
 ## What a green test can miss
+
+An AI agent can generate code and a passing test from the same mistaken
+assumption. Here’s how the original wording helps you catch it.
 
 > “When I revoke access, the next request must be denied.”
 

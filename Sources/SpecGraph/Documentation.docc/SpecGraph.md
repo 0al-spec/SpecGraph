@@ -1,7 +1,7 @@
 # ``SpecGraph``
 
-Trace a product decision from its original wording to the behavior observed
-in a specific revision.
+SpecGraph makes product intent executable. People and AI agents share a graph
+that connects the author’s goals to requirements, code and observed outcomes.
 
 ## Overview
 
