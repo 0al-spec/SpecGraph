@@ -72,7 +72,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
   mask-image: radial-gradient(ellipse, black 40%, transparent 74%);
 }
 .drawing img { width: 100%; height: auto; display: block }
-.layers { position: absolute; inset: 6.85% 0 19.3% 82%; display: grid; grid-template-rows: repeat(4,1fr); align-items: center; font-size: clamp(10px, .86vw, 13px); letter-spacing: .065em }
+.layers { position: absolute; inset: 2.70% 0 8.41% 82%; display: grid; grid-template-rows: repeat(4,1fr); align-items: center; font-size: clamp(10px, .86vw, 13px); letter-spacing: .065em }
 .layers li { width: fit-content; background: var(--paper); padding: .2em 0 }
 .layers li:first-child, .layers li:last-child { color: var(--blue) }
 .split { display: grid; grid-template-columns: 40% 55%; justify-content: space-between; align-items: start; padding-block: var(--space) }
@@ -93,43 +93,97 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 }
 
 
-/* The three states correspond to saved Dispatch observations. */
-.example { padding-block: var(--space); background: #101521; color: #f8f9ff; --rule: #3c4251; --copy: #c4c9d5 }
+/* Five cases from BoundDispatch, illustrated as JavaScript. */
+.example { padding-block: clamp(64px, 5.8vw, 96px); background: #101521; color: #f8f9ff; --rule: #3c4251; --copy: #c4c9d5 }
 .example .index, .example em { color: #90b0ff }
-.demo-intro { display: grid; grid-template-columns: 46% 46%; align-items: end; justify-content: space-between; margin: 2rem 0 3.7rem }
+.demo-intro { display: grid; grid-template-columns: 42% 54%; align-items: center; justify-content: space-between; margin: 1.55rem 0 2.25rem }
 .demo-intro h2 { margin-block: 0 }
 .demo-intro h2 em { display: block }
-.demo-intro p { font-size: clamp(17px, 1.45vw, 21px); max-width: 45ch }
-.demo { border: 0; min-width: 0; display: grid; grid-template-columns: repeat(3,max-content) 1fr; --signal: #82e8cb }
+.demo-intro p { font-size: clamp(17px, 1.33vw, 20px); max-width: 55ch }
+.demo-intro p + p { margin-top: .7em }
+.demo { border: 0; min-width: 0; display: grid; grid-template-columns: repeat(5,max-content) 1fr; --signal: #82e8cb }
 .demo label { min-height: 46px; font-size: 15px; font-weight: 500; color: var(--copy); padding: 12px 21px; cursor: pointer; border: 1px solid #626b80; text-align: center; margin-right: -1px }
 .demo label:hover { color: white; background: #282f40 }
 .demo input:checked + label { background: #f8f9ff; color: var(--ink); border-color: #f8f9ff; position: relative }
 .demo input:focus-visible + label { outline: 3px solid #96b9ff; outline-offset: 5px; z-index: 1 }
-.run { grid-column: 1/-1; display: grid; grid-template-columns: 56% 36%; align-items: center; justify-content: space-between; border-block: 1px solid var(--rule); padding: 64px 0; margin-top: 36px }
-#masked:checked ~ .run { --signal: #ff9b7f }
+.run { grid-column: 1/-1; display: grid; grid-template-columns: 56% 36%; align-items: center; justify-content: space-between; border-block: 1px solid var(--rule); padding: clamp(32px, 3vw, 50px) 0; margin-top: 30px; row-gap: clamp(28px,2.55vw,42px) }
+/* Which value first departs from the promise or the preceding step? */
+:is(#choice, #masked, #output):checked ~ .run { --signal: #ff9b7f }
 #gap:checked ~ .run { --signal: #ffcf73 }
+#choice:checked ~ .run .express-rate,
+#masked:checked ~ .run .use-rate,
+#gap:checked ~ .run :is(.record, .confirmed),
+:is(#masked, #output):checked ~ .run .derived,
+:is(#choice, #output):checked ~ .run .express-mark,
+:is(#correct, #masked, #gap):checked ~ .run .standard-mark,
 #correct:not(:checked) ~ .run .when-correct,
+#choice:not(:checked) ~ .run .when-choice,
 #masked:not(:checked) ~ .run .when-masked,
+#output:not(:checked) ~ .run .when-output,
 #gap:not(:checked) ~ .run .when-gap { display: none }
-.trace { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 44px }
+/* Emphasise the fault in the code independently of the label-only assertion. */
+.listing { min-width: 0; font: clamp(15px, 1.28vw, 19px)/1.5 var(--mono); --ok: #82e8cb; --warn: #ffcf73 }
+.listing ol { counter-reset: line }
+.listing li {
+  counter-increment: line;
+  display: grid;
+  grid-template-columns: 2.8em 1fr auto;
+  padding: .31em .8em .31em 0;
+  border-left: 2px solid transparent;
+  align-items: center;
+}
+.listing .block { margin-top: .85em }
+.listing li::before { content: counter(line); color: #95a1b9; text-align: center; font-size: .8em }
+.listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: -.025em }
+.listing code b { font-weight: 400; color: #9ab9ff }
+.listing code i { font-style: normal; color: #b5dcff }
+.listing span { display: flex; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
+.listing span b {
+  display: inline-grid; width: 1.34em; height: 1.34em; place-items: center;
+  border-radius: 50%; border: 1px solid currentColor; font: 600 1em/1 var(--sans);
+}
+#choice:checked ~ .run .decision, .listing .fault { --mark: #ff9b7f; background: #ff835414 }
+.listing .unknown, .listing .override { --mark: var(--warn); background: #ffcf7310 }
+.listing :is(.decision, .fault, .unknown, .override) { border-left-color: var(--mark, transparent) }
+.listing .bad { color: #ff9b7f }
+.listing :is(.fault, .unknown, .override) :is(i, span), .listing .unknown code { color: var(--mark) }
+.report { grid-column: 1/-1; display: grid; grid-template-columns: 49% 46%; align-items: start; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: clamp(26px, 2.4vw, 40px) }
+.trace { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px }
 .trace li { position: relative; display: flex; flex-direction: column; padding-top: 31px; align-items: flex-start; gap: 7px }
-.trace li:nth-child(2), .finding h3 { color: var(--signal) }
+#choice:checked ~ .run .trace li:first-child,
+:is(#masked, #gap, #correct):checked ~ .run .trace li:nth-child(2),
+#output:checked ~ .run .trace li:last-child,
+.finding h3 { color: var(--signal) }
 .trace li::before { content: ""; border: 2px solid currentColor; position: absolute; top: 0; width: 11px; height: 11px; border-radius: 50% }
 .trace li:not(:last-child)::after { content: ""; width: calc(100% - 15px); height: 1px; background: #717b90; position: absolute; left: 20px; top: 7px }
-.trace li:nth-child(2)::before { background: currentColor }
+#choice:checked ~ .run .trace li:first-child::before,
+:is(#masked, #correct):checked ~ .run .trace li:nth-child(2)::before,
+#output:checked ~ .run .trace li:last-child::before { background: currentColor }
 #gap:checked ~ .run .trace li:nth-child(2)::before { background: transparent; border-style: dotted }
 .trace span { font-size: clamp(10px, .82vw, 12px); letter-spacing: .04em }
 .trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--mono); letter-spacing: -.045em }
-.finding { min-height: 8em; max-width: 34em }
+.finding { min-height: 7.5em; max-width: 34em }
 .ticket { transform: rotate(4deg); margin-inline: auto; background: var(--paper); color: var(--ink); padding: 6%; width: 89%; max-width: 405px; box-shadow: 0 12px 40px #0003; position: relative }
 .ticket::after { content: ""; position: absolute; bottom: -4px; left: 0; right: 0; height: 5px; background: linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px, linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px }
 .ticket div { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: clamp(10px, .92vw, 13px) }
 .ticket .icon { width: 24px; height: 24px; stroke-width: 2.4 }
 .ticket strong { padding-block: .1em; margin: .15em 0 .25em; line-height: 1.12; font-size: min(5vw, 76px); font-weight: 700; display: block; border-block: 2px solid; text-align: center; letter-spacing: -.065em }
+.ticket .standard-mark { font-size: .83em; vertical-align: .055em }
 .ticket .barcode { height: clamp(41px, 4.6vw, 70px); background: repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px,currentColor 5px 6px,transparent 6px 8px,currentColor 8px 12px,transparent 12px 15px,currentColor 15px 17px,transparent 17px 19px,currentColor 19px 20px,transparent 20px 24px,currentColor 24px 26px,transparent 26px 27px,currentColor 27px 32px,transparent 32px 34px); margin-bottom: 9px }
 .notes { justify-content: space-between; gap: 18px; align-items: baseline; margin-top: 26px; font-size: 14px }
 .notes a { gap: .6em; flex-shrink: 0 }
 .notes a:hover { color: #90b0ff }
+
+/* Keep the implementation boundary available without assuming a Swift audience. */
+.wiring { margin-top: 28px; border-block: 1px solid var(--rule) }
+.wiring summary { grid-template-columns: 1fr 20px }
+.wiring summary strong { font-size: clamp(18px, 1.45vw, 22px) }
+.wiring summary:hover, .wiring[open] summary, .wiring a:hover { color: #90b0ff }
+.wiring > div { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; padding-top: 8px }
+.wiring h3 { font-size: 19px; letter-spacing: -.018em }
+.wiring p { margin: 10px 0 0; max-width: 58ch }
+.wiring a { margin: 14px 0 18px; font-size: 15px; color: var(--copy) }
+.example p code { color: #e1eaff; font: .91em var(--mono); white-space: nowrap }
 
 /* Evidence ladder */
 .levels h3 { color: var(--copy); margin: 0 0 22px; font-weight: 400 }
@@ -163,6 +217,8 @@ footer .brand .icon { transform: none }
   .launch { padding-inline: 12px; gap: 11px }
   nav { gap: 22px; margin-left: 0 }
   .run { grid-template-columns: 59% 38% }
+  .listing { font-size: 1.38vw }
+  .report { grid-template-columns: 50% 46% }
   .trace strong { font-size: 20px }
   .trace span { letter-spacing: 0 }
 }
@@ -180,8 +236,11 @@ footer .brand .icon { transform: none }
   .demo-intro { grid-template-columns: 44% 51%; margin-bottom: 2.4rem }
   .demo-intro h2 { font-size: 5.5vw }
   .trace strong { font-size: 17px }
-  .run { padding-block: 44px }
-  .trace { margin-bottom: 28px }
+  .run { padding-block: 32px }
+  .demo label { padding-inline: 16px }
+  .listing { font-size: 13px }
+  .listing li { grid-template-columns: 2em 1fr auto; padding-right: .5em }
+  .listing span { font-size: 11px }
   .ticket { width: 96% }
   .notes { font-size: 13px }
 }
@@ -201,8 +260,16 @@ footer .brand .icon { transform: none }
   .layers { font-size: clamp(9px, 2.5vw, 11px) }
   .run, .demo-intro { display: flex; flex-direction: column; align-items: stretch; gap: 24px }
   .run { padding-block: 32px 42px; gap: 38px; margin-top: 24px }
-  .demo { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .wiring > div { grid-template-columns: 1fr; gap: 24px }
+  .demo { grid-template-columns: repeat(6,minmax(0,1fr)) }
+  .demo label { grid-column: span 2; margin-bottom: -1px }
+  .demo label:nth-last-of-type(-n+2) { grid-column: span 3 }
   .demo label { font-size: 14px; padding-inline: 3px; display: grid; align-items: center }
+  .listing { font-size: clamp(13px, 2.95vw, 17px) }
+  .listing li { grid-template-columns: 2.3em 1fr auto; padding-block: .4em }
+  .listing span { font-size: .8em }
+  .report { grid-template-columns: 1fr; gap: 27px; padding-top: 28px }
+  .ticket { order: 1 }
   .trace { gap: 8px; grid-template-columns: 30% 37% 1fr }
   .trace li { padding-top: 26px }
   .trace strong { font-size: clamp(16px, 4.5vw, 21px) }
@@ -229,6 +296,8 @@ footer .brand .icon { transform: none }
   .lead { font-size: 17px }
   .primary { padding-inline: 15px; gap: 12px }
   .actions { gap: 8px 16px }
+  .listing { font-size: clamp(12px, 3.25vw, 15px) }
+  .listing span { font: 500 11px/1.2 var(--sans); letter-spacing: -.02em; gap: .35em }
   .trace strong { font-size: 16px }
   .levels h3 { letter-spacing: .04em }
 }
@@ -240,8 +309,10 @@ footer .brand .icon { transform: none }
   .principles li { gap: 12px; grid-template-columns: 32px 1fr }
   .principles .icon { width: 32px; height: 32px }
   h3 { font-size: 22px }
+  .listing li { grid-template-columns: 1fr auto; margin-inline: -.45em; padding-inline: .28em }
+  .listing li::before { display: none }
   .layers { font-size: 9px }
-  html:lang(ru) .demo-intro h2 { font-size: clamp(36px, 12vw, 41px) }
+  html:lang(ru) .demo-intro h2 { font-size: clamp(34px, 11.4vw, 41px) }
 }
 @media (forced-colors: active) {
   .demo input:checked + label { outline: 2px solid; text-decoration: underline }

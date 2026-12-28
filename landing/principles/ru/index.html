@@ -36,7 +36,7 @@
     <div class="hero-copy">
       <p class="eyebrow">Исполняемый замысел</p>
       <h1>От замысла<br>к <em>результату.</em></h1>
-      <p class="lead">Все тесты прошли. Получил ли человек то, что просил? SpecGraph связывает исходный замысел с кодом, проверками и поведением продукта после выпуска.</p>
+      <p class="lead">Все тесты прошли. Получил ли человек то, что просил? SpecGraph связывает исходный замысел с кодом, проверками и поведением продукта после релиза.</p>
       <div class="actions">
         <a class="primary" href="#example">Разобрать пример <svg class="icon" aria-hidden="true"><use href="../marks.svg#down"/></svg></a>
         <a class="underlined" href="#principles">Читать принципы</a>
@@ -78,7 +78,7 @@
         <svg class="icon" aria-hidden="true"><use href="../marks.svg#derive"/></svg>
         <div>
           <h3>Задайте правило один раз.</h3>
-          <p>Человек определяет цель. ИИ-агент помогает описать модель и пишет предметную логику. Из общей спецификации генерируйте связи с кодом, тестами и сбором наблюдений во время работы приложения.</p>
+          <p>Человек определяет цель. ИИ-агент помогает описать модель и пишет предметную логику. Связи с кодом, тестами и наблюдениями за работой программы генерируйте из спецификации. Тогда не придётся копировать идентификаторы вручную или повторно спрашивать ИИ.</p>
         </div>
       </li>
       <li>
@@ -92,7 +92,7 @@
         <svg class="icon" aria-hidden="true"><use href="../marks.svg#effect"/></svg>
         <div>
           <h3>Проверьте результат у пользователя.</h3>
-          <p>После выпуска выясните, какая версия запустилась, кто увидел изменение и получил ли нужный результат. Зафиксируйте расхождения в спецификации.</p>
+          <p>После релиза выясните, какая версия запустилась, кто увидел изменение и получил ли нужный результат. Зафиксируйте расхождения в спецификации.</p>
         </div>
       </li>
     </ol>
@@ -102,54 +102,108 @@
     <div class="wrap">
       <p class="index">02 / Пример</p>
       <div class="demo-intro">
-        <h2>Три вызова. <em>Одна этикетка.</em></h2>
-        <p>Для приоритетного заказа модуль печати должен получить тариф express. Шаблон может вывести EXPRESS, даже если ему передали standard. Сравните три записанных вызова.</p>
+        <h2>Одно правило. <em>Пять сценариев.</em></h2>
+        <div>
+          <p>Магазин обещает экспресс-доставку для каждого приоритетного заказа, даже если в нём две посылки. Программа выбирает тариф и передаёт его модулю печати.</p>
+          <p>SpecLink сверяет выбор с правилом и проверяет, какой тариф дошёл до печати. Начните с подмены. Этикетка выглядит правильно, и тест проходит.</p>
+        </div>
       </div>
       <fieldset class="demo">
-        <legend class="visually-hidden">Выберите записанный вызов</legend>
+        <legend class="visually-hidden">Выберите вызов, чтобы увидеть код и результаты проверки</legend>
         <input class="visually-hidden" type="radio" id="correct" name="call">
         <label for="correct">Всё верно</label>
+        <input class="visually-hidden" type="radio" id="choice" name="call">
+        <label for="choice">Ошибка выбора</label>
         <input class="visually-hidden" type="radio" id="masked" name="call" checked>
         <label for="masked">Подмена</label>
+        <input class="visually-hidden" type="radio" id="output" name="call">
+        <label for="output">Ошибка печати</label>
         <input class="visually-hidden" type="radio" id="gap" name="call">
-        <label for="gap">Нет данных</label>
+        <label for="gap">Нет записи</label>
         <div class="run">
+          <div class="listing">
+            <ol aria-label="Пример на JavaScript">
+              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate"><b aria-hidden="true">✓</b> express</span><span class="when-choice bad"><b aria-hidden="true">×</b> standard</span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed"><b aria-hidden="true">✓</b> Передали</span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad"><b aria-hidden="true">×</b> Подмена</span></li>
+              <li class="block"><code><b>function</b> label(input) {</code></li>
+              <li class="record"><code>  record(input)</code><span><b aria-hidden="true">✓</b> Записали</span></li>
+              <li class="unknown when-gap"><code>  // record(input)</code><span><b aria-hidden="true">?</b> Нет записи</span></li>
+              <li class="derived"><code>  <b>return</b> input.toUpperCase()</code></li>
+              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span><b aria-hidden="true">!</b> Шаблон</span></li>
+              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad"><b aria-hidden="true">×</b> Ошибка</span></li>
+              <li><code>}</code></li>
+              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark"><b aria-hidden="true">✓</b> Тест прошёл</span><span class="standard-mark bad"><b aria-hidden="true">×</b> Тест упал</span></li>
+            </ol>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div><span class="express-rate">Приоритетный заказ</span><span class="when-choice">Заказ · 2 посылки</span><svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></div>
+            <strong><span class="express-mark">EXPRESS</span><span class="standard-mark">STANDARD</span></strong>
+            <div class="barcode"></div>
+            <div><span>Этикетка</span><span>SG—01</span></div>
+          </div>
           <div class="report" aria-live="polite" aria-atomic="true">
             <ol class="trace">
-              <li><span>Выбран тариф</span><strong>express</strong></li>
               <li>
-                <span>На входе печати</span>
+                <span>Выбран тариф</span>
+                <strong class="express-rate">express</strong>
+                <strong class="when-choice">standard</strong>
+              </li>
+              <li>
+                <span>На входе</span>
                 <strong class="when-correct">express</strong>
+                <strong class="when-choice">standard</strong>
                 <strong class="when-masked">standard</strong>
+                <strong class="when-output">express</strong>
                 <strong class="when-gap">Неизвестно</strong>
               </li>
-              <li><span>На этикетке</span><strong>EXPRESS</strong></li>
+              <li>
+                <span>На этикетке</span>
+                <strong class="express-mark">EXPRESS</strong>
+                <strong class="standard-mark">STANDARD</strong>
+              </li>
             </ol>
             <div class="finding when-correct">
               <h3>Совпадение</h3>
-              <p>Модуль печати получил выбранный тариф. Надпись на этикетке ему соответствует.</p>
+              <p>Программа выбрала express. Модуль печати получил именно этот тариф и вывел EXPRESS. Для этого заказа подтвердились и выбор, и передача.</p>
+            </div>
+            <div class="finding when-choice">
+              <h3>Ошибка в выборе тарифа</h3>
+              <p>В заказе две посылки. Из-за лишнего условия <code>pieces === 1</code> программа выбирает express только для заказов из одной посылки. Модуль печати точно воспроизвёл ошибочный выбор.</p>
             </div>
             <div class="finding when-masked">
-              <h3>Расхождение</h3>
-              <p>Модуль печати получил standard. Шаблон скрыл подмену. Тест, который проверяет только надпись, прошёл бы.</p>
+              <h3>Тариф подменили при передаче</h3>
+              <p>Программа передала standard вместо express. Шаблон подставил надпись EXPRESS. Тест проверил только надпись и пропустил ошибку.</p>
+            </div>
+            <div class="finding when-output">
+              <h3>Ошибка при печати</h3>
+              <p>Модуль печати получил express, но шаблон вернул STANDARD. Тест поймал ошибку. Запись на входе показывает, что тариф дошёл без подмены.</p>
             </div>
             <div class="finding when-gap">
               <h3>Пробел в данных</h3>
-              <p>В журнале нет записи о входном значении. По одной этикетке нельзя установить, какой тариф получил модуль печати.</p>
+              <p>Вызов <code>record</code> пропущен. Без записи в журнале SpecLink не может подтвердить, какой тариф получил модуль печати в этот раз.</p>
             </div>
-          </div>
-          <div class="ticket" aria-hidden="true">
-            <div><span>Приоритетный заказ</span><svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></div>
-            <strong>EXPRESS</strong>
-            <div class="barcode"></div>
-            <div><span>Этикетка</span><span>SG—01</span></div>
           </div>
         </div>
       </fieldset>
       <div class="notes">
-        <p>Dispatch · Локальный пример SpecLink на Swift. Проверяем вызов программы. Фактическую отправку посылки он не подтверждает.</p>
-        <a href="https://github.com/0al-spec/SpecLink/tree/a05e8045c83f571aad4fef839c50ac6c69073ccc/Examples/Dispatch">Открыть пример <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+        <p>Упрощённая иллюстрация на JavaScript по мотивам пилота BoundDispatch на Swift. Здесь проверка заканчивается на этикетке. Для отправки посылки нужны отдельные подтверждения.</p>
+        <a href="https://github.com/0al-spec/SpecLink/tree/dd5ca1b68a0d082fb11ab93e8682d6550cca3e33/Examples/BoundDispatch">Открыть пример на Swift <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
       </div>
+      <details class="wiring">
+        <summary><strong>Что генерирует SpecLink?</strong></summary>
+        <div>
+          <div>
+            <h3>Разработчик задаёт правило</h3>
+            <p>Разработчик пишет логику выбора тарифа и печати, выбирает источник шаблонов и указывает, в каком поле смотреть тариф до применения шаблона. В пилоте для этого нужна явная привязка <code>client.bind</code>.</p>
+          </div>
+          <div>
+            <h3>Генератор связывает шаги</h3>
+            <p>SpecLink генерирует Swift-код, который собирает вызов через <code>DecisionFlow</code>. Только шаг подготовки задания получает доступ к шаблонам. При включённой записи выбор, вход и результат можно сопоставить в рамках одного вызова.</p>
+          </div>
+        </div>
+        <a class="underlined" href="https://github.com/0al-spec/SpecLink/blob/54a7fcfb9dc0f32d54c01bf7333fb4cec12f9402/.specgraph-workspace/docs/proposals/0010-executable-intent.md">Проект архитектуры <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+      </details>
     </div>
   </section>
 
@@ -157,7 +211,7 @@
     <div class="section-copy">
       <p class="index">03 / Проверка</p>
       <h2>Что мы можем <em>подтвердить?</em></h2>
-      <p>Проследите путь требования от договорённости до выпуска и работы у пользователя. Для каждого вывода нужны свои подтверждения. Пробелы подсказывают, что проверить дальше.</p>
+      <p>Проследите путь требования от договорённости до релиза и работы у пользователя. Для каждого вывода нужны свои подтверждения. Пробелы подсказывают, что проверить дальше.</p>
       <a class="underlined" href="https://github.com/0al-spec/FeaturePassport/blob/d41deca2cd548d21a8599fd6532dac493697b10e/docs/proposals/0001_feature_runtime_evidence_layer.md">Читать предложение <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
     </div>
     <div class="levels">
@@ -175,8 +229,8 @@
         <p>Подтверждение сборки связывает конкретный артефакт с ревизией исходников и сгенерированным кодом.</p>
       </details>
       <details>
-        <summary><span class="mono">L3</span><strong>Выпуск</strong><span>Куда доставили сборку?</span></summary>
-        <p>Журнал выпуска указывает, какую сборку развернули в рабочей среде и когда. При откате ожидаемая версия меняется.</p>
+        <summary><span class="mono">L3</span><strong>Релиз</strong><span>Куда доставили сборку?</span></summary>
+        <p>Журнал релизов указывает, какую сборку развернули в рабочей среде и когда. При откате ожидаемая версия меняется.</p>
       </details>
       <details>
         <summary><span class="mono">L4</span><strong>Запуск</strong><span>Какая версия запустилась?</span></summary>
