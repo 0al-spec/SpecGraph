@@ -13,6 +13,8 @@
   <meta property="og:title" content="From intent to outcome — SpecGraph principles">
   <meta property="og:description" content="Five principles for preserving what people ask for through design, code, tests and release. Explore a real example where the right output hides a wrong decision.">
   <meta property="og:url" content="https://specgraph.tech/principles/">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;text=SpecGraph&amp;display=swap">
   <link rel="stylesheet" href="./principles.css">
 </head>
 <body id="top">
@@ -36,7 +38,7 @@
     <div class="hero-copy">
       <p class="eyebrow">Executable intent</p>
       <h1>From intent<br>to <em>outcome.</em></h1>
-      <p class="lead">Software can pass every test and still miss the point. SpecGraph connects what people ask for to what the running product actually does.</p>
+      <p class="lead">Software can pass every test and still miss the point. <span class="wordmark">SpecGraph</span> connects what people ask for to what the running product actually does.</p>
       <div class="actions">
         <a class="primary" href="#example">Trace a decision <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
         <a class="underlined" href="#principles">Read the principles</a>
@@ -123,17 +125,17 @@
         <div class="run">
           <div class="listing">
             <ol aria-label="Illustrative JavaScript">
-              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate"><b aria-hidden="true">✓</b> express</span><span class="when-choice bad"><b aria-hidden="true">×</b> standard</span></li>
-              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed"><b aria-hidden="true">✓</b> Passed on</span></li>
-              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad"><b aria-hidden="true">×</b> Swapped</span></li>
+              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate">Selected express<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span><span class="when-choice bad">Selected standard<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed">Passed on<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad">Swapped<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
               <li class="block"><code><b>function</b> label(input) {</code></li>
-              <li class="record"><code>  record(input)</code><span><b aria-hidden="true">✓</b> Recorded</span></li>
-              <li class="unknown when-gap"><code>  // record(input)</code><span><b aria-hidden="true">?</b> No record</span></li>
+              <li class="record"><code>  record(input)</code><span>Recorded<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span></li>
+              <li class="unknown when-gap"><code>  // record(input)</code><span>No record<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-missing"/></svg></span></li>
               <li class="derived"><code>  <b>return</b> input.toUpperCase()</code></li>
-              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span><b aria-hidden="true">!</b> Override</span></li>
-              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad"><b aria-hidden="true">×</b> Wrong label</span></li>
+              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span>Override<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-warning"/></svg></span></li>
+              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad">Wrong label<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
               <li><code>}</code></li>
-              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark"><b aria-hidden="true">✓</b> Test passed</span><span class="standard-mark bad"><b aria-hidden="true">×</b> Test failed</span></li>
+              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark">Test passed<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span><span class="standard-mark bad">Test failed<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
             </ol>
           </div>
           <div class="ticket" aria-hidden="true">

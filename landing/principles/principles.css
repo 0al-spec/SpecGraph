@@ -1,4 +1,4 @@
-/* Static, self-contained edition for /principles/ and /principles/ru/. */
+/* Shared styles for /principles/ and /principles/ru/. */
 :root {
   --paper: #f8f9f7;
   --ink: #111419;
@@ -6,6 +6,7 @@
   --blue: #1645ed;
   --rule: #cdd2d7;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --code: "Fira Code", var(--mono);
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Times New Roman", Times, serif;
   --pad: clamp(22px, 5.7vw, 98px);
@@ -27,7 +28,9 @@ a:hover { color: var(--blue) }
 .bar, .brand, .launch, .languages, .utilities, .actions, .primary, .underlined, nav, .notes, .notes a, footer a { display: flex; align-items: center }
 .bar { min-height: 86px; justify-content: space-between; gap: 18px; font-size: 14px; font-weight: 500 }
 .page-head { border-bottom: 1px solid var(--rule) }
-.brand { gap: 10px; font-weight: 600; font-size: 24px; letter-spacing: -.055em }
+.brand, .wordmark { font-family: "Instrument Serif", var(--serif); font-weight: 400; letter-spacing: -.02em }
+.brand { gap: 10px; font-size: 22px }
+.wordmark { font-size: 1.18em; line-height: 1 }
 .brand .icon { width: 33px; height: 31px }
 nav { gap: clamp(24px, 3.2vw, 52px); margin-left: 6% }
 nav a { padding-block: 13px }
@@ -122,7 +125,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 #output:not(:checked) ~ .run .when-output,
 #gap:not(:checked) ~ .run .when-gap { display: none }
 /* Emphasise the fault in the code independently of the label-only assertion. */
-.listing { min-width: 0; font: clamp(15px, 1.28vw, 19px)/1.5 var(--mono); --ok: #82e8cb; --warn: #ffcf73 }
+.listing { min-width: 0; font: clamp(15px, 1.28vw, 19px)/1.5 var(--code); --ok: #82e8cb; --warn: #ffcf73 }
 .listing ol { counter-reset: line }
 .listing li {
   counter-increment: line;
@@ -134,14 +137,11 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 }
 .listing .block { margin-top: .85em }
 .listing li::before { content: counter(line); color: #95a1b9; text-align: center; font-size: .8em }
-.listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: -.025em }
+.listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: normal }
 .listing code b { font-weight: 400; color: #9ab9ff }
 .listing code i { font-style: normal; color: #b5dcff }
-.listing span { display: flex; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
-.listing span b {
-  display: inline-grid; width: 1.34em; height: 1.34em; place-items: center;
-  border-radius: 50%; border: 1px solid currentColor; font: 600 1em/1 var(--sans);
-}
+.listing span { display: flex; text-align: right; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
+.listing span .icon { width: 1.34em; height: 1.34em; stroke-width: 1.4 }
 #choice:checked ~ .run .decision, .listing .fault { --mark: #ff9b7f; background: #ff835414 }
 .listing .unknown, .listing .override { --mark: var(--warn); background: #ffcf7310 }
 .listing :is(.decision, .fault, .unknown, .override) { border-left-color: var(--mark, transparent) }
@@ -161,7 +161,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 #output:checked ~ .run .trace li:last-child::before { background: currentColor }
 #gap:checked ~ .run .trace li:nth-child(2)::before { background: transparent; border-style: dotted }
 .trace span { font-size: clamp(10px, .82vw, 12px); letter-spacing: .04em }
-.trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--mono); letter-spacing: -.045em }
+.trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--code); letter-spacing: -.045em }
 .finding { min-height: 7.5em; max-width: 34em }
 .ticket { transform: rotate(4deg); margin-inline: auto; background: var(--paper); color: var(--ink); padding: 6%; width: 89%; max-width: 405px; box-shadow: 0 12px 40px #0003; position: relative }
 .ticket::after { content: ""; position: absolute; bottom: -4px; left: 0; right: 0; height: 5px; background: linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px, linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px }
@@ -183,7 +183,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 .wiring h3 { font-size: 19px; letter-spacing: -.018em }
 .wiring p { margin: 10px 0 0; max-width: 58ch }
 .wiring a { margin: 14px 0 18px; font-size: 15px; color: var(--copy) }
-.example p code { color: #e1eaff; font: .91em var(--mono); white-space: nowrap }
+.example p code { color: #e1eaff; font: .91em var(--code); white-space: nowrap }
 
 /* Evidence ladder */
 .levels h3 { color: var(--copy); margin: 0 0 22px; font-weight: 400 }
@@ -247,7 +247,7 @@ footer .brand .icon { transform: none }
 @media (max-width: 760px) {
   :root { --pad: clamp(20px, 6vw, 42px); --space: 60px }
   .bar { min-height: 68px; font-size: 13px }
-  .brand { font-size: 21px; gap: 8px }
+  .brand { font-size: 20px; gap: 8px }
   .brand .icon { width: 28px; height: 28px }
   .intro { display: flex; flex-direction: column; padding-block: 56px 36px; gap: 25px }
   .hero-copy { width: 100% }
@@ -300,6 +300,9 @@ footer .brand .icon { transform: none }
   .listing span { font: 500 11px/1.2 var(--sans); letter-spacing: -.02em; gap: .35em }
   .trace strong { font-size: 16px }
   .levels h3 { letter-spacing: .04em }
+}
+@media (max-width: 410px) {
+  .listing .decision span { max-width: 7em }
 }
 @media (max-width: 380px) {
   .primary { padding-inline: 12px; gap: 8px }
