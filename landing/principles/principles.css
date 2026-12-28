@@ -1,4 +1,4 @@
-/* Static, self-contained edition for /principles/ and /principles/ru/. */
+/* Shared styles for /principles/ and /principles/ru/. */
 :root {
   --paper: #f8f9f7;
   --ink: #111419;
@@ -27,7 +27,7 @@ a:hover { color: var(--blue) }
 .bar, .brand, .launch, .languages, .utilities, .actions, .primary, .underlined, nav, .notes, .notes a, footer a { display: flex; align-items: center }
 .bar { min-height: 86px; justify-content: space-between; gap: 18px; font-size: 14px; font-weight: 500 }
 .page-head { border-bottom: 1px solid var(--rule) }
-.brand { gap: 10px; font-weight: 600; font-size: 24px; letter-spacing: -.055em }
+.brand { gap: 10px; font-family: "Instrument Serif", var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -.02em }
 .brand .icon { width: 33px; height: 31px }
 nav { gap: clamp(24px, 3.2vw, 52px); margin-left: 6% }
 nav a { padding-block: 13px }
@@ -247,7 +247,7 @@ footer .brand .icon { transform: none }
 @media (max-width: 760px) {
   :root { --pad: clamp(20px, 6vw, 42px); --space: 60px }
   .bar { min-height: 68px; font-size: 13px }
-  .brand { font-size: 21px; gap: 8px }
+  .brand { font-size: 20px; gap: 8px }
   .brand .icon { width: 28px; height: 28px }
   .intro { display: flex; flex-direction: column; padding-block: 56px 36px; gap: 25px }
   .hero-copy { width: 100% }
