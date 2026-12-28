@@ -7,7 +7,11 @@ from pathlib import Path
 
 from . import __version__
 from .distribution import SKILL_FILES, skill_contents
+from .recognized_skill_spec import classify
+from .safe_skill_selection_spec import SAFE_SELECTION
+from .skill_copy import Selection, SkillCopy
 from .skill_versions import KNOWN
+from .writable_skill_spec import WRITABLE
 
 EVIDENCE = "specgraph-criterion-evidence"
 CONTRIBUTORS = {
@@ -70,16 +74,6 @@ def _source(checkout, skill):
     return contents
 
 
-def _status(skill, folder, current, wanted):
-    if not folder.exists():
-        return "missing"
-    if current == wanted:
-        return "current"
-    if fingerprint(current) in KNOWN[skill]:
-        return "outdated"
-    return "modified"
-
-
 def _write(path, old, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     if old is None:
@@ -111,12 +105,15 @@ def sync_skills(root: Path, *, name=None, checkout=None, apply=False):
         folder = root / skill
         wanted = _source(checkout, skill)
         current = _read(folder, wanted)
-        status = _status(skill, folder, current, wanted)
+        status = classify(
+            SkillCopy(folder.exists(), current == wanted, fingerprint(current), KNOWN[skill])
+        )
         changed = sorted(key for key in wanted if current.get(key) != wanted[key])
         rows.append({"skill": skill, "status": status, "changed_files": changed})
-        if status in ("missing", "outdated"):
+        if WRITABLE.is_satisfied_by(status):
             changes.append((folder, current, wanted, rows[-1]))
-    blocked = any(row["status"] == "modified" for row in rows)
+    selection = Selection(tuple(row["status"] for row in rows))
+    blocked = not SAFE_SELECTION.is_satisfied_by(selection)
     if apply and not blocked:
         for folder, current, wanted, row in changes:
             if _read(folder, wanted) != current:
