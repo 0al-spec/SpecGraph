@@ -9,6 +9,13 @@ SpecGraph turns those goals into a graph of specifications. You can read it,
 question it and refine it. An AI agent can follow the same graph to generate
 code, run tests and bring the results back to you.
 
+[![SpecSpace showing three related SpecGraph specifications and the acceptance criteria for SG-SPEC-0023](docs/images/specspace-specgraph.png)](docs/images/specspace-specgraph.png)
+
+*SpecGraph uses its own graph to track development. In [SpecSpace](https://github.com/0al-spec/SpecSpace),
+the selected [edge validation specification](specs/nodes/SG-SPEC-0023.yaml)
+has passed review. Its four acceptance criteria are visible alongside one
+remaining execution gap.*
+
 The graph keeps four things connected throughout the life of the product.
 
 - **Intent.** Preserve the original words and the reasons behind each decision.
