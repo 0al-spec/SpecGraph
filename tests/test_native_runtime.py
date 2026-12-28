@@ -591,3 +591,68 @@ def test_native_overview_preserves_an_existing_output(overview_runtime):
     assert result.returncode == 2 and not result.stdout
     assert json.loads(result.stderr)["status"] == "invalid"
     assert marker.read_bytes() == b"Existing\n"
+
+
+@pytest.mark.parametrize("case", ["modified", "failed", "wrong_id", "denied", "unsafe"])
+def test_bootstrap_failure_does_not_redirect_skills(tmp_path, monkeypatch, capsys, case):
+    import product_skill_bootstrap as adapter
+
+    root = tmp_path / "runtime"
+    product = tmp_path / "product with spaces"
+    product.mkdir()
+    knowledge = product / "knowledge"
+    args = ["--project", str(product), "--project-id", "demo"]
+    if case == "unsafe":
+        with pytest.raises(ValueError, match="outside"):
+            root.mkdir()
+            adapter.bootstrap(root, knowledge, ["--project", str(root), "--project-id", "demo"], {})
+        return
+    local = product / ".codex/skills/specgraph-adopt/SKILL.md"
+    if case == "modified":
+        local.parent.mkdir(parents=True)
+        local.write_text("user-owned")
+    calls = []
+
+    def initialize(command, **kwargs):
+        calls.append(command)
+        summary = {"status": "initialized", "project_id": "other" if case == "wrong_id" else "demo"}
+        return subprocess.CompletedProcess(
+            command, int(case == "failed"), json.dumps({"summary": summary})
+        )
+
+    monkeypatch.setattr(adapter.subprocess, "run", initialize)
+    if case == "denied":
+        real_mkdir = Path.mkdir
+
+        def guard(path, *args, **kwargs):
+            if path == product / ".codex" or product / ".codex" in path.parents:
+                raise PermissionError("sandbox")
+            return real_mkdir(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "mkdir", guard)
+    assert adapter.bootstrap(root, knowledge, args, {}) == (2 if case == "denied" else 1)
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "incomplete"
+    assert report["agent_discovery"] == "not_checked"
+    assert not (knowledge / ".codex").exists()
+    if case == "modified":
+        assert not calls and local.read_text() == "user-owned"
+        assert report["reason"] == "modified_skills"
+    else:
+        assert len(calls) == 1 and not (product / ".codex").exists()
+    if case == "denied":
+        assert report["reason"] == "permission_denied"
+        assert report["retry_skills"] == [
+            str(root / "specgraph-runtime"),
+            "--workspace",
+            str(knowledge),
+            "draft",
+            "--",
+            "skill",
+            "sync",
+            "--project",
+            str(product),
+            "--apply",
+        ]
+    else:
+        assert "retry_skills" not in report
