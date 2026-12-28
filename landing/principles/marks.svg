@@ -39,4 +39,20 @@
     <path d="M5 22V6h16m14 0h16v16m0 12v16H35m-14 0H5V34"/>
     <path d="M15 28h7l5-11 5 21 4-10h6"/>
   </symbol>
+  <symbol id="status-pass" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M6 10l3 3 5-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-fail" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M7 7l6 6M13 7l-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-warning" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M10 5.8v5M10 14v.1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-missing" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M7.5 8a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 1.8M10 14v.1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
 </svg>

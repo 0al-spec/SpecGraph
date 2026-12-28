@@ -27,7 +27,9 @@ a:hover { color: var(--blue) }
 .bar, .brand, .launch, .languages, .utilities, .actions, .primary, .underlined, nav, .notes, .notes a, footer a { display: flex; align-items: center }
 .bar { min-height: 86px; justify-content: space-between; gap: 18px; font-size: 14px; font-weight: 500 }
 .page-head { border-bottom: 1px solid var(--rule) }
-.brand { gap: 10px; font-family: "Instrument Serif", var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -.02em }
+.brand, .wordmark { font-family: "Instrument Serif", var(--serif); font-weight: 400; letter-spacing: -.02em }
+.brand { gap: 10px; font-size: 22px }
+.wordmark { font-size: 1.18em; line-height: 1 }
 .brand .icon { width: 33px; height: 31px }
 nav { gap: clamp(24px, 3.2vw, 52px); margin-left: 6% }
 nav a { padding-block: 13px }
@@ -137,11 +139,8 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 .listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: -.025em }
 .listing code b { font-weight: 400; color: #9ab9ff }
 .listing code i { font-style: normal; color: #b5dcff }
-.listing span { display: flex; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
-.listing span b {
-  display: inline-grid; width: 1.34em; height: 1.34em; place-items: center;
-  border-radius: 50%; border: 1px solid currentColor; font: 600 1em/1 var(--sans);
-}
+.listing span { display: flex; text-align: right; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
+.listing span .icon { width: 1.34em; height: 1.34em; stroke-width: 1.4 }
 #choice:checked ~ .run .decision, .listing .fault { --mark: #ff9b7f; background: #ff835414 }
 .listing .unknown, .listing .override { --mark: var(--warn); background: #ffcf7310 }
 .listing :is(.decision, .fault, .unknown, .override) { border-left-color: var(--mark, transparent) }
@@ -300,6 +299,9 @@ footer .brand .icon { transform: none }
   .listing span { font: 500 11px/1.2 var(--sans); letter-spacing: -.02em; gap: .35em }
   .trace strong { font-size: 16px }
   .levels h3 { letter-spacing: .04em }
+}
+@media (max-width: 410px) {
+  .listing .decision span { max-width: 7em }
 }
 @media (max-width: 380px) {
   .primary { padding-inline: 12px; gap: 8px }

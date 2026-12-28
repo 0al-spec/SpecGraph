@@ -37,7 +37,7 @@
     <div class="hero-copy">
       <p class="eyebrow">Исполняемый замысел</p>
       <h1>От замысла<br>к <em>результату.</em></h1>
-      <p class="lead">Все тесты прошли. Получил ли человек то, что просил? SpecGraph связывает исходный замысел с кодом, проверками и поведением продукта после релиза.</p>
+      <p class="lead">Все тесты прошли. Получил ли человек то, что просил? <span class="wordmark">SpecGraph</span> связывает исходный замысел с кодом, проверками и поведением продукта после релиза.</p>
       <div class="actions">
         <a class="primary" href="#example">Разобрать пример <svg class="icon" aria-hidden="true"><use href="../marks.svg#down"/></svg></a>
         <a class="underlined" href="#principles">Читать принципы</a>
@@ -124,17 +124,17 @@
         <div class="run">
           <div class="listing">
             <ol aria-label="Пример на JavaScript">
-              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate"><b aria-hidden="true">✓</b> express</span><span class="when-choice bad"><b aria-hidden="true">×</b> standard</span></li>
-              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed"><b aria-hidden="true">✓</b> Передали</span></li>
-              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad"><b aria-hidden="true">×</b> Подмена</span></li>
+              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate">Выбран express<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-pass"/></svg></span><span class="when-choice bad">Выбран standard<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-fail"/></svg></span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed">Передали<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-pass"/></svg></span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad">Подмена<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-fail"/></svg></span></li>
               <li class="block"><code><b>function</b> label(input) {</code></li>
-              <li class="record"><code>  record(input)</code><span><b aria-hidden="true">✓</b> Записали</span></li>
-              <li class="unknown when-gap"><code>  // record(input)</code><span><b aria-hidden="true">?</b> Нет записи</span></li>
+              <li class="record"><code>  record(input)</code><span>Записали<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-pass"/></svg></span></li>
+              <li class="unknown when-gap"><code>  // record(input)</code><span>Нет записи<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-missing"/></svg></span></li>
               <li class="derived"><code>  <b>return</b> input.toUpperCase()</code></li>
-              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span><b aria-hidden="true">!</b> Шаблон</span></li>
-              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad"><b aria-hidden="true">×</b> Ошибка</span></li>
+              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span>Шаблон<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-warning"/></svg></span></li>
+              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad">Ошибка<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-fail"/></svg></span></li>
               <li><code>}</code></li>
-              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark"><b aria-hidden="true">✓</b> Тест прошёл</span><span class="standard-mark bad"><b aria-hidden="true">×</b> Тест упал</span></li>
+              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark">Тест прошёл<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-pass"/></svg></span><span class="standard-mark bad">Тест упал<svg class="icon" aria-hidden="true"><use href="../marks.svg#status-fail"/></svg></span></li>
             </ol>
           </div>
           <div class="ticket" aria-hidden="true">
