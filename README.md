@@ -3,8 +3,8 @@
 **SpecGraph makes product intent executable. It gives people and AI agents a shared model of the product they’re building.**
 
 **Setting up an existing product?** Start with [specgraph-adopt](.codex/skills/specgraph-adopt/SKILL.md).
-Install the [native runtime](#native-specgraph-runtime), [sync all project skills](#sync-project-skills)
-and run `specgraph doctor --project .` after migration. Initialization alone leaves skills uninstalled.
+Use [native bootstrap](#native-specgraph-runtime) to initialize the knowledge workspace
+and install project skills. For existing graphs [sync skills](#sync-project-skills).
 
 Start with a simple idea, in your own words. What should change for the people
 who use your product? Why does it matter?
@@ -151,7 +151,8 @@ of the tracked SpecGraph source and a Python environment. It uses a full Git SHA
 # Select a trusted full commit SHA that includes tools/native_runtime.py.
 REVISION="REPLACE_WITH_A_REVIEWED_FULL_COMMIT_SHA"
 RUNTIME="$HOME/specgraph-runtime-$REVISION"
-WORKSPACE="/absolute/knowledge/workspace"
+PRODUCT="$PWD"
+WORKSPACE="$PRODUCT/knowledge"
 installer="$(mktemp)"
 curl -fsSL "https://raw.githubusercontent.com/0al-spec/SpecGraph/$REVISION/tools/native_runtime.py" \
   -o "$installer" &&
@@ -159,7 +160,7 @@ python3 "$installer" install \
   --source https://github.com/0al-spec/SpecGraph.git \
   --revision "$REVISION" --destination "$RUNTIME"
 "$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" \
-  init -- --project-id PRODUCT
+  bootstrap -- --project "$PRODUCT" --project-id PRODUCT_ID
 # Once the workspace contains this spec, preview its task.
 "$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" \
   supervisor -- --target-spec PRODUCT-SPEC-0001 --dry-run
@@ -173,7 +174,15 @@ executor setup and workspace initialization are separate from installation.
 See [proposal 0231](docs/proposals/0231_native_specgraph_runtime.md) for
 supported operations and limitations.
 
-For full adoption, run each command separately. Review drift before applying.
+Bootstrap initializes the workspace and installs four project skills, preserving
+local edits. Exit 0 confirms both steps. Exit 1 indicates a conflict, and
+a permission error returns 2. If skill installation fails after initialization,
+use the reported `retry_skills` arguments in a terminal allowed to write to
+the original product. Keep the product path unchanged. Start a fresh agent session
+from that root to check discovery. The receipt leaves `agent_discovery` at
+`not_checked` since installed files alone cannot establish use.
+
+For existing graphs, run each command separately. Review drift before applying.
 
 ```sh
 PRODUCT="$PWD"
@@ -201,7 +210,7 @@ project and its SpecGraph knowledge workspace may be different directories:
 This installs `.codex/skills/specgraph-project-ontology` in the selected product
 project. The skill guides terminology discovery even when the workspace has no
 ontology package or `ontologyc`; it does not accept terms or publish changes.
-The launcher does not automatically install the skill or change agent settings.
+The standalone `init` operation leaves skills and agent settings untouched.
 
 For an explicitly authored ontology composition, the native runtime can produce
 a readable HC/HCS review pair in the selected project:

@@ -172,6 +172,27 @@ def main() -> None:
     fixture = json.loads(
         (install / "source/docs/evidence/0227_local_workspace_path_reuse.json").read_text()
     )["fixture"]
+    consumer = root / "independent bootstrap"
+    consumer.mkdir()
+    knowledge = consumer / "knowledge"
+    bootstrap = [
+        str(launcher),
+        "--workspace",
+        str(knowledge),
+        "bootstrap",
+        "--",
+        "--project",
+        str(consumer),
+        "--project-id",
+        "consumer",
+    ]
+    for expected in ("installed", "current"):
+        report = json.loads(call(bootstrap))
+        assert report["status"] == "completed" and report["agent_discovery"] == "not_checked"
+        assert len(report["skills"]["skills"]) == 4
+        assert all(skill["status"] == expected for skill in report["skills"]["skills"])
+        assert (consumer / ".codex/skills/specgraph-adopt/SKILL.md").is_file()
+        assert not (knowledge / ".codex").exists()
     overview_observations = []
     for index, project in enumerate((project_a, project_b), 1):
         workspace = project / "knowledge workspace"

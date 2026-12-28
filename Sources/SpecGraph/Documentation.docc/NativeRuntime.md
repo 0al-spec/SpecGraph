@@ -28,7 +28,22 @@ selected, and an existing workspace or Git history is not overwritten by setup.
 
 ## Adopt an existing product
 
-Initialization leaves project skills uninstalled. Follow `specgraph-adopt` to
+For a new workspace, run the installed native launcher from the product root.
+Set WORKSPACE to an empty knowledge directory and replace PRODUCT_ID with the project ID.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" bootstrap -- --project "$PWD" --project-id PRODUCT_ID
+```
+
+Bootstrap initializes the workspace and installs four project skills, preserving
+local edits. Exit 0 confirms both steps. Exit 1 indicates a conflict, and
+a permission error returns 2. If skill installation fails after initialization,
+use the reported `retry_skills` arguments in a terminal allowed to write to
+the original product. Keep the product path unchanged. Start a fresh agent session
+from that root to check discovery. The receipt leaves `agent_discovery` at
+`not_checked` since installed files alone cannot establish use.
+
+The standalone `init` leaves project skills uninstalled. Follow `specgraph-adopt` to
 transfer existing documentation. Set PRODUCT to the product directory and
 WORKSPACE to its knowledge workspace. Run each command separately, inspect
 the preview and preserve local edits before applying changes.

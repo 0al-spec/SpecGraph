@@ -93,6 +93,20 @@ def _write(path, old, data):
         Path(temp).unlink(missing_ok=True)
 
 
+def _install_missing(folder: Path, wanted: dict[str, bytes]) -> None:
+    """Publish a new skill only after every managed file has been verified."""
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent, prefix=".install-") as staging:
+        candidate = Path(staging) / folder.name
+        for key, data in wanted.items():
+            _write(candidate / key, None, data)
+        if _read(candidate, wanted) != wanted:
+            raise ValueError(f"Skill verification failed: {folder}")
+        if folder.exists() or folder.is_symlink():
+            raise ValueError(f"Skill changed during sync: {folder}")
+        candidate.rename(folder)
+
+
 def sync_skills(root: Path, *, name=None, checkout=None, apply=False):
     root = root.expanduser().absolute()
     if root.is_symlink() or (root.exists() and not root.is_dir()):
@@ -119,9 +133,10 @@ def sync_skills(root: Path, *, name=None, checkout=None, apply=False):
             if _read(folder, wanted) != current:
                 raise ValueError(f"Skill changed during sync: {folder}")
             if row["status"] == "missing":
-                folder.mkdir(parents=True)
-            for key in row["changed_files"]:
-                _write(folder / key, current.get(key), wanted[key])
+                _install_missing(folder, wanted)
+            else:
+                for key in row["changed_files"]:
+                    _write(folder / key, current.get(key), wanted[key])
             if _read(folder, wanted) != wanted:
                 raise ValueError(f"Skill verification failed: {folder}")
             row["status"] = "installed" if not current else "updated"

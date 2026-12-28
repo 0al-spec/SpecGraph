@@ -189,12 +189,16 @@ def run(installation: Path, workspace: Path, operation: str, arguments: list[str
     else:
         command = [str(python), "-I", "-m", "specgraph", *arguments]
         cwd = project
-    if operation != "init" and not project.is_dir():
+    if operation not in ("init", "bootstrap") and not project.is_dir():
         raise ValueError("Workspace must be an existing directory")
     environment = os.environ.copy()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
+    if operation == "bootstrap":
+        from product_skill_bootstrap import bootstrap
+
+        return bootstrap(root, project, arguments, environment)
     return subprocess.run(command, cwd=cwd, env=environment, check=False).returncode
 
 
@@ -212,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         "operation",
         choices=(
             "init",
+            "bootstrap",
             "next-move",
             "lint",
             "format",

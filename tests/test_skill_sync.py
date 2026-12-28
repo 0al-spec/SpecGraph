@@ -126,3 +126,23 @@ def test_sync_policy_without_filesystem(exists, matches, digest, status, writabl
     assert decision == status
     assert WRITABLE.is_satisfied_by(decision) is writable
     assert SAFE_SELECTION.is_satisfied_by(Selection(("missing", decision, "current"))) is safe
+
+
+def test_denied_second_file_leaves_new_skill_retryable(tmp_path, capsys, monkeypatch):
+    from specgraph import skill_sync
+
+    args = ["--project", tmp_path, "--apply"]
+    write = skill_sync._write
+
+    def deny_reference(path, old, data):
+        if path.name == "usage.md":
+            assert (path.parent.parent / "SKILL.md").is_file()
+            raise PermissionError("reference blocked")
+        write(path, old, data)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(skill_sync, "_write", deny_reference)
+        assert run(capsys, 2, *args)["error"] == "reference blocked"
+    assert not list((tmp_path / ".codex/skills").iterdir())
+    assert all(row["status"] == "installed" for row in run(capsys, 0, *args)["skills"])
+    assert all(row["status"] == "current" for row in run(capsys, 0, *args[:-1])["skills"])
