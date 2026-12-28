@@ -6,6 +6,7 @@
   --blue: #1645ed;
   --rule: #cdd2d7;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --code: "Fira Code", var(--mono);
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Times New Roman", Times, serif;
   --pad: clamp(22px, 5.7vw, 98px);
@@ -124,7 +125,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 #output:not(:checked) ~ .run .when-output,
 #gap:not(:checked) ~ .run .when-gap { display: none }
 /* Emphasise the fault in the code independently of the label-only assertion. */
-.listing { min-width: 0; font: clamp(15px, 1.28vw, 19px)/1.5 var(--mono); --ok: #82e8cb; --warn: #ffcf73 }
+.listing { min-width: 0; font: clamp(15px, 1.28vw, 19px)/1.5 var(--code); --ok: #82e8cb; --warn: #ffcf73 }
 .listing ol { counter-reset: line }
 .listing li {
   counter-increment: line;
@@ -136,7 +137,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 }
 .listing .block { margin-top: .85em }
 .listing li::before { content: counter(line); color: #95a1b9; text-align: center; font-size: .8em }
-.listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: -.025em }
+.listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: normal }
 .listing code b { font-weight: 400; color: #9ab9ff }
 .listing code i { font-style: normal; color: #b5dcff }
 .listing span { display: flex; text-align: right; align-items: center; margin-left: .45em; gap: .6em; font-size: .76em; color: var(--ok) }
@@ -160,7 +161,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 #output:checked ~ .run .trace li:last-child::before { background: currentColor }
 #gap:checked ~ .run .trace li:nth-child(2)::before { background: transparent; border-style: dotted }
 .trace span { font-size: clamp(10px, .82vw, 12px); letter-spacing: .04em }
-.trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--mono); letter-spacing: -.045em }
+.trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--code); letter-spacing: -.045em }
 .finding { min-height: 7.5em; max-width: 34em }
 .ticket { transform: rotate(4deg); margin-inline: auto; background: var(--paper); color: var(--ink); padding: 6%; width: 89%; max-width: 405px; box-shadow: 0 12px 40px #0003; position: relative }
 .ticket::after { content: ""; position: absolute; bottom: -4px; left: 0; right: 0; height: 5px; background: linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px, linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px }
@@ -182,7 +183,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
 .wiring h3 { font-size: 19px; letter-spacing: -.018em }
 .wiring p { margin: 10px 0 0; max-width: 58ch }
 .wiring a { margin: 14px 0 18px; font-size: 15px; color: var(--copy) }
-.example p code { color: #e1eaff; font: .91em var(--mono); white-space: nowrap }
+.example p code { color: #e1eaff; font: .91em var(--code); white-space: nowrap }
 
 /* Evidence ladder */
 .levels h3 { color: var(--copy); margin: 0 0 22px; font-weight: 400 }
