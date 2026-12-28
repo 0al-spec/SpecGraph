@@ -251,6 +251,7 @@ def test_native_lint_reports_executed_checks_for_each_workspace_file(lint_runtim
         "spec_timestamps",
         "acceptance_shape",
         "acceptance_evidence_shape",
+        "scope_shape",
         "canonical_format",
     ]
     assert report["files"] == [{"path": node_arg, "checks_run": checks, "issues": []}]

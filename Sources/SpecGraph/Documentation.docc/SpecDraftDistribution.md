@@ -58,7 +58,7 @@ remain separate follow-ups.
 
 ## Synchronize project skills
 
-Use a runtime revision that includes `skill sync`. Preview the bundled notes,
+Use a runtime revision that includes `skill sync`. Preview the bundled adoption (`specgraph-adopt`), notes,
 project ontology and criterion evidence skills in an existing project.
 
 ```sh
@@ -108,3 +108,14 @@ present in the PR is not evidence of an executed installation check.
 The five draft obligations are SD-DIST-CLI, SD-DIST-RESOURCES, SD-DIST-DATA,
 SD-DIST-SKILL and SD-DIST-COMPAT. Source capture and supervisor intake preserve
 their origin. No model refinement or canonical publication is claimed.
+
+## Check project setup
+
+Run `specgraph doctor --project .` after transferring existing documents.
+Add `--workspace /absolute/knowledge/workspace` for a separate knowledge root.
+Doctor reads project skills, configuration and node YAML under `specs/nodes/`.
+Exit 0 means these checks passed. Exit 1 identifies gaps including missing
+skills or an empty graph. Exit 2 reports invocation or unsafe path errors.
+For Scope use string lists at `specification.scope.in` and
+`specification.scope.out`. Check graph health with Supervisor and inspect
+the rendered scope in SpecSpace separately.

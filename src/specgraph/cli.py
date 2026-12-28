@@ -17,6 +17,15 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("notes", add_help=False, help="Read or update an explicit sketch")
     commands.add_parser("preview", add_help=False, help="Serve a read-only loopback preview")
     commands.add_parser("ontology-viewer", add_help=False, help="Resolve and project an ontology")
+    doctor = commands.add_parser(
+        "doctor",
+        allow_abbrev=False,
+        help="Check project skills, workspace config and node YAML without writing",
+    )
+    doctor.add_argument(
+        "--project", type=Path, default=Path.cwd(), help="Product root (default current directory)"
+    )
+    doctor.add_argument("--workspace", type=Path, help="Knowledge workspace (default product root)")
     skills = commands.add_parser("skill", help="Install or synchronize SpecGraph skills")
     operations = skills.add_subparsers(dest="operation", required=True)
     sync = operations.add_parser("sync", allow_abbrev=False, help="Report drift without writing")
@@ -49,6 +58,12 @@ def main(argv: list[str] | None = None) -> int:
     if remaining:
         parser.error(f"unrecognized arguments: {' '.join(remaining)}")
     try:
+        if args.command == "doctor":
+            from .doctor import diagnose
+
+            report = diagnose(args.project, args.workspace or args.project)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return int(report["status"] != "passed")
         if args.operation == "sync":
             if (args.skills_dir is None) != (args.contributors_from is None):
                 raise ValueError("Use --project alone or --skills-dir with --contributors-from")

@@ -26,7 +26,24 @@ other operations run in the selected product workspace. Project-owned Git,
 notes, specs and runs are not installed data. Each workspace must be explicitly
 selected, and an existing workspace or Git history is not overwritten by setup.
 
-Install the version-matched ontology skill into the product project explicitly:
+## Adopt an existing product
+
+Initialization leaves project skills uninstalled. Follow `specgraph-adopt` to
+transfer existing documentation. Set PRODUCT to the product directory and
+WORKSPACE to its knowledge workspace. Run each command separately, inspect
+the preview and preserve local edits before applying changes.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT"
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT" --apply
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- doctor --project "$PRODUCT" --workspace "$WORKSPACE"
+```
+
+Run doctor again after adding nodes. It reads project skills, config and YAML.
+Exit 1 flags gaps including an empty graph. A passing report still needs
+Supervisor graph checks and visual confirmation of Scope in SpecSpace.
+
+For a single ontology skill, use the version-matched installer explicitly.
 
 ```sh
 <new-runtime-directory>/specgraph-runtime --workspace /absolute/knowledge/workspace \
