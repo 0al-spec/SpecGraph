@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>От замысла к результату — принципы SpecGraph</title>
+  <meta name="description" content="Пять принципов, которые помогают сохранить замысел от первого разговора до работающего продукта. На примере покажем, как верный результат скрывает ошибку.">
+  <link rel="canonical" href="https://specgraph.tech/principles/ru/">
+  <link rel="alternate" hreflang="en" href="https://specgraph.tech/principles/">
+  <link rel="alternate" hreflang="ru" href="https://specgraph.tech/principles/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://specgraph.tech/principles/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="От замысла к результату — принципы SpecGraph">
+  <meta property="og:description" content="Пять принципов, которые помогают сохранить замысел от первого разговора до работающего продукта. На примере покажем, как верный результат скрывает ошибку.">
+  <meta property="og:url" content="https://specgraph.tech/principles/ru/">
+  <link rel="stylesheet" href="../principles.css">
+</head>
+<body id="top">
+<a class="skip" href="#content">К содержанию</a>
+<header class="page-head">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="../marks.svg#brand"/></svg>SpecGraph</a>
+    <nav aria-label="Разделы страницы">
+      <a href="#principles">Принципы</a>
+      <a href="#example">Пример</a>
+      <a href="#evidence">Проверка</a>
+    </nav>
+    <div class="utilities">
+      <div class="languages" role="group" aria-label="Язык"><a lang="en" hreflang="en" href="../">EN</a><span aria-hidden="true">/</span><span aria-current="page">RU</span></div>
+      <a class="launch" href="https://specgraph.space">Открыть SpecSpace <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="content">
+  <div class="wrap intro">
+    <div class="hero-copy">
+      <p class="eyebrow">Исполняемый замысел</p>
+      <h1>От замысла<br>к <em>результату.</em></h1>
+      <p class="lead">Все тесты прошли. Получил ли человек то, что просил? SpecGraph связывает исходный замысел с кодом, проверками и поведением продукта после выпуска.</p>
+      <div class="actions">
+        <a class="primary" href="#example">Разобрать пример <svg class="icon" aria-hidden="true"><use href="../marks.svg#down"/></svg></a>
+        <a class="underlined" href="#principles">Читать принципы</a>
+      </div>
+    </div>
+    <figure class="drawing">
+      <img src="../layers.svg" width="704" height="666" alt="От исходного замысла через модель предметной области и код к наблюдаемому результату." fetchpriority="high">
+      <ol class="layers" aria-hidden="true">
+        <li>Замысел</li>
+        <li>Модель</li>
+        <li>Код</li>
+        <li>Результат</li>
+      </ol>
+    </figure>
+  </div>
+
+  <section id="principles" class="wrap split">
+    <div class="section-copy">
+      <p class="index">01 / Принципы</p>
+      <h2>Как исполнить <em>замысел?</em></h2>
+      <p>Чтобы воплотить замысел в программе, нужно понять, кто действует, что должно измениться и как мы узнаем, что это произошло.</p>
+    </div>
+    <ol class="principles">
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="../marks.svg#source"/></svg>
+        <div>
+          <h3>Сохраняйте слова автора.</h3>
+          <p>Запишите исходную просьбу вместе с контекстом и оговорками. Если две трактовки ведут к разному поведению, покажите разницу автору и уточните его выбор.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="../marks.svg#model"/></svg>
+        <div>
+          <h3>Опишите изменение.</h3>
+          <p>Исполняемая онтология задаёт, кто, над чем и при каких условиях может совершить действие. Сравните состояние до и после действия. Проверьте и то, что должно остаться неизменным.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="../marks.svg#derive"/></svg>
+        <div>
+          <h3>Задайте правило один раз.</h3>
+          <p>Человек определяет цель. ИИ-агент помогает описать модель и пишет предметную логику. Из общей спецификации генерируйте связи с кодом, тестами и сбором наблюдений во время работы приложения.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="../marks.svg#trace"/></svg>
+        <div>
+          <h3>Проверяйте каждый переход.</h3>
+          <p>Сверяйте каждый шаг и с предыдущим, и с исходной просьбой. Найдите случай, когда все формальные проверки пройдут, а замысел окажется нарушен.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="../marks.svg#effect"/></svg>
+        <div>
+          <h3>Проверьте результат у пользователя.</h3>
+          <p>После выпуска выясните, какая версия запустилась, кто увидел изменение и получил ли нужный результат. Зафиксируйте расхождения в спецификации.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="example" class="example">
+    <div class="wrap">
+      <p class="index">02 / Пример</p>
+      <div class="demo-intro">
+        <h2>Три вызова. <em>Одна этикетка.</em></h2>
+        <p>Для приоритетного заказа модуль печати должен получить тариф express. Шаблон может вывести EXPRESS, даже если ему передали standard. Сравните три записанных вызова.</p>
+      </div>
+      <fieldset class="demo">
+        <legend class="visually-hidden">Выберите записанный вызов</legend>
+        <input class="visually-hidden" type="radio" id="correct" name="call">
+        <label for="correct">Всё верно</label>
+        <input class="visually-hidden" type="radio" id="masked" name="call" checked>
+        <label for="masked">Подмена</label>
+        <input class="visually-hidden" type="radio" id="gap" name="call">
+        <label for="gap">Нет данных</label>
+        <div class="run">
+          <div class="report" aria-live="polite" aria-atomic="true">
+            <ol class="trace">
+              <li><span>Выбран тариф</span><strong>express</strong></li>
+              <li>
+                <span>На входе печати</span>
+                <strong class="when-correct">express</strong>
+                <strong class="when-masked">standard</strong>
+                <strong class="when-gap">Неизвестно</strong>
+              </li>
+              <li><span>На этикетке</span><strong>EXPRESS</strong></li>
+            </ol>
+            <div class="finding when-correct">
+              <h3>Совпадение</h3>
+              <p>Модуль печати получил выбранный тариф. Надпись на этикетке ему соответствует.</p>
+            </div>
+            <div class="finding when-masked">
+              <h3>Расхождение</h3>
+              <p>Модуль печати получил standard. Шаблон скрыл подмену. Тест, который проверяет только надпись, прошёл бы.</p>
+            </div>
+            <div class="finding when-gap">
+              <h3>Пробел в данных</h3>
+              <p>В журнале нет записи о входном значении. По одной этикетке нельзя установить, какой тариф получил модуль печати.</p>
+            </div>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div><span>Приоритетный заказ</span><svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></div>
+            <strong>EXPRESS</strong>
+            <div class="barcode"></div>
+            <div><span>Этикетка</span><span>SG—01</span></div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="notes">
+        <p>Dispatch · Локальный пример SpecLink на Swift. Проверяем вызов программы. Фактическую отправку посылки он не подтверждает.</p>
+        <a href="https://github.com/0al-spec/SpecLink/tree/a05e8045c83f571aad4fef839c50ac6c69073ccc/Examples/Dispatch">Открыть пример <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="evidence" class="wrap split">
+    <div class="section-copy">
+      <p class="index">03 / Проверка</p>
+      <h2>Что мы можем <em>подтвердить?</em></h2>
+      <p>Проследите путь требования от договорённости до выпуска и работы у пользователя. Для каждого вывода нужны свои подтверждения. Пробелы подсказывают, что проверить дальше.</p>
+      <a class="underlined" href="https://github.com/0al-spec/FeaturePassport/blob/d41deca2cd548d21a8599fd6532dac493697b10e/docs/proposals/0001_feature_runtime_evidence_layer.md">Читать предложение <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+    </div>
+    <div class="levels">
+      <h3 class="mono">FeaturePassport · Предлагаемые уровни проверки</h3>
+      <details>
+        <summary><span class="mono">L0</span><strong>Критерий</strong><span>О чём договорились?</span></summary>
+        <p>Источник, редакция и критерий приёмки определяют, что считать успехом.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L1</span><strong>Реализация</strong><span>Где внесено изменение?</span></summary>
+        <p>Ссылка связывает критерий с конкретным изменением кода. Отдельный отчёт показывает, какие тесты запускали и что они проверили.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L2</span><strong>Сборка</strong><span>В какую сборку вошёл код?</span></summary>
+        <p>Подтверждение сборки связывает конкретный артефакт с ревизией исходников и сгенерированным кодом.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L3</span><strong>Выпуск</strong><span>Куда доставили сборку?</span></summary>
+        <p>Журнал выпуска указывает, какую сборку развернули в рабочей среде и когда. При откате ожидаемая версия меняется.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L4</span><strong>Запуск</strong><span>Какая версия запустилась?</span></summary>
+        <p>Приложение сообщает версию сборки в рабочей среде. Запуск на тестовом стенде говорит только об этом стенде.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L5</span><strong>Показ</strong><span>Кто увидел функцию?</span></summary>
+        <p>При постепенной раскатке функция доступна лишь части аудитории. Факт показа фиксируется там, где пользователь видит функцию.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L6</span><strong>Исполнение</strong><span>Выполнилась ли операция?</span></summary>
+        <p>Связанные события показывают путь одной операции. Решение и значение, полученное исполнителем, могут различаться.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L7</span><strong>Эффект</strong><span>Что изменилось?</span></summary>
+        <p>Сравните сохранённое состояние до и после операции или получите подтверждение от принимающей системы. Проверьте также нежелательные изменения.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L8</span><strong>Результат</strong><span>Получил ли человек то, что просил?</span></summary>
+        <p>Сопоставьте наблюдаемый результат с исходным критерием. Укажите, к какой аудитории и какому периоду относится вывод.</p>
+      </details>
+    </div>
+  </section>
+  <section class="closing">
+    <div class="wrap">
+      <h2>Начните с одного <em>требования.</em></h2>
+      <p>Опишите, что человек сможет сделать. Затем решите, что нужно увидеть, чтобы убедиться в успехе.</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/0al-spec/SpecGraph">Проект на GitHub <svg class="icon" aria-hidden="true"><use href="../marks.svg#external"/></svg></a>
+        <a class="underlined" href="/#contact">Обсудить пилот</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap bar">
+  <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="../marks.svg#brand"/></svg>SpecGraph</a>
+  <a href="#top">К началу <svg class="icon" aria-hidden="true"><use href="../marks.svg#down"/></svg></a>
+</footer>
+</body>
+</html>

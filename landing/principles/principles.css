@@ -1,0 +1,250 @@
+/* Static, self-contained edition for /principles/ and /principles/ru/. */
+:root {
+  --paper: #f8f9f7;
+  --ink: #111419;
+  --copy: #505660;
+  --blue: #1645ed;
+  --rule: #cdd2d7;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: "Times New Roman", Times, serif;
+  --pad: clamp(22px, 5.7vw, 98px);
+  --space: clamp(72px, 8vw, 126px);
+}
+* { box-sizing: border-box }
+body, figure, h1, h2, h3, p, ol, fieldset, legend { margin: 0; padding: 0 }
+html { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-text-size-adjust: 100% }
+body { -webkit-font-smoothing: antialiased }
+ol { list-style: none }
+a { color: inherit; text-decoration: none }
+a:hover { color: var(--blue) }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
+::selection { background: #cadbff; color: #11224b }
+.wrap { width: min(calc(100% - var(--pad) * 2), 1360px); margin-inline: auto }
+.visually-hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+.skip:focus { display: block; padding: 15px var(--pad) }
+.icon { display: inline-block; width: 1.22em; height: 1.22em; fill: none; stroke: currentColor; stroke-width: 1.55; vertical-align: middle; flex-shrink: 0 }
+.bar, .brand, .launch, .languages, .utilities, .actions, .primary, .underlined, nav, .notes, .notes a, footer a { display: flex; align-items: center }
+.bar { min-height: 86px; justify-content: space-between; gap: 18px; font-size: 14px; font-weight: 500 }
+.page-head { border-bottom: 1px solid var(--rule) }
+.brand { gap: 10px; font-weight: 600; font-size: 24px; letter-spacing: -.055em }
+.brand .icon { width: 33px; height: 31px }
+nav { gap: clamp(24px, 3.2vw, 52px); margin-left: 6% }
+nav a { padding-block: 13px }
+.utilities { gap: clamp(20px, 2.5vw, 38px) }
+.languages { font: 12px var(--mono); gap: 7px }
+.languages a { color: var(--copy); padding-block: 15px }
+.languages [aria-hidden] { color: #989eab }
+.languages [aria-current], .languages a:hover { color: var(--blue); font-weight: 600 }
+.launch, .primary { gap: 20px; justify-content: center; padding: 0 18px; min-height: 44px; border: 1px solid; transition: background-color .18s, color .18s }
+.launch:hover { color: var(--paper); background: var(--ink); border-color: var(--ink) }
+.primary { background: var(--blue); border-color: var(--blue); color: white; padding: 0 23px; min-height: 54px; gap: 28px }
+.primary:hover { color: white; border-color: var(--ink); background: var(--ink) }
+.primary:focus-visible { outline-color: var(--ink) }
+.underlined { gap: 10px; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #9ba0a9; padding-block: 12px; width: fit-content }
+.underlined:hover { text-decoration-color: currentColor }
+.actions { flex-wrap: wrap; gap: 12px 30px; font-size: 15px; font-weight: 500 }
+.mono, .index, .eyebrow, .layers, .ticket div, .trace span { font: 12px/1.4 var(--mono); letter-spacing: .075em; text-transform: uppercase }
+.index, .eyebrow { color: var(--blue); font-weight: 500; letter-spacing: .105em }
+.eyebrow { display: flex; align-items: center; gap: 12px }
+.eyebrow::before { content: ""; width: 32px; height: 2px; background: currentColor }
+h1, h2, h3 { font-weight: 500; text-wrap: balance }
+h1, h2 { letter-spacing: -.058em; line-height: 1.01 }
+h1 { font-size: min(7.85vw, 121px); margin: .32em 0 .3em -.047em }
+html:lang(ru) h1 { font-size: min(7.05vw, 108px) }
+h2 { font-size: clamp(50px, 4.7vw, 72px); margin: .48em 0 .42em -.045em }
+h3 { font-size: clamp(24px, 1.97vw, 30px); letter-spacing: -.038em; line-height: 1.15 }
+em { color: var(--blue); font: italic 1.095em/.91 var(--serif); letter-spacing: -.048em }
+p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: pretty }
+.intro {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  padding-block: clamp(45px, 4.1vw, 68px) clamp(59px, 5.3vw, 88px);
+  min-height: min(79vh, 820px);
+}
+.hero-copy { padding-block: 24px; position: relative; z-index: 1 }
+.lead { font-size: clamp(18px, 1.49vw, 22px); max-width: min(42ch, 91%); margin-bottom: 2em }
+.drawing { position: relative; isolation: isolate; margin: 0 -2.8% 0 -1.7% }
+.drawing::before {
+  content: ""; position: absolute; z-index: -1; inset: -3% 0 -3% -5%;
+  background: radial-gradient(circle at center, #c8cdd6 .85px, transparent 1px) center/17px 17px;
+  mask-image: radial-gradient(ellipse, black 40%, transparent 74%);
+}
+.drawing img { width: 100%; height: auto; display: block }
+.layers { position: absolute; inset: 6.85% 0 19.3% 82%; display: grid; grid-template-rows: repeat(4,1fr); align-items: center; font-size: clamp(10px, .86vw, 13px); letter-spacing: .065em }
+.layers li { width: fit-content; background: var(--paper); padding: .2em 0 }
+.layers li:first-child, .layers li:last-child { color: var(--blue) }
+.split { display: grid; grid-template-columns: 40% 55%; justify-content: space-between; align-items: start; padding-block: var(--space) }
+#principles { border-top: 1px solid var(--rule) }
+.section-copy { max-width: 30em }
+.section-copy p:not(.index) { max-width: 36ch; font-size: clamp(17px, 1.27vw, 20px) }
+.section-copy a { margin-top: 1.2em; font-size: 15px }
+.principles li { border-top: 1px solid var(--rule); padding: 32px 0; display: grid; grid-template-columns: 56px 1fr; gap: clamp(22px, 2.5vw, 42px) }
+.principles li:first-child { padding-top: 0; border-top: 0 }
+.principles li:last-child { padding-bottom: 0 }
+.principles .icon { width: 53px; height: 53px; color: var(--blue) }
+.principles p, .finding p, details p { font-size: clamp(16px, 1.2vw, 18px); max-width: 59ch; margin-top: .7em }
+@media (min-width: 901px) and (min-height: 570px) {
+  .section-copy { position: sticky; top: 54px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+}
+
+
+/* The three states correspond to saved Dispatch observations. */
+.example { padding-block: var(--space); background: #101521; color: #f8f9ff; --rule: #3c4251; --copy: #c4c9d5 }
+.example .index, .example em { color: #90b0ff }
+.demo-intro { display: grid; grid-template-columns: 46% 46%; align-items: end; justify-content: space-between; margin: 2rem 0 3.7rem }
+.demo-intro h2 { margin-block: 0 }
+.demo-intro h2 em { display: block }
+.demo-intro p { font-size: clamp(17px, 1.45vw, 21px); max-width: 45ch }
+.demo { border: 0; min-width: 0; display: grid; grid-template-columns: repeat(3,max-content) 1fr; --signal: #82e8cb }
+.demo label { min-height: 46px; font-size: 15px; font-weight: 500; color: var(--copy); padding: 12px 21px; cursor: pointer; border: 1px solid #626b80; text-align: center; margin-right: -1px }
+.demo label:hover { color: white; background: #282f40 }
+.demo input:checked + label { background: #f8f9ff; color: var(--ink); border-color: #f8f9ff; position: relative }
+.demo input:focus-visible + label { outline: 3px solid #96b9ff; outline-offset: 5px; z-index: 1 }
+.run { grid-column: 1/-1; display: grid; grid-template-columns: 56% 36%; align-items: center; justify-content: space-between; border-block: 1px solid var(--rule); padding: 64px 0; margin-top: 36px }
+#masked:checked ~ .run { --signal: #ff9b7f }
+#gap:checked ~ .run { --signal: #ffcf73 }
+#correct:not(:checked) ~ .run .when-correct,
+#masked:not(:checked) ~ .run .when-masked,
+#gap:not(:checked) ~ .run .when-gap { display: none }
+.trace { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 44px }
+.trace li { position: relative; display: flex; flex-direction: column; padding-top: 31px; align-items: flex-start; gap: 7px }
+.trace li:nth-child(2), .finding h3 { color: var(--signal) }
+.trace li::before { content: ""; border: 2px solid currentColor; position: absolute; top: 0; width: 11px; height: 11px; border-radius: 50% }
+.trace li:not(:last-child)::after { content: ""; width: calc(100% - 15px); height: 1px; background: #717b90; position: absolute; left: 20px; top: 7px }
+.trace li:nth-child(2)::before { background: currentColor }
+#gap:checked ~ .run .trace li:nth-child(2)::before { background: transparent; border-style: dotted }
+.trace span { font-size: clamp(10px, .82vw, 12px); letter-spacing: .04em }
+.trace strong { font: 400 clamp(19px, 1.78vw, 28px) var(--mono); letter-spacing: -.045em }
+.finding { min-height: 8em; max-width: 34em }
+.ticket { transform: rotate(4deg); margin-inline: auto; background: var(--paper); color: var(--ink); padding: 6%; width: 89%; max-width: 405px; box-shadow: 0 12px 40px #0003; position: relative }
+.ticket::after { content: ""; position: absolute; bottom: -4px; left: 0; right: 0; height: 5px; background: linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px, linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/10px 5px }
+.ticket div { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: clamp(10px, .92vw, 13px) }
+.ticket .icon { width: 24px; height: 24px; stroke-width: 2.4 }
+.ticket strong { padding-block: .1em; margin: .15em 0 .25em; line-height: 1.12; font-size: min(5vw, 76px); font-weight: 700; display: block; border-block: 2px solid; text-align: center; letter-spacing: -.065em }
+.ticket .barcode { height: clamp(41px, 4.6vw, 70px); background: repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px,currentColor 5px 6px,transparent 6px 8px,currentColor 8px 12px,transparent 12px 15px,currentColor 15px 17px,transparent 17px 19px,currentColor 19px 20px,transparent 20px 24px,currentColor 24px 26px,transparent 26px 27px,currentColor 27px 32px,transparent 32px 34px); margin-bottom: 9px }
+.notes { justify-content: space-between; gap: 18px; align-items: baseline; margin-top: 26px; font-size: 14px }
+.notes a { gap: .6em; flex-shrink: 0 }
+.notes a:hover { color: #90b0ff }
+
+/* Evidence ladder */
+.levels h3 { color: var(--copy); margin: 0 0 22px; font-weight: 400 }
+details { border-top: 1px solid var(--rule); --indent: 48px }
+details:last-child { border-bottom: 1px solid var(--rule) }
+summary { min-height: 70px; cursor: pointer; list-style: none; display: grid; grid-template-columns: var(--indent) 32% 1fr 20px; align-items: center; padding: 18px 0 }
+summary::-webkit-details-marker { display: none }
+summary strong { font-size: clamp(17px, 1.33vw, 20px); line-height: 1.25; padding-right: 12px; font-weight: 500; letter-spacing: -.025em }
+summary span:nth-child(3) { font-size: 15px; line-height: 1.35; padding-right: .8em; color: var(--copy) }
+summary::after { content: ""; justify-self: end; width: 15px; height: 15px; background: linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) center/1.5px 100% no-repeat }
+details[open] summary::after { background-size: 100% 1.5px, 0 0 }
+summary .mono, summary:hover, details[open] summary { color: var(--blue) }
+details p { margin: 0 24px 23px var(--indent); max-width: 54ch }
+.closing { background: #e8eeff; text-align: center; padding-block: var(--space) }
+.closing h2 { margin: 0 0 .4em }
+.closing p { font-size: clamp(18px, 1.42vw, 22px); margin-inline: auto; max-width: 49ch }
+.closing .actions { justify-content: center; margin-top: 34px }
+footer.bar { min-height: 110px }
+footer a { gap: 10px }
+footer .icon:last-child { transform: rotate(180deg) }
+footer .brand .icon { transform: none }
+
+@media (max-width: 1100px) {
+  :root { --pad: 4vw }
+  .actions { gap: 8px 20px; font-size: 14px }
+  .primary { padding-inline: 17px; gap: 17px }
+  .lead { max-width: 95% }
+  .intro { min-height: 0 }
+  .split { grid-template-columns: 39% 56% }
+  .bar { min-height: 74px }
+  .launch { padding-inline: 12px; gap: 11px }
+  nav { gap: 22px; margin-left: 0 }
+  .run { grid-template-columns: 59% 38% }
+  .trace strong { font-size: 20px }
+  .trace span { letter-spacing: 0 }
+}
+@media (max-width: 900px) {
+  .bar nav { display: none }
+  .split { grid-template-columns: minmax(0,1fr); gap: 42px }
+  .section-copy { max-width: none }
+  .section-copy p:not(.index) { max-width: 56ch }
+  .intro { grid-template-columns: 48% 52% }
+  .hero-copy { padding-block: 0 }
+  .primary { min-height: 48px }
+  .lead { font-size: 17px; margin-bottom: 24px }
+  .layers { font-size: 9px; letter-spacing: 0 }
+  .actions { gap: 8px 14px }
+  .demo-intro { grid-template-columns: 44% 51%; margin-bottom: 2.4rem }
+  .demo-intro h2 { font-size: 5.5vw }
+  .trace strong { font-size: 17px }
+  .run { padding-block: 44px }
+  .trace { margin-bottom: 28px }
+  .ticket { width: 96% }
+  .notes { font-size: 13px }
+}
+@media (max-width: 760px) {
+  :root { --pad: clamp(20px, 6vw, 42px); --space: 60px }
+  .bar { min-height: 68px; font-size: 13px }
+  .brand { font-size: 21px; gap: 8px }
+  .brand .icon { width: 28px; height: 28px }
+  .intro { display: flex; flex-direction: column; padding-block: 56px 36px; gap: 25px }
+  .hero-copy { width: 100% }
+  h1 { font-size: min(14.8vw, 94px); margin-block: .38em }
+  html:lang(ru) h1 { font-size: min(14.3vw, 92px) }
+  h2, .demo-intro h2 { font-size: clamp(41px, 9.8vw, 58px) }
+  .lead { font-size: 18px; max-width: 33em }
+  .actions { gap: 8px 18px }
+  .drawing { width: min(100%, 475px); margin: 0 auto }
+  .layers { font-size: clamp(9px, 2.5vw, 11px) }
+  .run, .demo-intro { display: flex; flex-direction: column; align-items: stretch; gap: 24px }
+  .run { padding-block: 32px 42px; gap: 38px; margin-top: 24px }
+  .demo { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .demo label { font-size: 14px; padding-inline: 3px; display: grid; align-items: center }
+  .trace { gap: 8px; grid-template-columns: 30% 37% 1fr }
+  .trace li { padding-top: 26px }
+  .trace strong { font-size: clamp(16px, 4.5vw, 21px) }
+  .trace span { font-size: clamp(10px, 2.6vw, 12px); flex: 1 }
+  .ticket { width: min(80%, 310px); padding: min(5%, 19px) }
+  .ticket strong { font-size: min(13vw, 54px) }
+  .finding { min-height: 7.5em }
+  .notes { flex-wrap: wrap }
+  .notes a { min-height: 42px }
+  .principles li { grid-template-columns: 40px 1fr; gap: 17px; padding-block: 26px }
+  .principles .icon { width: 40px; height: 40px }
+  .mono, .eyebrow, .index { font-size: 11px }
+  details { --indent: 36px }
+  summary { grid-template-columns: var(--indent) 1fr 20px; row-gap: 3px }
+  summary span:nth-child(3) { grid-column: 2 }
+  summary::after { grid-row: 1 / 3; grid-column: 3 }
+  .closing h2 em { display: block }
+}
+@media (max-width: 540px) {
+  .launch { display: none }
+  .languages { gap: 12px }
+  .languages a { padding-inline: 6px }
+  .intro { padding-top: 46px }
+  .lead { font-size: 17px }
+  .primary { padding-inline: 15px; gap: 12px }
+  .actions { gap: 8px 16px }
+  .trace strong { font-size: 16px }
+  .levels h3 { letter-spacing: .04em }
+}
+@media (max-width: 380px) {
+  .primary { padding-inline: 12px; gap: 8px }
+  .actions, .demo label { font-size: 13px }
+  .actions { gap: 7px 11px }
+  .trace strong { font-size: 14px }
+  .principles li { gap: 12px; grid-template-columns: 32px 1fr }
+  .principles .icon { width: 32px; height: 32px }
+  h3 { font-size: 22px }
+  .layers { font-size: 9px }
+  html:lang(ru) .demo-intro h2 { font-size: clamp(36px, 12vw, 41px) }
+}
+@media (forced-colors: active) {
+  .demo input:checked + label { outline: 2px solid; text-decoration: underline }
+  summary::after { content: "+" }
+  details[open] summary::after { content: "−" }
+}
