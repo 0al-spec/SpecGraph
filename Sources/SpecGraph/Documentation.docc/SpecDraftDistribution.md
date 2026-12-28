@@ -56,6 +56,34 @@ dependencies and the pinned SpycificationCore Git commit; this is not a fully
 offline bundle. Full supervisor packaging, Docker and native Windows support
 remain separate follow-ups.
 
+## Synchronize project skills
+
+Use a runtime revision that includes `skill sync`. Preview the bundled notes,
+project ontology and criterion evidence skills in an existing project.
+
+```sh
+specgraph skill sync --project .
+specgraph skill sync --project . --apply
+specgraph skill sync --project .
+```
+
+The first command is read-only. Add `--name specgraph-project-ontology` to
+limit the selection. The native launcher forwards the same arguments through
+`draft -- skill sync --project /absolute/product/project`. No network is needed.
+
+The JSON report lists the managed files that differ. Exit 0 means current or
+successfully applied. Exit 1 means pending changes or a blocked selection.
+Exit 2 reports invalid options, unsafe paths or an I/O failure.
+
+Only missing directories and recognized older file sets are eligible for
+installation or update. A modified or incomplete skill blocks the entire
+selection before writes. Preserve local work separately before resolving it.
+Extra files are ignored. Use a single writer. Replacement is atomic per updated
+file, with no batch rollback on I/O failure. Rerun the preview after any failure.
+
+Contributor skills have a separate explicit source and destination. See
+`.codex/skills/README.md` in the matching checkout for personal installations.
+
 ## Distribution verification
 
 Source tests characterize the preserved façades, but only an installed wheel
