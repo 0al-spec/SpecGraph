@@ -55,6 +55,20 @@ def rewrite(root: Path, page: Path, pattern: re.Pattern) -> None:
     page.write_text(pattern.sub(replace, page.read_text(encoding="utf-8")), encoding="utf-8")
 
 
+def inline_layers(root: Path, page: Path) -> None:
+    # WebKit can render a fragment-selected SVG image as a still. Keep the
+    # original img for source previews and animate in the page when built.
+    html = page.read_text(encoding="utf-8")
+    if "data-inline-layers" not in html:
+        return
+    image = re.search(r'<img data-inline-layers [^>]*alt="([^"]+)"[^>]*>', html)
+    if not image or html.count("data-inline-layers") != 1:
+        raise ValueError(f"Expected a single labelled layers image in {page}")
+    svg = (root / "principles/layers.svg").read_text(encoding="utf-8")
+    labelled = svg.replace("<svg ", f'<svg role="img" aria-label="{image[1]}" ', 1)
+    page.write_text(html.replace(image[0], labelled), encoding="utf-8")
+
+
 def build(repo: Path, output: Path) -> None:
     source = repo / "landing"
     if output.resolve().is_relative_to(source.resolve()):
@@ -76,6 +90,7 @@ def build(repo: Path, output: Path) -> None:
         rewrite(output, sheet, CSS_URL)
     for page in output.rglob("*.html"):
         rewrite(output, page, HTML_URL)
+        inline_layers(output, page)
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ p { color: var(--copy); line-height: 1.53; letter-spacing: -.013em; text-wrap: p
   background: radial-gradient(circle at center, #c8cdd6 .85px, transparent 1px) center/17px 17px;
   mask-image: radial-gradient(ellipse, black 40%, transparent 74%);
 }
-.drawing img { width: 100%; height: auto; display: block }
+.drawing img, .drawing > svg { width: 100%; height: auto; display: block }
 .layers { position: absolute; inset: 2.70% 0 8.41% 82%; display: grid; grid-template-rows: repeat(4,1fr); align-items: center; font-size: clamp(10px, .86vw, 13px); letter-spacing: .065em }
 .layers li { width: fit-content; background: var(--paper); padding: .2em 0 }
 .layers li:first-child, .layers li:last-child { color: var(--blue) }
@@ -323,7 +323,37 @@ footer .brand .icon { transform: none }
   details[open] summary::after { content: "−" }
 }
 
-/* Select motion in the host page, even if an SVG ignores the OS preference. */
+/* Each pass resolves to the original drawing. No motion is the default. */
 @media (prefers-reduced-motion: no-preference) {
-  .drawing img { content: url("./layers.svg#play") }
+  .drawing > svg .mesh { animation: form 1.1s ease-out backwards }
+  .drawing > svg .rail { animation: descend .65s ease-in-out var(--at) both }
+  .drawing > svg .fork { animation: trace .5s ease-in-out var(--at) backwards }
+  .drawing > svg .node { animation: settle .42s ease-out var(--at) backwards }
+  .drawing > svg .line { animation: write .48s ease-out var(--at) backwards }
+  .drawing > svg .ring { animation: resonate .58s ease-out var(--at) backwards }
+}
+@keyframes form {
+  from { opacity: .18; transform: translateY(13px) scaleY(.83) }
+  to { opacity: 1; transform: none }
+}
+@keyframes descend {
+  from { stroke-dashoffset: 149; opacity: 0 }
+  40%, 65% { opacity: .9 }
+  to { stroke-dashoffset: -149; opacity: 0 }
+}
+@keyframes trace {
+  from { stroke-dasharray: 180; stroke-dashoffset: 180 }
+  to { stroke-dasharray: 180; stroke-dashoffset: 0 }
+}
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-9px) }
+  to { opacity: 1; transform: none }
+}
+@keyframes write {
+  from { opacity: 0; transform: translate(-24px, 7.27px) }
+  to { opacity: 1; transform: none }
+}
+@keyframes resonate {
+  from { opacity: .16 }
+  35% { opacity: 1; stroke-opacity: 1; stroke-width: 3px }
 }
