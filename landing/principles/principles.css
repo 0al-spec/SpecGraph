@@ -323,9 +323,7 @@ footer .brand .icon { transform: none }
   details[open] summary::after { content: "−" }
 }
 
-/* Keep the fallback in the page, since embedded SVG media preferences vary. */
-.drawing img.drawing-motion { display: none }
+/* Select motion in the host page, even if an SVG ignores the OS preference. */
 @media (prefers-reduced-motion: no-preference) {
-  .drawing img.drawing-still { display: none }
-  .drawing img.drawing-motion { display: block }
+  .drawing img { content: url("./layers.svg#play") }
 }

@@ -66,24 +66,28 @@ def test_principles_illustration_keeps_the_four_layers_separate():
         assert sum(group.get("id") == layer for group in groups) == 1
 
 
-def test_principles_motion_preserves_static_fallback():
-    artwork = ElementTree.parse(PRINCIPLES / "layers-motion.svg")
-    root = artwork.getroot()
+def test_principles_motion_finishes_on_the_static_illustration():
+    root = ElementTree.parse(PRINCIPLES / "layers.svg").getroot()
     svg = "{http://www.w3.org/2000/svg}"
     style = root.find(f"{svg}style").text
-    assert root.get("viewBox") == "0 0 704 666"
-    assert ".journey, .arrival { opacity: 0; }" in style
     assert "@media (prefers-reduced-motion: no-preference)" in style
-    assert "animation: journey 12s" in style and "animation: arrival 12s" in style
-    assert root.find(f"{svg}circle[@class='journey']") is not None
-    assert root.find(f".//{svg}ellipse[@class='arrival']") is not None
+    assert root.get("id") == "play"
+    assert style.count("#play:target") == style.count("animation:")
     css = (PRINCIPLES / "principles.css").read_text()
-    assert ".drawing img.drawing-motion { display: none }" in css
-    assert "@media (prefers-reduced-motion: no-preference)" in css
-    assert ".drawing img.drawing-still { display: none }" in css
-    for directory in (PRINCIPLES, PRINCIPLES / "ru"):
-        html = (directory / "index.html").read_text()
-        assert 'class="drawing-still"' in html and 'class="drawing-motion"' in html
+    motion = css.split("@media (prefers-reduced-motion: no-preference)")[-1]
+    assert motion != css and 'url("./layers.svg#play")' in motion
+    assert "infinite" not in style
+    assert "animation:" not in style.split("@media")[0]
+    for layer, part in (
+        ("intent", "mesh"),
+        ("model", "node"),
+        ("code", "line"),
+        ("outcome", "ring"),
+    ):
+        group = root.find(f"{svg}g[@id='{layer}']")
+        assert group.find(f".//*[@class='{part}']") is not None
+    for rail in root.findall(".//*[@class='rail']"):
+        assert rail.get("opacity") == "0"
 
 
 @pytest.mark.parametrize("directory", [PRINCIPLES, PRINCIPLES / "ru"])
@@ -141,7 +145,7 @@ def test_landing_build_versions_the_deployed_bytes(tmp_path, build):
     base = site / "principles"
     for lang, prefix in (("", "./"), ("ru", "../")):
         html = (base / lang / "index.html").read_text()
-        for asset in ("principles.css", "layers.svg", "layers-motion.svg", "marks.svg"):
+        for asset in ("principles.css", "layers.svg", "marks.svg"):
             url = f"{prefix}{asset}?v={_digest(base / asset)}"
             assert url + ("#brand" if asset == "marks.svg" else "") in html
         assert 'href="/#contact"' in html
