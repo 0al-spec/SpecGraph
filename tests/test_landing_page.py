@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -98,3 +99,70 @@ def test_russian_principles_use_release_terminology():
     html = (PRINCIPLES / "ru" / "index.html").read_text(encoding="utf-8")
     assert "выпуск" not in html.casefold()
     assert "<strong>Релиз</strong>" in html
+
+
+@pytest.fixture
+def build(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT))
+    from tools.build_landing import build
+
+    return build
+
+
+def _digest(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()[:20]
+
+
+def test_landing_build_versions_the_deployed_bytes(tmp_path, build):
+    site = tmp_path / "site"
+    build(REPO_ROOT, site)
+    script = "tools/landing/class-reminder.js"
+    assert f"{script}?v={_digest(site / script)}" in (site / "index.html").read_text()
+    base = site / "principles"
+    for lang, prefix in (("", "./"), ("ru", "../")):
+        html = (base / lang / "index.html").read_text()
+        for asset in ("principles.css", "layers.svg", "marks.svg"):
+            url = f"{prefix}{asset}?v={_digest(base / asset)}"
+            assert url + ("#brand" if asset == "marks.svg" else "") in html
+        assert 'href="/#contact"' in html
+        assert "https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" in html
+    assert not (site / "check").exists()
+
+
+def test_landing_versions_only_changed_resources_and_their_dependents(tmp_path, build):
+    source = tmp_path / "landing"
+    source.mkdir()
+    script = tmp_path / "tools/landing/class-reminder.js"
+    script.parent.mkdir(parents=True)
+    script.write_text("ready()")
+    page = source / "index.html"
+    markup = '<link href="site.css"><img src="/mark.svg?mode=1&v=old#id">'
+    page.write_text(markup)
+    (source / "site.css").write_text('a {src: url("a.woff2")}')
+    (source / "mark.svg").write_text("mark")
+    font = source / "a.woff2"
+    for name, content in (("first", "a"), ("repeat", "a"), ("changed", "b")):
+        font.write_text(content)
+        site = tmp_path / name
+        build(tmp_path, site)
+        assert f"a.woff2?v={_digest(font)}" in (site / "site.css").read_text()
+        assert (site / "index.html").read_text() == (
+            f'<link href="site.css?v={_digest(site / "site.css")}">'
+            f'<img src="/mark.svg?mode=1&v={_digest(source / "mark.svg")}#id">'
+        )
+    original = (tmp_path / "first/index.html").read_bytes()
+    assert original == (tmp_path / "repeat/index.html").read_bytes()
+    assert original != (tmp_path / "changed/index.html").read_bytes()
+    assert page.read_text() == markup
+    font.unlink()
+    with pytest.raises(ValueError, match="a.woff2"):
+        build(tmp_path, tmp_path / "missing")
+
+
+def test_landing_rejects_linked_files_before_packaging(tmp_path, build):
+    source = tmp_path / "landing"
+    source.mkdir()
+    (source / "file.css").symlink_to(tmp_path / "outside.css")
+    with pytest.raises(ValueError, match="symbolic links"):
+        build(tmp_path, tmp_path / "site")
+    assert not (tmp_path / "site").exists()

@@ -236,8 +236,19 @@ def test_landing_page_deploys_as_separate_non_destructive_job() -> None:
     assert "name: Deploy landing page to static host" in landing_job
     assert "needs: deploy" in landing_job
     assert "landing/**" in workflow
-    assert "test -f landing/index.html" in landing_job
-    assert "lcd landing" in landing_job
+    jobs = yaml.safe_load(workflow)["jobs"]
+    upload = next(
+        s for s in jobs["build"]["steps"] if s.get("name") == "Retain versioned landing page"
+    )
+    download = next(
+        s
+        for s in jobs["deploy_landing"]["steps"]
+        if s.get("name") == "Download versioned landing page"
+    )
+    assert upload["with"]["name"] == download["with"]["name"] == "specgraph-landing"
+    assert upload["with"]["path"] == download["with"]["path"] == "${{ runner.temp }}/landing"
+    assert 'test -f "$RUNNER_TEMP/landing/index.html"' in landing_job
+    assert landing_job.count('lcd "$RUNNER_TEMP/landing"') == 3
     assert (
         "mirror -R --verbose --exclude-glob .DS_Store --exclude-glob 'check/**' . "
         '"$SFTP_REMOTE_ROOT"'
