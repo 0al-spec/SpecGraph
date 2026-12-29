@@ -322,3 +322,10 @@ footer .brand .icon { transform: none }
   summary::after { content: "+" }
   details[open] summary::after { content: "−" }
 }
+
+/* Keep the fallback in the page, since embedded SVG media preferences vary. */
+.drawing img.drawing-motion { display: none }
+@media (prefers-reduced-motion: no-preference) {
+  .drawing img.drawing-still { display: none }
+  .drawing img.drawing-motion { display: block }
+}
