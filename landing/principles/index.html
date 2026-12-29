@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From intent to outcome — SpecGraph principles</title>
-  <meta name="description" content="Five principles for preserving what people ask for through design, code, tests and release. Explore a real example where the right output hides a wrong decision.">
+  <meta name="description" content="Five principles for preserving intent from the first conversation to a working product. See how a correct label can hide a mistake in the handoff.">
   <link rel="canonical" href="https://specgraph.tech/principles/">
   <link rel="alternate" hreflang="en" href="https://specgraph.tech/principles/">
   <link rel="alternate" hreflang="ru" href="https://specgraph.tech/principles/ru/">
   <link rel="alternate" hreflang="x-default" href="https://specgraph.tech/principles/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="From intent to outcome — SpecGraph principles">
-  <meta property="og:description" content="Five principles for preserving what people ask for through design, code, tests and release. Explore a real example where the right output hides a wrong decision.">
+  <meta property="og:description" content="Five principles for preserving intent from the first conversation to a working product. See how a correct label can hide a mistake in the handoff.">
   <meta property="og:url" content="https://specgraph.tech/principles/">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;text=SpecGraph&amp;display=swap">
@@ -38,9 +38,9 @@
     <div class="hero-copy">
       <p class="eyebrow">Executable intent</p>
       <h1>From <em>intent</em><br>to outcome.</h1>
-      <p class="lead">Software can pass every test and still miss the point. <span class="wordmark">SpecGraph</span> connects what people ask for to what the running product actually does.</p>
+      <p class="lead">Every test passed. Did people get what they asked for? <span class="wordmark">SpecGraph</span> connects the original intent to the code, the checks and the way the product behaves after release.</p>
       <div class="actions">
-        <a class="primary" href="#example">Trace a decision <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
+        <a class="primary" href="#example">Explore the example <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
         <a class="underlined" href="#principles">Read the principles</a>
       </div>
     </div>
@@ -59,42 +59,42 @@
     <div class="section-copy">
       <p class="index">01 / Principles</p>
       <h2>What makes intent <em>executable?</em></h2>
-      <p>A request becomes executable when you can say who acts, what should change and how to tell whether it happened.</p>
+      <p>Turning an idea into working software starts with understanding who acts, what should change and how to verify it.</p>
     </div>
     <ol class="principles">
       <li>
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#source"/></svg>
         <div>
-          <h3>Keep the original request.</h3>
-          <p>Save the author’s words, the context and the exceptions. Ask the author to decide when two readings would lead to different behavior.</p>
+          <h3>Preserving the author’s words.</h3>
+          <p>The ideas, feedback and clarifications the author shares during development are part of their intent. The specification captures what they mean and links back to their original words in the conversation.</p>
         </div>
       </li>
       <li>
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#model"/></svg>
         <div>
-          <h3>Model the change.</h3>
-          <p>An executable ontology defines who can act on what, and under which conditions. Compare the state before and after each action. Check what must stay the same, too.</p>
+          <h3>Describing the change.</h3>
+          <p>Who can act on what, and under which conditions? What should change after each action? Which rules must always hold? The answers define the product’s ontology. Tests and observations of the running software show whether each action had the expected effect and whether those rules (the product’s invariants) held.</p>
         </div>
       </li>
       <li>
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#derive"/></svg>
         <div>
-          <h3>Declare once. Generate the wiring.</h3>
-          <p>People decide what matters. An AI agent can model the domain and write the business logic. Generate links to code, tests and runtime observations from the same specification. Rebuild them without copying identifiers or asking the model again.</p>
+          <h3>Defining the rule once.</h3>
+          <p>The specification states each business rule once. An AI agent implements the business logic, and a generator produces the code to test that logic and observe it as it runs. The same specification guides development, testing and monitoring after release.</p>
         </div>
       </li>
       <li>
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#trace"/></svg>
         <div>
-          <h3>Check every handoff.</h3>
-          <p>Compare each step with the one before it and with the original request. Look for a case that passes every written check and still breaks the promise.</p>
+          <h3>Checking each handoff.</h3>
+          <p>Each step is checked against both the previous step and the original request. This can reveal where the product breaks a promise to the user even when every test passes.</p>
         </div>
       </li>
       <li>
         <svg class="icon" aria-hidden="true"><use href="./marks.svg#effect"/></svg>
         <div>
-          <h3>Follow the effect to the user.</h3>
-          <p>Check which version ran, who saw the change and whether they got the intended result. Feed any discrepancy back into the specification.</p>
+          <h3>Verifying the outcome for users.</h3>
+          <p>After release, the team checks which version each user group ran, who had access to the changes and who used them. The criteria agreed on with the author help determine whether the product met the original business goal. The team records any gaps in the specification and fixes them in the next development cycle.</p>
         </div>
       </li>
     </ol>
@@ -107,7 +107,7 @@
         <h2>One rule. <em>Five scenarios.</em></h2>
         <div>
           <p>A shop promises express shipping for every priority order, even if it ships in two parcels. The app chooses a rate and sends it to the label printer.</p>
-          <p>SpecLink checks the choice against the rule, then follows it through to the label. Start with the substitution. The label looks right and the test passes.</p>
+          <p>SpecLink checks the choice against the rule and verifies which rate reached the printer. Start with the substitution. The label looks right and the test passes.</p>
         </div>
       </div>
       <fieldset class="demo">
@@ -167,7 +167,7 @@
             </ol>
             <div class="finding when-correct">
               <h3>Match</h3>
-              <p>The app chose express. The printer recorded that same rate and printed EXPRESS. Both the rule and the handoff hold for this order.</p>
+              <p>The app chose express. The printer received that same rate and printed EXPRESS. Both the choice and the handoff were correct for this order.</p>
             </div>
             <div class="finding when-choice">
               <h3>The choice was wrong</h3>
@@ -179,7 +179,7 @@
             </div>
             <div class="finding when-output">
               <h3>The label was wrong</h3>
-              <p>The printer received express. Its template returned STANDARD. This time the test caught the error, and the input record shows where to look.</p>
+              <p>The printer received express, but the template returned STANDARD. The test caught the error. The input record confirms that the rate reached the printer unchanged.</p>
             </div>
             <div class="finding when-gap">
               <h3>Evidence gap</h3>
@@ -197,11 +197,11 @@
         <div>
           <div>
             <h3>The developer defines the rule</h3>
-            <p>The developer writes the rate selection and printing logic, chooses a template provider and identifies the field that holds the rate as it reaches the printer. The pilot declares this binding explicitly in <code>client.bind</code>.</p>
+            <p>The developer writes the logic for choosing a rate and printing a label, selects a template provider and identifies the field that holds the rate before the template is applied. The pilot requires an explicit binding in <code>client.bind</code>.</p>
           </div>
           <div>
             <h3>The generator connects the steps</h3>
-            <p>SpecLink generates the Swift code that connects the calls through <code>DecisionFlow</code>. Only the binding step gets the template reader. With recording enabled, the choice, input and return can be traced to the same call.</p>
+            <p>SpecLink generates Swift code that connects the steps through <code>DecisionFlow</code>. Only the step that prepares the print job can read the templates. With recording enabled, the decision, input and result can be traced to the same call.</p>
           </div>
         </div>
         <a class="underlined" href="https://github.com/0al-spec/SpecLink/blob/54a7fcfb9dc0f32d54c01bf7333fb4cec12f9402/.specgraph-workspace/docs/proposals/0010-executable-intent.md">Read the architecture proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
@@ -212,7 +212,7 @@
   <section id="evidence" class="wrap split">
     <div class="section-copy">
       <p class="index">03 / Evidence</p>
-      <h2>What can we <em>claim?</em></h2>
+      <h2>What can we <em>verify?</em></h2>
       <p>Follow a requirement from agreement to release and use. Each claim needs evidence of its own. A missing link tells you what to check next.</p>
       <a class="underlined" href="https://github.com/0al-spec/FeaturePassport/blob/d41deca2cd548d21a8599fd6532dac493697b10e/docs/proposals/0001_feature_runtime_evidence_layer.md">Read the proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
     </div>
@@ -236,7 +236,7 @@
       </details>
       <details>
         <summary><span class="mono">L4</span><strong>Runtime seen</strong><span>Which version ran?</span></summary>
-        <p>An observation from production identifies the running build. A test on a staging server can only tell you what ran there.</p>
+        <p>The app reports which build is running in production. A test on a staging server only shows what ran there.</p>
       </details>
       <details>
         <summary><span class="mono">L5</span><strong>Feature exposed</strong><span>Who saw the feature?</span></summary>
@@ -251,7 +251,7 @@
         <p>Compare durable state before and after the operation, or confirm the receiving system accepted its effect. Check for unwanted changes too.</p>
       </details>
       <details>
-        <summary><span class="mono">L8</span><strong>Outcome completed</strong><span>Did the person get the result?</span></summary>
+        <summary><span class="mono">L8</span><strong>Outcome completed</strong><span>Did people get what they asked for?</span></summary>
         <p>Compare the observed result with the original criterion. Keep the conclusion within the audience and time window that the evidence covers.</p>
       </details>
     </div>
