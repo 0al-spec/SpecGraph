@@ -69,21 +69,18 @@ def test_principles_illustration_keeps_the_four_layers_separate():
 def test_principles_motion_finishes_on_the_static_illustration():
     root = ElementTree.parse(PRINCIPLES / "layers.svg").getroot()
     svg = "{http://www.w3.org/2000/svg}"
-    style = root.find(f"{svg}style").text
-    assert "@media (prefers-reduced-motion: no-preference)" in style
-    assert root.get("id") == "play"
-    assert style.count("#play:target") == style.count("animation:")
+    assert root.get("viewBox") == "0 0 704 666"
     css = (PRINCIPLES / "principles.css").read_text()
     motion = css.split("@media (prefers-reduced-motion: no-preference)")[-1]
-    assert motion != css and 'url("./layers.svg#play")' in motion
-    assert "infinite" not in style
-    assert "animation:" not in style.split("@media")[0]
+    assert motion != css and "infinite" not in motion
+    assert "#play" not in css
     for layer, part in (
         ("intent", "mesh"),
         ("model", "node"),
         ("code", "line"),
         ("outcome", "ring"),
     ):
+        assert f".drawing > svg .{part} " in motion
         group = root.find(f"{svg}g[@id='{layer}']")
         assert group.find(f".//*[@class='{part}']") is not None
     for rail in root.findall(".//*[@class='rail']"):
@@ -145,7 +142,12 @@ def test_landing_build_versions_the_deployed_bytes(tmp_path, build):
     base = site / "principles"
     for lang, prefix in (("", "./"), ("ru", "../")):
         html = (base / lang / "index.html").read_text()
-        for asset in ("principles.css", "layers.svg", "marks.svg"):
+        source = (PRINCIPLES / lang / "index.html").read_text()
+        label = source.split("data-inline-layers")[1].split('alt="')[1].split('"')[0]
+        assert html.count(f'<svg role="img" aria-label="{label}"') == 1
+        assert "layers.svg" not in html and "data-inline-layers" not in html
+        assert (base / "layers.svg").read_text().split(">", 1)[1] in html
+        for asset in ("principles.css", "marks.svg"):
             url = f"{prefix}{asset}?v={_digest(base / asset)}"
             assert url + ("#brand" if asset == "marks.svg" else "") in html
         assert 'href="/#contact"' in html
