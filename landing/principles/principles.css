@@ -322,3 +322,8 @@ footer .brand .icon { transform: none }
   summary::after { content: "+" }
   details[open] summary::after { content: "−" }
 }
+
+/* Select motion in the host page, even if an SVG ignores the OS preference. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawing img { content: url("./layers.svg#play") }
+}

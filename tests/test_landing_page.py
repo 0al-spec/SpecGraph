@@ -66,6 +66,30 @@ def test_principles_illustration_keeps_the_four_layers_separate():
         assert sum(group.get("id") == layer for group in groups) == 1
 
 
+def test_principles_motion_finishes_on_the_static_illustration():
+    root = ElementTree.parse(PRINCIPLES / "layers.svg").getroot()
+    svg = "{http://www.w3.org/2000/svg}"
+    style = root.find(f"{svg}style").text
+    assert "@media (prefers-reduced-motion: no-preference)" in style
+    assert root.get("id") == "play"
+    assert style.count("#play:target") == style.count("animation:")
+    css = (PRINCIPLES / "principles.css").read_text()
+    motion = css.split("@media (prefers-reduced-motion: no-preference)")[-1]
+    assert motion != css and 'url("./layers.svg#play")' in motion
+    assert "infinite" not in style
+    assert "animation:" not in style.split("@media")[0]
+    for layer, part in (
+        ("intent", "mesh"),
+        ("model", "node"),
+        ("code", "line"),
+        ("outcome", "ring"),
+    ):
+        group = root.find(f"{svg}g[@id='{layer}']")
+        assert group.find(f".//*[@class='{part}']") is not None
+    for rail in root.findall(".//*[@class='rail']"):
+        assert rail.get("opacity") == "0"
+
+
 @pytest.mark.parametrize("directory", [PRINCIPLES, PRINCIPLES / "ru"])
 def test_bound_dispatch_keeps_the_label_test_independent_of_the_fault(directory):
     html = (directory / "index.html").read_text(encoding="utf-8")
