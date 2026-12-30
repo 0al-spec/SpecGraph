@@ -1,0 +1,26 @@
+id: ZEU-SPEC-0061
+title: Zeusus city building demo
+kind: spec
+status: outlined
+maturity: 0.2
+created_at: '2026-12-30T16:46:49Z'
+updated_at: '2026-12-30T16:46:49Z'
+inputs:
+- constitution.md
+- docs/demo-implementation-plan.md
+outputs:
+- specs/nodes/ZEU-SPEC-0061.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0061.yaml
+prompt: Follow the decision ledger and the five product areas from the demo to their individual contracts.
+acceptance:
+- The demo is the sole root. The decision ledger, city rules and execution environment refine it directly.
+acceptance_evidence:
+- criterion: The demo is the sole root. The decision ledger, city rules and execution environment refine
+    it directly.
+  evidence: Inspect the incoming refines links from ZEU-SPEC-0002, ZEU-SPEC-0067, ZEU-SPEC-0068. Run make
+    specgraph-tree-check in the product repository to check reachability.
+specification:
+  scope: Follow the decision ledger and the five product areas from the demo to their individual contracts.
+  authority: This outline groups product specifications for navigation. Each detailed contract retains
+    its own status, rules and verification evidence.

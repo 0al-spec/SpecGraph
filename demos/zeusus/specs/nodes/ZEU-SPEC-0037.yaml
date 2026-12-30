@@ -2,9 +2,11 @@ id: ZEU-SPEC-0037
 title: Granary Footprint and Civic Asset Orientation
 kind: spec
 created_at: '2026-11-28T22:30:00Z'
-updated_at: '2026-11-29T06:46:00Z'
+updated_at: '2026-12-20T12:41:46Z'
 status: specified
 maturity: 0.5
+refines:
+- ZEU-SPEC-0064
 relates_to:
 - ZEU-SPEC-0035
 inputs:
@@ -91,8 +93,8 @@ specification:
       wing turns outward at that entrance with a supporting column.
     ZEU-CIVIC-004: Ground, courtyard and entrance platform use the existing fountain ZH_Paving image,
       projected consistently in final world XY at 1.2 cells per repeat. The two authored cypress anchors
-      use Terrain_Card_Pawcypress_A through the landscape renderer's shared mesh and texture caches, double-sided
-      leaf cutouts and canopy shading. Preview cards are excluded from the building USDZ; only anchors
+      use the Pefki landscape cypress with double-sided leaf cutouts and wind. Terrain_Card_Pawcypress_A
+      remains the fallback when the Pefki kit is unavailable or original flora is selected. Only the anchors
       are exported. Each tree is 1.6 units before the anchor's 1.28 authored enlargement.
   bdd_scenarios:
   - id: ZEU-GRANARY-SCN-001
@@ -146,6 +148,7 @@ specification:
     - Given the loaded building model and landscape kit
     - When the granary template is installed and cloned into a city or placement preview
     - Then both authored anchors contain the landscape cypress with leaf transparency
+    - And with Pefki flora each uses the courtyard atlas and wind, rooted on the paving at the same height
     - And all site surfaces share the fountain paving image and aligned world-space texture scale
   - id: ZEU-CIVIC-SCN-005
     scenario: Fountain tower meets the basin rim while the jet reaches the center

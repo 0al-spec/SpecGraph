@@ -22,10 +22,10 @@ acceptance:
   is hidden engine/game-design/UX configuration and is not presented to players. Passes rank choices lexicographically
   using ordered priorities without numeric weights.
 - The initial user-directed strategy prefers to continue along the intended virtual straight direction
-  until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham, rejoins at the first continuation
-  cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's fixed north, east,
-  south, west first-discovery order for ties. This policy is original Zeusus design and is not inferred
-  from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
+  until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham,
+  rejoins at the first continuation cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's
+  fixed north, east, south, west first-discovery order for ties. This policy is original Zeusus design
+  and is not inferred from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
 - Strategy passes consume route-view classifications from ZEU-SPEC-0012 and delegate finite-grid route
   search to pure algorithm ZEU-SPEC-0011; they do not change cell classification, preview validity, command
   expansion, placement eligibility, or atomic composition boundaries. Search transition cost is one under
@@ -43,10 +43,10 @@ acceptance_evidence:
     with player visibility disabled; specification.ranking orders strategy priorities lexicographically
     and forbids numeric weights.
 - criterion: The initial user-directed strategy prefers to continue along the intended virtual straight
-    direction until an obstacle, then detour; among minimum-step routes it rasterizes that direction with Bresenham, rejoins at
-    the first continuation cell on the intended straight line beyond the obstacle, and uses ZEU-SPEC-0011's
-    fixed north, east, south, west first-discovery order for ties. This policy is original Zeusus design
-    and is not inferred from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
+    direction until an obstacle, then detour; among minimum-step routes it rasterizes that direction with
+    Bresenham, rejoins at the first continuation cell on the intended straight line beyond the obstacle,
+    and uses ZEU-SPEC-0011's fixed north, east, south, west first-discovery order for ties. This policy
+    is original Zeusus design and is not inferred from eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf.
   evidence: specification.initial_preference records the original Zeusus straight-first preference, Bresenham
     rasterization, first continuation-cell rejoin, and ZEU-SPEC-0011 north/east/south/west first-discovery
     tie order; provenance limits eZeus to comparison and does not claim it evidences straight-first behavior.
@@ -64,17 +64,17 @@ acceptance_evidence:
 prompt: Specify the internal road-route planner strategy boundary. Define deterministic sequential strategy
   passes that can plan over route segments, keep strategy selection hidden as engine/game-design/UX configuration,
   and record the initial user-directed preference to continue along the intended virtual straight direction
-  until an obstacle, then detour. Prefer minimum step count first. Use Bresenham rasterization, rejoin at the first continuation cell on
-  the intended straight line beyond the obstacle, and reuse ZEU-SPEC-0011's north/east/south/west first-discovery
-  order for ties. Rank strategies lexicographically with ordered priorities and no numeric weights; separate
-  route-selection preferences from treasury price. Preserve the provisional demo charge of 2 funds per
-  new road tile, 0 additional funds for an existing complementary road cell, and aggregate funds checking
-  across composite leaves before atomic apply. Treat the strategy as original Zeusus design; eZeus revision
-  474a96206278293dbd9cde6d506b5570934f8acf is comparison only and does not evidence straight-first behavior.
-  Consume route-view classification from ZEU-SPEC-0012 and delegate pure unit-cost finite-grid search
-  to ZEU-SPEC-0011. Preserve preview, composition, complete-footprint eligibility, and atomicity boundaries
-  in ZEU-SPEC-0010, ZEU-SPEC-0013, ZEU-SPEC-0005, and ZEU-SPEC-0003. Do not implement runtime code or
-  claim original-Zeus compatibility.
+  until an obstacle, then detour. Prefer minimum step count first. Use Bresenham rasterization, rejoin
+  at the first continuation cell on the intended straight line beyond the obstacle, and reuse ZEU-SPEC-0011's
+  north/east/south/west first-discovery order for ties. Rank strategies lexicographically with ordered
+  priorities and no numeric weights; separate route-selection preferences from treasury price. Preserve
+  the provisional demo charge of 2 funds per new road tile, 0 additional funds for an existing complementary
+  road cell, and aggregate funds checking across composite leaves before atomic apply. Treat the strategy
+  as original Zeusus design; eZeus revision 474a96206278293dbd9cde6d506b5570934f8acf is comparison only
+  and does not evidence straight-first behavior. Consume route-view classification from ZEU-SPEC-0012
+  and delegate pure unit-cost finite-grid search to ZEU-SPEC-0011. Preserve preview, composition, complete-footprint
+  eligibility, and atomicity boundaries in ZEU-SPEC-0010, ZEU-SPEC-0013, ZEU-SPEC-0005, and ZEU-SPEC-0003.
+  Do not implement runtime code or claim original-Zeus compatibility.
 specification:
   objective: Define the road-specific preferences, ranking, cost boundary, and interfaces for the internal
     route planner; reusable composition-of-strategies behavior is delegated to ZEU-SPEC-0016.

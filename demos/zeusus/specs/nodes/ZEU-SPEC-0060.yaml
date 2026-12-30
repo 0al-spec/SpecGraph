@@ -1,0 +1,747 @@
+id: ZEU-SPEC-0060
+title: In-game city menu, section order and access to construction tools
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-30T09:10:03Z'
+updated_at: '2026-12-30T09:34:38Z'
+refines:
+- ZEU-SPEC-0065
+relates_to:
+- ZEU-SPEC-0004
+- ZEU-SPEC-0007
+- ZEU-SPEC-0017
+- ZEU-SPEC-0030
+- ZEU-SPEC-0038
+- ZEU-SPEC-0051
+- ZEU-SPEC-0052
+inputs:
+- specs/nodes/ZEU-SPEC-0004.yaml
+- specs/nodes/ZEU-SPEC-0007.yaml
+- specs/nodes/ZEU-SPEC-0017.yaml
+- specs/nodes/ZEU-SPEC-0030.yaml
+- specs/nodes/ZEU-SPEC-0038.yaml
+- specs/nodes/ZEU-SPEC-0051.yaml
+- specs/nodes/ZEU-SPEC-0052.yaml
+- constitution.md
+- docs/demo-implementation-plan.md
+- docs/evidence/zeus-city-menu-reference.md
+- Sources/ZeususContent/DemoContent.swift
+- Sources/ZeususDomain/AgoraLayout.swift
+- Sources/ZeususDomain/GameWorld.swift
+- Sources/ZeususReality/WorldScene.swift
+- Sources/ZeususUI/GameScreen.swift
+outputs:
+- specs/nodes/ZEU-SPEC-0060.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0060.yaml
+prompt: Organise the playable city menu around the original Zeus reference and the observed eZeus hierarchy.
+  Give the player a predictable route from a city concern to the relevant view or supported tool. Retain
+  existing Zeusus command semantics.
+acceptance:
+- The city opens in Overview with one section selected and the Greek section order intact.
+- The top strip separates session actions from live treasury, population and date.
+- Overview presents ordered city information and keeps viewing roads distinct from drawing them.
+- Each offered construction action has one primary route through the current city menu.
+- Selecting, replacing or losing a tool cannot submit an obsolete draft.
+- Quick tools remain reachable across sections and respect existing command contracts.
+- Map and event navigation use current targets without dispatching a world command.
+- Compact and wide layouts preserve the active context, accessible labels and input boundaries.
+acceptance_evidence:
+- criterion: The city opens in Overview with one section selected and the Greek section order intact.
+  evidence: ZEU-MENU-001 with ZEU-MENU-SCN-001. On opening a Greek city, Overview alone owns the panel.
+    Switching to Culture twice leaves one section active in the same eleven-slot order.
+- criterion: The top strip separates session actions from live treasury, population and date.
+  evidence: ZEU-MENU-002 with ZEU-MENU-SCN-002. Declining Load in File leaves treasury, population and
+    date on one unchanged snapshot. The top strip omits session actions unavailable on the current client.
+- criterion: Overview presents ordered city information and keeps viewing roads distinct from drawing
+    them.
+  evidence: ZEU-MENU-003 with ZEU-MENU-SCN-003, ZEU-MENU-SCN-004. Overview retains a known zero and an
+    empty request list, omits unknown ratings and toggles the roads layer without drawing a road or issuing
+    a command.
+- criterion: Each offered construction action has one primary route through the current city menu.
+  evidence: ZEU-MENU-004 with ZEU-MENU-SCN-005, ZEU-MENU-SCN-006, ZEU-MENU-SCN-007. Trace each demo construction
+    action to one primary menu route. Verify direct House, grouped Processing, separate Agora and stall
+    targets, the seven Religion entries and the ordinary Council. Verify empty groups and unavailable
+    construction cannot be selected.
+- criterion: Selecting, replacing or losing a tool cannot submit an obsolete draft.
+  evidence: ZEU-MENU-005 with ZEU-MENU-SCN-008, ZEU-MENU-SCN-009. Replacing a house tool with Granary
+    discards an obsolete draft and its late assessment. No stale confirmation can submit a command. Back
+    dismisses a list before cancelling a tool.
+- criterion: Quick tools remain reachable across sections and respect existing command contracts.
+  evidence: ZEU-MENU-006 with ZEU-MENU-SCN-010. Road and Demolition stay reachable as quick tools when
+    switching sections. A confirmed paused demolition submits one atomic command without advancing time.
+    Undo is absent without history support.
+- criterion: Map and event navigation use current targets without dispatching a world command.
+  evidence: ZEU-MENU-007 with ZEU-MENU-SCN-011, ZEU-MENU-SCN-012. Map dragging clamps the viewport. Event
+    navigation resolves live targets before saved positions and disables a missing destination. Neither
+    interaction submits a world command.
+- criterion: Compact and wide layouts preserve the active context, accessible labels and input boundaries.
+  evidence: ZEU-MENU-008 with ZEU-MENU-SCN-013, ZEU-MENU-SCN-014. Compact and wide layouts preserve valid
+    context, accessible labels and scroll position. A removed choice returns focus to a valid parent.
+    Menu input never falls through to the map.
+specification:
+  status_note: Proposed navigation contract for owner review. The scenarios are acceptance targets. No
+    UI adoption, command permission or new game content follows from this node.
+  scope:
+    in:
+    - The in-game Greek city's top strip, right-hand sections, active panel, construction choices, quick
+      tools and navigation.
+    - Shared meaning of actions across wide, compact and read-only clients. The demo catalog is a review
+      fixture.
+    out:
+    - Application start, campaign selection, scenario editor, army control, Atlantean content and world-map
+      internals.
+    - Implementing missing services, metrics, overlay rendering, trade, quests, message history, undo
+      or redo.
+    - Exact screen coordinates, icon art, lettering, camera projection, scoring and simulation rules.
+  source_provenance:
+    intent: On 30 December 2026 the owner requested the original in-game structure researched through
+      eZeus. The earlier blue and gold concept guides styling. Its extra resource counters and large build
+      grid do not establish the menu tree.
+    original: The supplied 1024 by 768 still shows File, Options, Help, funds, population, date, eleven
+      section icons, Overview, two view controls, six metrics, a threat line, requests, a minimap, a four-control
+      row and a message area. Labels inside closed menus and click behaviour are unknown from the still.
+    source: MaurycyLiebner/eZeus at 474a96206278293dbd9cde6d506b5570934f8acf, GPLv3, read-only. The source
+      models a reconstruction. No original executable was exercised. No code or art is imported.
+    symbols: widgets/egamemenu.cpp eGameMenu::initialize, createSubButtons, openBuildWidget, updateButtonsVisibility
+      and setMode. widgets/egamemenubase.cpp eGameMenuBase::connectButtons. widgets/datawidgets/eoverviewdatawidget.cpp
+      eOverviewDataWidget::initialize and updateRequestButtons. widgets/etopbarwidget.cpp eTopBarWidget::initialize
+      and paintEvent. See the source inventory for the remaining file and symbol anchors.
+    adaptation: Zeusus uses the displayed top entries from the still, section hierarchy from eZeus, own
+      catalog, capabilities and command rules. Compact layout, focus, cancellation and unavailable states
+      below are proposed Zeusus decisions.
+    paths: The dated comparison and source anchors are in docs/evidence/zeus-city-menu-reference.md within
+      the SpecGraph workspace. The constitution, demo plan and Sources paths refer to the containing Zeusus
+      checkout.
+  rules:
+    ZEU-MENU-001: Use the ordered sections below. Enter a new city with Overview active and no construction
+      tool. Changing city clears any local targeting. In a wide layout keep a vertical section rail on
+      the right and one associated panel. Selecting another enabled section replaces the panel. Selecting
+      the active one keeps it selected. A separate collapse control keeps the selection. Section data
+      and tools change together. Retain relative order when capabilities vary.
+    ZEU-MENU-002: Above the map, offer supported session entries in File, Options, Help order and show
+      treasury, population and game date in that order from one coherent snapshot. The first value belongs
+      to the player, the second to the viewed city. A city name and play, pause or speed controls may
+      supplement these values when available. Preserve confirmation on destructive load or reset. Opening
+      or dismissing these entries issues no city command.
+    ZEU-MENU-003: Overview shows the ordered blocks below. In the native demo show the reported food stock
+      and monthly balance by name. Offer only supported map layers in their respective sections. Selecting
+      a layer replaces the previous layer. Reselecting it returns to the normal view. This never arms
+      construction or issues a command. Present only reported city-wide measures. Omit unknown measures
+      and unsupported blocks. Distinguish a known empty list or zero from missing information. Never infer
+      safety or prosperity from missing data.
+    ZEU-MENU-004: Each other section combines its available data, view controls and ordered Build choices.
+      Use the same area as the Overview minimap for up to four first-level construction choices. Use two
+      columns in a wide panel and retain reading order in a compact layout. Permit a detail view only
+      for a section that supplies it. A direct choice arms its tool. A group opens one filtered list.
+      A leaf closes the list and arms the selected tool. Give each supported leaf one primary route. Keep
+      named groups even when one leaf remains. Omit empty groups and suppress construction without permission.
+      Keep empty sections in their ordered slots as disabled named entries with a reason. Overview remains
+      available. Use the demo routes and placement types below, including the ordinary Council choice,
+      the single ordered Religion list, and distinct Agora and vendor targets.
+    ZEU-MENU-005: Navigation spends nothing. Use the current assessment to show an actionable quote only
+      for an eligible, effectful selection. For a pending, invalid or no-effect draft show its state or
+      reason instead. Maintain at most one active construction or removal tool. Back closes an open list
+      first, then cancels the pending tool. Replacing a tool, changing section, losing permission or changing
+      city cancels unsubmitted targeting and pending confirmation. Preserve the active tool across unrelated
+      refreshes. Discard late results for a replaced target. Never revoke or duplicate an already submitted
+      command. Use the existing current assessment, map activation and final authoritative checks for
+      the active tool.
+    ZEU-MENU-006: Keep supported quick tools in Road, Roadblock, Demolition, Undo order outside the changing
+      panel. Expose an action only with its own capability and command contract. Selecting Road or Demolition
+      starts the corresponding selection workflow. Undo requires a real history contract. Cancellation
+      and reset cannot stand in for Undo. Keep demolition selection and paused application under their
+      existing policies.
+    ZEU-MENU-007: In Overview, show the minimap with the current viewport when supported. Click or drag
+      within it navigates to a clamped map position. Keep the recent event strip and supported Goals,
+      Rotate and World shortcuts independent of the active section. Show at most four recent events, newest
+      first. Resolve a live subject before its recorded location, then disable the jump if neither is
+      valid. Map navigation and event focus never place, remove, dispatch a request or change simulation
+      time.
+    ZEU-MENU-008: Preserve section, focused item, scroll position and inspected target across unrelated
+      ticks, resizing and panel collapse while they remain valid. Recover focus to the owning group or
+      section if a choice disappears. Compact layouts may fold the same routes into a drawer. Supply an
+      accessible name, state and equivalent price or reason without requiring hover. Consume menu input
+      before the map receives it. Keep diagnostics and scene switching outside city construction.
+  navigation:
+    top:
+    - entry: file
+      supported_examples:
+      - save
+      - load
+    - entry: options
+      supported_examples:
+      - simulation-speed
+      - graphics
+    - entry: help
+      supported_examples:
+      - controls
+    indicators:
+    - treasury
+    - population
+    - game-date
+    overview:
+      view_controls:
+      - problems
+      - roads
+      measures:
+      - popularity
+      - food-level
+      - unemployment
+      - hygiene
+      - unrest
+      - finances
+      remaining_blocks:
+      - threats
+      - requests
+      - minimap
+    demo_projection:
+      starting_section: overview
+      indicators:
+      - treasury
+      - population
+      - day-and-month
+      overview_values:
+      - food-stock
+      - monthly-balance
+      layer_routes:
+        overview:
+        - roads
+        industry:
+        - employment
+        hygiene-safety:
+        - services
+      quick_tools:
+      - road
+      - demolition
+    quick_tools:
+    - road
+    - roadblock
+    - demolition
+    - undo
+    lower_area:
+    - recent-events
+    - messages
+    - goals
+    - rotate
+    - world
+    sections:
+    - key: population
+      label_ru: Население
+      reference_panel:
+      - housing-vacancies
+      - migration
+      - newcomers
+      reference_views:
+      - supplies
+      reference_choices:
+      - common-housing
+      - elite-housing
+      demo_build:
+      - direct: house
+    - key: husbandry
+      label_ru: Сельское хозяйство
+      reference_panel:
+      - food-stocks
+      - food-support
+      - opinion
+      reference_views:
+      - husbandry
+      reference_choices:
+      - food-farming
+      - other-farming
+      - animal-farming
+      - hunting-and-fishing
+      demo_build:
+      - group: food-farming
+        leaves:
+        - wheat-farm
+      - group: other-farming
+        leaves:
+        - olive-tree
+        - growers-lodge
+      - group: animal-farming
+        leaves:
+        - carding-shed
+        - sheep
+    - key: industry
+      label_ru: Промышленность
+      reference_panel:
+      - wages
+      - workforce
+      - vacancies
+      - workforce-allocation
+      reference_views:
+      - industry
+      reference_choices:
+      - resources
+      - processing
+      - artisans-guild
+      demo_build:
+      - group: processing
+        leaves:
+        - olive-press
+    - key: distribution
+      label_ru: Снабжение
+      reference_panel:
+      - resource-stocks
+      reference_views:
+      - distribution
+      reference_choices:
+      - granary
+      - warehouse
+      - agoras
+      - trade
+      demo_build:
+      - direct: granary
+      - direct: storehouse
+      - group: agoras
+        leaves:
+        - agora.common
+        - agora.grand
+        - food-vendor
+        - wool-vendor
+        - oil-vendor
+    - key: hygiene-safety
+      label_ru: Гигиена и безопасность
+      reference_panel:
+      - hygiene
+      - unrest
+      reference_views:
+      - water
+      - hygiene
+      - hazards
+      - unrest
+      reference_choices:
+      - fountain
+      - hospital
+      - maintenance-office
+      - watchpost
+      demo_build:
+      - direct: fountain
+    - key: administration
+      label_ru: Управление
+      reference_panel:
+      - tax-rate
+      - tax-income
+      - city-finances
+      reference_views:
+      - taxes
+      reference_choices:
+      - palace
+      - tax-office
+      - bridge
+      - hippodrome
+      demo_build:
+      - direct: city-council
+      - direct: tax-office
+    - key: culture
+      label_ru: Культура
+      reference_panel:
+      - cultural-coverage
+      - games
+      reference_views:
+      - philosophers
+      - athletes
+      - actors
+      - competitors
+      - all-culture
+      reference_choices:
+      - philosophy
+      - gymnasium
+      - drama
+      - stadium
+      demo_build:
+      - direct: gymnasium
+    - key: mythology
+      label_ru: Мифология
+      reference_panel:
+      - sanctuaries
+      - attacking-gods
+      - attacking-monsters
+      reference_views:
+      - immortals
+      reference_choices:
+      - temples
+      - hero-halls
+      demo_build:
+      - group: religion
+        leaves:
+        - temple-small
+        - temple-apollo
+        - temple-demeter
+        - temple-aphrodite
+        - sanctuary-apollo
+        - sanctuary-zeus
+        - sanctuary-poseidon
+    - key: military
+      label_ru: Военное дело
+      reference_panel:
+      - forces
+      - orders
+      - military-details
+      reference_views:
+      - security
+      reference_choices:
+      - fortifications
+      - military-production
+      demo_build: []
+    - key: aesthetics
+      label_ru: Благоустройство
+      reference_panel:
+      - monuments
+      reference_views:
+      - appeal
+      reference_choices:
+      - beautification
+      - recreation
+      - monuments
+      - pyramids
+      demo_build: []
+    - key: overview
+      label_ru: Обзор
+      reference_panel:
+      - city-report
+      - requests
+      - minimap
+      reference_views:
+      - problems
+      - roads
+      reference_choices: []
+      demo_build: []
+  interpretation:
+    reference: The section list fixes the proposed order. Russian labels are working translations. Reference
+      panels, views and choices identify eZeus slots before filtering and include extension content. They
+      convey context only. Science replaces Culture for an Atlantean city in eZeus and adds no Greek section.
+    fixtures: The demo_build lists record the reviewed demo routes. The shared Road tool accounts for
+      the remaining catalog definition. The two agora.* entries identify typed tools. All other leaves
+      name demo definition IDs. The demo projection names proposed routes for the native client. Its food
+      stock and monthly balance are quantities, never an inferred quality rating. The separate Mac Garden
+      observer has no construction tools. Capabilities come from the active client and scenario. No source
+      list grants an action.
+    details: In Administration show City Council as an ordinary choice. Preflight applies the existing
+      civic seat limit and explains a blocked duplicate. Keep Build then Religion as one submenu in Mythology.
+      Route either Agora kind to the existing assessment on a road segment. Common uses space on one side
+      of the road and Grand uses both sides. A vendor targets a free space within a market. Preserve the
+      assessed layout and placement revision through confirmation.
+    session: Top-level examples are Zeusus proposals. Hide unsupported actions and empty session entries.
+      The eZeus Escape dialog and the original still establish different evidence about session navigation.
+    readiness: Structural absence removes an offer. A supported action temporarily blocked by stock, a
+      unique seat or target conditions retains its identity and communicates the reason through the existing
+      assessment. The menu must never invent a price or a city metric from per-house stocks.
+    policy_boundary: Project application state and catalog into a presentation model. Keep navigation
+      independent of simulation time. Defer changes of authoritative rules to their own contracts. Geometry,
+      gestures and painting stay with the client. Future implementation must materialize accepted choices
+      in SpecificationCore before binding controls.
+  observability:
+    non_interference:
+    - Check state transitions at the presentation boundary in tests. Planned specification identifiers
+      below describe future bindings only.
+    - Observations are optional. They never alter the simulation, command order, clock, save or replay.
+      No network collection is required.
+    - Include scenario_id_if_tagged only for a tagged test. Exclude sample duration from decisions and
+      comparisons.
+    excluded_attributes:
+    - raw_pointer_history
+    - player_name
+    - save_contents
+    - message_text
+    - wall_clock_duration
+    obligations:
+    - id: ZEU-MENU-001-OBS
+      rule_id: ZEU-MENU-001
+      planned_specification: CitySectionSelectionSpec
+      event: section_changed
+      boundary: After opening, selecting or reselecting a section
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - ordered_section_keys
+      - active_section
+      - visible_panel
+      - active_tool
+      expected_outcomes:
+      - Exactly one section owns the visible panel. Initial and repeated selections preserve the registered
+        order.
+      scenario_ids:
+      - ZEU-MENU-SCN-001
+    - id: ZEU-MENU-002-OBS
+      rule_id: ZEU-MENU-002
+      planned_specification: CitySessionMenuSpec
+      event: session_menu_presented
+      boundary: At projection of a session menu and summary strip from one snapshot
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - supported_entries
+      - indicator_keys
+      - display_matches_snapshot
+      - load_confirmed
+      expected_outcomes:
+      - Unsupported commands are absent. Dismissing Load leaves the current session intact.
+      scenario_ids:
+      - ZEU-MENU-SCN-002
+    - id: ZEU-MENU-003-OBS
+      rule_id: ZEU-MENU-003
+      planned_specification: CityOverviewSpec
+      event: overview_projected
+      boundary: At projection of current reports or a layer change
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - known_measures
+      - known_empty_blocks
+      - active_layer
+      - active_tool
+      - command_count
+      expected_outcomes:
+      - Every visible status has a source. Only one layer can be active and its toggle leaves the command
+        count unchanged.
+      scenario_ids:
+      - ZEU-MENU-SCN-003
+      - ZEU-MENU-SCN-004
+    - id: ZEU-MENU-004-OBS
+      rule_id: ZEU-MENU-004
+      planned_specification: CityBuildRouteSpec
+      event: build_route_selected
+      boundary: When enumerating the current offers or choosing a group or leaf
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - section_key
+      - group_key
+      - leaf_key
+      - route_kind
+      - availability
+      - quoted_cost
+      - command_count
+      expected_outcomes:
+      - Available choices resolve to one supported primary route of the right kind without issuing a command.
+      scenario_ids:
+      - ZEU-MENU-SCN-005
+      - ZEU-MENU-SCN-006
+      - ZEU-MENU-SCN-007
+    - id: ZEU-MENU-005-OBS
+      rule_id: ZEU-MENU-005
+      planned_specification: CityMenuTargetSpec
+      event: menu_target_changed
+      boundary: At dismissal, tool replacement, capability refresh or result delivery
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - active_tool
+      - assessment_current
+      - confirmation_pending
+      - command_count
+      expected_outcomes:
+      - Replaced targeting cannot submit. One confirmed current target reaches the existing command path
+        at most once.
+      scenario_ids:
+      - ZEU-MENU-SCN-008
+      - ZEU-MENU-SCN-009
+    - id: ZEU-MENU-006-OBS
+      rule_id: ZEU-MENU-006
+      planned_specification: CityQuickToolSpec
+      event: quick_tool_chosen
+      boundary: On projection and activation of the persistent tool row
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - supported_tools
+      - active_tool
+      - command_count
+      - paused
+      - tick_unchanged
+      expected_outcomes:
+      - Only contracted actions are offered. Entering selection leaves the paused world unchanged.
+      scenario_ids:
+      - ZEU-MENU-SCN-010
+    - id: ZEU-MENU-007-OBS
+      rule_id: ZEU-MENU-007
+      planned_specification: CityNavigationTargetSpec
+      event: navigation_requested
+      boundary: At a minimap or event focus request
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - event_count
+      - newest_first
+      - target_kind
+      - viewport_in_bounds
+      - command_count
+      expected_outcomes:
+      - The viewport stays in bounds. Stale jumps have no effect. No world command is sent.
+      scenario_ids:
+      - ZEU-MENU-SCN-011
+      - ZEU-MENU-SCN-012
+    - id: ZEU-MENU-008-OBS
+      rule_id: ZEU-MENU-008
+      planned_specification: CityMenuContinuitySpec
+      event: menu_context_updated
+      boundary: After resizing, re-opening, input dispatch or refreshing the viewed city
+      attributes:
+      - specification_id
+      - rule_id
+      - component_id
+      - implementation_id
+      - scenario_id_if_tagged
+      - active_section
+      - group_key
+      - focus_key
+      - scroll_anchor_retained
+      - selection_retained
+      - has_accessible_label
+      - map_received_input
+      expected_outcomes:
+      - Valid context survives refresh and narrow layouts. Removed choices return focus to an available
+        ancestor. Menu input never reaches the map.
+      scenario_ids:
+      - ZEU-MENU-SCN-013
+      - ZEU-MENU-SCN-014
+  bdd_scenarios:
+  - id: ZEU-MENU-SCN-001
+    scenario: Open the Greek city and switch sections
+    steps:
+    - Given a new playable Greek city with the full reference navigation fixture
+    - When the city appears
+    - Then only Overview is active at the end of the eleven ordered sections and no tool is armed
+    - When the player selects Culture twice
+    - Then only Culture is active with its own data and tools and the other sections retain their order
+  - id: ZEU-MENU-SCN-002
+    scenario: Use a session entry without changing the city
+    steps:
+    - Given a paused city with save and load support, its player treasury, city population and date
+    - When the player opens File, chooses Load and declines confirmation
+    - Then all three displayed values still describe the same snapshot and no save is loaded
+    - And a read-only client without save or load offers neither action
+  - id: ZEU-MENU-SCN-003
+    scenario: Tell missing information from an empty report
+    steps:
+    - Given an Overview with zero reported unemployment, an empty request list and unknown threat and
+      hygiene data
+    - When the player reads the report
+    - Then unemployment shows zero and requests show a known empty state
+    - And no hygiene rating or assertion of safety appears
+    - And available measures keep their order before requests and the supported minimap
+    - And a numerical demo food stock is labelled as stock without inferring the city food rating
+  - id: ZEU-MENU-SCN-004
+    scenario: See the road network without building
+    steps:
+    - Given Overview with Problems and Roads layers and no tool selected
+    - When the player selects Problems and then Roads
+    - Then only the road layer is active
+    - When the player selects Roads again
+    - Then the regular map returns without a road draft, command or debit
+  - id: ZEU-MENU-SCN-005
+    scenario: Find a direct action and a single-item group
+    steps:
+    - Given the demo catalog in a city that permits construction
+    - When the player traces the primary routes through each section and the shared Road tool
+    - Then every demo definition occurs once and both typed Agora tools have a route
+    - And Population offers House directly while Industry opens Processing before Olive Press
+    - And no empty group or unsupported military construction can be activated
+    - And the read-only Garden study offers no construction action
+  - id: ZEU-MENU-SCN-006
+    scenario: Select a market layout and then a vendor space
+    steps:
+    - Given Distribution with Common Agora, Grand Agora and the demo vendors
+    - When the player opens Agoras and selects Common Agora
+    - Then the list closes and the market tool awaits a road target for the one-sided layout
+    - When the player reopens Agoras and selects Grand Agora
+    - Then the market tool awaits a road target for the layout spanning both sides of the road
+    - When the player chooses the food vendor from that group
+    - Then only the vendor tool awaits a free market space and no choice has issued a world command
+  - id: ZEU-MENU-SCN-007
+    scenario: Keep the seven religious sites and the ordinary civic seat
+    steps:
+    - Given the demo religious definitions and an already built City Council
+    - When the player opens Mythology then Build then Religion
+    - Then the seven sites appear once in the order defined by ZEU-SPEC-0052 and each selects ordinary
+      placement
+    - And Administration still identifies the City Council as an ordinary choice with duplicate placement
+      blocked by ZEU-SPEC-0051
+  - id: ZEU-MENU-SCN-008
+    scenario: Ignore results for a superseded tool
+    steps:
+    - Given an outstanding request to assess a house on a cell
+    - When the player replaces the tool by changing to Distribution and choosing Granary before the response
+      arrives
+    - And while the new assessment is pending there is no actionable quote
+    - Then the old response creates no house, debit or confirmation
+    - And only a fresh valid granary assessment and an existing confirmation path can submit the granary
+      once
+  - id: ZEU-MENU-SCN-009
+    scenario: Dismiss one layer and invalidate obsolete targeting
+    steps:
+    - Given an active placement tool with an open group list
+    - When the player invokes Back once
+    - Then the list closes and no command is sent
+    - When the player invokes Back again
+    - Then the unsubmitted tool and its pending confirmation are cleared
+    - And losing construction permission or switching city also clears unsubmitted targeting even with
+      an open list
+  - id: ZEU-MENU-SCN-010
+    scenario: Use quick actions in a paused city
+    steps:
+    - Given a paused city with Road and Demolition support and no Roadblock or Undo contract
+    - When the player switches from Overview to Population and selects Demolition
+    - Then the same quick actions are available in order and entering selection leaves the world intact
+    - And only an explicitly confirmed eligible selection may reach the existing atomic paused command
+      path
+    - And no reset, cancellation or inactive icon offers Undo
+    - When the player confirms one valid demolition while paused
+    - Then the existing command handler receives one atomic root and advances no game time
+  - id: ZEU-MENU-SCN-011
+    scenario: Pan without drawing
+    steps:
+    - Given an Overview minimap with the viewport marked and a road draft awaiting confirmation
+    - When the player drags the minimap beyond the last map cell
+    - Then the viewport is clamped to the navigable region without adding a road cell, committing the
+      draft or advancing time
+  - id: ZEU-MENU-SCN-012
+    scenario: Locate a recent event safely
+    steps:
+    - Given five successive events and a subject that moved from its recorded location
+    - When the player opens the most recent event
+    - Then the four newest events are ordered newest first and focus follows the live subject
+    - And if that subject disappears the recorded valid position is used
+    - And a missing subject and invalid position leave the camera in place with the jump unavailable
+  - id: ZEU-MENU-SCN-013
+    scenario: Read the same choices without hover
+    steps:
+    - Given a wide panel with a selected house, an open Religion group and focus on a sanctuary
+    - When the layout narrows and the player reopens the collapsed panel using touch
+    - Then the same section, group, inspected house and focused sanctuary are recoverable with their scroll
+      position
+    - And its accessible name, state and quote are available without hover
+    - And the menu gesture does not reach the map
+  - id: ZEU-MENU-SCN-014
+    scenario: Refresh the city while the player reads a group
+    steps:
+    - Given an open Agoras group scrolled to the oil vendor
+    - When an unrelated population update arrives
+    - Then the updated population does not move the list or lose focus
+    - When the scenario removes the oil vendor while other vendor choices remain
+    - Then focus returns to Agoras and the removed choice cannot submit a command

@@ -5,6 +5,8 @@ created_at: '2026-09-24T09:30:00Z'
 updated_at: '2026-10-05T08:06:11Z'
 status: frozen
 maturity: 1.0
+refines:
+- ZEU-SPEC-0065
 inputs:
 - .specgraph/placement-preview-intent.md
 - specs/nodes/ZEU-SPEC-0002.yaml
