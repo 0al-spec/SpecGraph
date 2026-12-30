@@ -5,6 +5,8 @@ created_at: '2026-11-26T10:55:00Z'
 updated_at: '2026-12-03T07:00:39Z'
 status: linked
 maturity: 0.6
+refines:
+- ZEU-SPEC-0004
 relates_to:
 - ZEU-SPEC-0004
 - ZEU-SPEC-0013

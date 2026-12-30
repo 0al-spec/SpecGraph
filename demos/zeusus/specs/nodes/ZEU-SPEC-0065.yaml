@@ -1,0 +1,31 @@
+id: ZEU-SPEC-0065
+title: City views and player controls
+kind: spec
+status: outlined
+maturity: 0.2
+created_at: '2026-12-30T16:46:49Z'
+updated_at: '2026-12-30T16:46:49Z'
+refines:
+- ZEU-SPEC-0068
+inputs:
+- constitution.md
+- docs/demo-implementation-plan.md
+outputs:
+- specs/nodes/ZEU-SPEC-0065.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0065.yaml
+prompt: Trace player actions and visual presentation across camera modes, construction previews, assets,
+  lighting and the in-game menu.
+acceptance:
+- Placement drafts, zoom, appearance variation, touch orbit, lighting and menus are reachable through
+  the presentation branch.
+acceptance_evidence:
+- criterion: Placement drafts, zoom, appearance variation, touch orbit, lighting and menus are reachable
+    through the presentation branch.
+  evidence: Inspect the incoming refines links from ZEU-SPEC-0004, ZEU-SPEC-0025, ZEU-SPEC-0035, ZEU-SPEC-0050,
+    ZEU-SPEC-0059, ZEU-SPEC-0060. Run make specgraph-tree-check in the product repository to check reachability.
+specification:
+  scope: Trace player actions and visual presentation across camera modes, construction previews, assets,
+    lighting and the in-game menu.
+  authority: This outline groups product specifications for navigation. Each detailed contract retains
+    its own status, rules and verification evidence.

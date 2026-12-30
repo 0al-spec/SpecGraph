@@ -5,6 +5,8 @@ created_at: '2026-11-29T07:30:00Z'
 updated_at: '2026-11-29T07:30:00Z'
 status: specified
 maturity: 0.3
+refines:
+- ZEU-SPEC-0064
 relates_to:
 - ZEU-SPEC-0037
 inputs:
