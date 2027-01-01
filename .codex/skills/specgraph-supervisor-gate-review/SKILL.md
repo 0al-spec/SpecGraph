@@ -5,15 +5,12 @@ description: Inspect and resolve SpecGraph supervisor gate states for one bounde
 
 # SpecGraph Supervisor Gate Review
 
+Use the root of the intended SpecGraph checkout or worktree for repository paths
+and commands. Confirm it contains `tools/supervisor.py` before proceeding.
+
 Read first:
 
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/docs/supervisor_manual.md`
-
-Assume repo root:
-
-```bash
-cd /Users/egor/Development/GitHub/0AL/SpecGraph
-```
+- `docs/supervisor_manual.md`
 
 Inspect the target spec and latest run:
 

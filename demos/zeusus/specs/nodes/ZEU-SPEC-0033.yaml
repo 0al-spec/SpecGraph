@@ -5,6 +5,8 @@ created_at: '2026-11-26T16:42:00Z'
 updated_at: '2026-11-26T16:44:59Z'
 status: specified
 maturity: 0.6
+refines:
+- ZEU-SPEC-0032
 relates_to:
 - ZEU-SPEC-0026
 - ZEU-SPEC-0032

@@ -1,0 +1,92 @@
+id: ZEU-SPEC-0059
+title: Warm Mediterranean sunlight and blue skylight in shadow
+kind: spec
+status: specified
+maturity: 0.3
+created_at: '2026-12-20T16:27:58Z'
+updated_at: '2026-12-20T16:27:58Z'
+refines:
+- ZEU-SPEC-0065
+relates_to:
+- ZEU-SPEC-0026
+- ZEU-SPEC-0035
+inputs:
+- specs/nodes/ZEU-SPEC-0026.yaml
+- specs/nodes/ZEU-SPEC-0035.yaml
+- docs/development/art-direction-guide.md
+- docs/evidence/pefki-groves.md
+- conversation_memory/sketches/visual-style/revisions/29911036f2584fd59898c88c69cd953b/notes.hcs
+outputs:
+- specs/nodes/ZEU-SPEC-0059.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0059.yaml
+prompt: Carry the blue of the sky through the shaded parts of a sunlit Zeusus settlement. Preserve the
+  natural materials of Pefki up close and the clarity of the original isometric sprites at city scale.
+acceptance:
+- Warm sun and blue skylight distinguish adjacent faces of the same material across the settlement.
+- Close views retain the distinct materials, planting and depth of Pefki courtyards.
+- At gameplay height the player can distinguish roofs, entrances and a continuous street through shade.
+acceptance_evidence:
+- criterion: Warm sun and blue skylight distinguish adjacent faces of the same material across the settlement.
+  evidence: ZEU-DAYLIGHT-SCN-001 compares sunlit and shaded surfaces within a single coastal view.
+- criterion: Close views retain the distinct materials, planting and depth of Pefki courtyards.
+  evidence: ZEU-DAYLIGHT-SCN-002 compares a playable courtyard with the Pefki study.
+- criterion: At gameplay height the player can distinguish roofs, entrances and a continuous street through
+    shade.
+  evidence: ZEU-DAYLIGHT-SCN-003 checks the street against the legacy isometric reference at comparable
+    scale.
+specification:
+  status_note: Visual direction for scene reviews. The palette examples are proposals. Visual acceptance
+    of the blue skylight treatment remains open.
+  scope: Daylight in the playable 3D world. The legacy view supplies a visual reference. This direction
+    leaves the original sprites, UI colours, simulation, rendering technique and performance settings
+    unchanged.
+  rules:
+    ZEU-DAYLIGHT-001: Sunlit surfaces read warm. Open shadows carry a distinct blue cast from the sky.
+      Deep recesses remain darker than open shade. Keep the blue selective so the sunlit side retains
+      its warmth and individual materials retain their colours.
+    ZEU-DAYLIGHT-002: Use Pefki as the close-view reference for believable plaster, terracotta, stone,
+      planting and contact between buildings and the ground.
+    ZEU-DAYLIGHT-003: Use the original isometric sprites as the reference for colour contrast and readable
+      building forms at gameplay scale. Shadows may conceal small details while the player can still identify
+      an entrance and follow the road under a canopy.
+  palette_study:
+    architecture: Cream limewash in sunlight, blue-grey side walls and deeper recesses beneath terracotta
+      eaves.
+    rock: Golden limestone ledges and cool crevices.
+    vegetation: Olive green on the sunlit crown and muted blue-green in its depths.
+    street: Warm ochre crossed by cool tree shadows.
+    coast: The sea echoes the blues in open shade. The same relationship holds inland with the sea out
+      of frame.
+  bdd_scenarios:
+  - id: ZEU-DAYLIGHT-SCN-001
+    scenario: A shared daylight palette across the cove
+    steps:
+    - Given a coastal street with a limewashed house, limestone, trees and a sunlit road
+    - When the reviewer compares sunlit faces and open shade in the same frame
+    - Then the lit faces retain warm local colour and the shaded faces share a visible blue undertone
+    - And the deepest recesses remain distinct from the sky-lit walls
+  - id: ZEU-DAYLIGHT-SCN-002
+    scenario: The courtyard at close range
+    steps:
+    - Given the Pefki courtyard reference and a playable house beside a tree
+    - When the reviewer inspects the house at close range
+    - Then plaster, roof tiles, stone and foliage retain their distinct colours and surface detail
+    - And the shade across the wall, planting and ground places them in the same light
+  - id: ZEU-DAYLIGHT-SCN-003
+    scenario: Read the street from the normal city camera
+    steps:
+    - Given a row of houses and a tree shadow crossing the street
+    - When the reviewer compares the playable view with the original isometric sprites at comparable building
+      size
+    - Then roof planes, shaded facades and entrances remain distinguishable
+    - And the road remains continuous through the tree shadow
+  source_provenance:
+    owner: On 20 December 2026 the owner identified the pervasive blue in the original Zeus visuals as
+      a defining quality and supplied a legacy isometric view as a lighting reference.
+    interpretation: The Zeusus palette study adapts that observation to the owner's Pefki and forest village
+      references. Individual material examples are art direction suggestions.
+    baseline: The forest village comparison in docs/evidence/pefki-groves.md records the earlier contrast
+      pass. It does not establish acceptance of the blue palette.
+    discussion: Zeusus repository, conversation_memory/sketches/visual-style, revision 29911036f2584fd59898c88c69cd953b,
+      notes blue-throughout and palette-study. Repository paths are relative to the Zeusus checkout.

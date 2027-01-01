@@ -5,6 +5,8 @@ created_at: '2026-11-26T12:24:00Z'
 updated_at: '2026-11-26T12:33:37Z'
 status: linked
 maturity: 0.6
+refines:
+- ZEU-SPEC-0028
 relates_to:
 - ZEU-SPEC-0028
 - ZEU-SPEC-0029

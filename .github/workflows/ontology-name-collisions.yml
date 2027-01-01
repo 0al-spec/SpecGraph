@@ -21,14 +21,31 @@ jobs:
         with:
           persist-credentials: false
 
+      # A workflow path filter would leave this required check pending.
+      - name: Check for changes outside the landing page
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then exit 0; fi
+          git fetch --no-tags --depth=1 origin "$BASE"
+          if git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)landing/**'; then
+            echo "landing_only=true" >> "$GITHUB_OUTPUT"
+            echo "Landing page only. No ontology changes."
+          fi
+
       - uses: actions/setup-python@v6
+        if: steps.scope.outputs.landing_only != 'true'
         with:
           python-version: '3.12'
 
       - name: Install YAML parser
+        if: steps.scope.outputs.landing_only != 'true'
         run: python -m pip install pyyaml==6.0.3
 
       - name: Reproduce the composed graph
+        if: steps.scope.outputs.landing_only != 'true'
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/ontologyc.tar.gz"
@@ -44,6 +61,7 @@ jobs:
             specs/models/review/ontology-overview/generated/ontology.graph.json
 
       - name: Reject newly colliding names
+        if: steps.scope.outputs.landing_only != 'true'
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BASE: ${{ github.event.before }}
@@ -51,6 +69,5 @@ jobs:
           set -euo pipefail
           base="${PR_BASE:-${PUSH_BASE:-$GITHUB_SHA}}"
           if [[ "$base" =~ ^0+$ ]]; then base="$GITHUB_SHA"; fi
-          git fetch --no-tags --depth=1 origin "$base"
           python3 tools/ontology_name_collisions.py --base-ref "$base"
           python3 tools/ontology_import_name_collisions.py --base-ref "$base"

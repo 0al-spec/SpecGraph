@@ -23,7 +23,7 @@ specgraph = "specgraph.cli:main"
 [tool.setuptools]
 include-package-data = false
 packages = ["specgraph", "conversation_notes", "specdraft_preview"]
-py-modules = ["conversation_notes_cli", "specdraft_preview_cli", "ontology_viewer"]
+py-modules = ["conversation_notes_cli", "specdraft_preview_cli", "ontology_viewer", "spec_yaml", "evidence_claim_gate"]
 
 [tool.setuptools.package-dir]
 "" = "tools"
@@ -38,6 +38,7 @@ specgraph = [
     "resources/skills/specgraph-conversation-notes/references/*.md",
     "resources/skills/specgraph-project-ontology/SKILL.md",
     "resources/skills/specgraph-criterion-evidence/SKILL.md",
+    "resources/skills/specgraph-adopt/SKILL.md",
 ]
 specdraft_preview = ["static/*.html", "static/*.css", "static/*.js", "static/*.svg"]
 

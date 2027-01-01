@@ -1,0 +1,28 @@
+id: ZEU-SPEC-0064
+title: Farming, storage and markets
+kind: spec
+status: outlined
+maturity: 0.2
+created_at: '2026-12-30T16:46:49Z'
+updated_at: '2026-12-30T16:46:49Z'
+refines:
+- ZEU-SPEC-0067
+inputs:
+- constitution.md
+- docs/demo-implementation-plan.md
+outputs:
+- specs/nodes/ZEU-SPEC-0064.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0064.yaml
+prompt: Follow food and materials from fields, livestock and orchards to storage and distribution.
+acceptance:
+- Wheat farms, granaries, markets, sheep, orchards and storehouses are reachable through the economy branch.
+acceptance_evidence:
+- criterion: Wheat farms, granaries, markets, sheep, orchards and storehouses are reachable through the
+    economy branch.
+  evidence: Inspect the incoming refines links from ZEU-SPEC-0036, ZEU-SPEC-0037, ZEU-SPEC-0038, ZEU-SPEC-0039,
+    ZEU-SPEC-0040, ZEU-SPEC-0048. Run make specgraph-tree-check in the product repository to check reachability.
+specification:
+  scope: Follow food and materials from fields, livestock and orchards to storage and distribution.
+  authority: This outline groups product specifications for navigation. Each detailed contract retains
+    its own status, rules and verification evidence.

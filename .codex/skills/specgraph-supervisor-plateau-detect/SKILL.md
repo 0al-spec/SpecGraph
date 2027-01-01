@@ -5,15 +5,12 @@ description: Detect when a SpecGraph node has reached structural refinement plat
 
 # SpecGraph Supervisor Plateau Detect
 
+Use the root of the intended SpecGraph checkout or worktree for repository paths
+and commands. Confirm it contains `tools/supervisor.py` before proceeding.
+
 Read first:
 
-- `/Users/egor/Development/GitHub/0AL/SpecGraph/docs/supervisor_manual.md`
-
-Assume repo root:
-
-```bash
-cd /Users/egor/Development/GitHub/0AL/SpecGraph
-```
+- `docs/supervisor_manual.md`
 
 Inspect:
 

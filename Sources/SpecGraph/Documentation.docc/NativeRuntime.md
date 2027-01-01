@@ -26,7 +26,39 @@ other operations run in the selected product workspace. Project-owned Git,
 notes, specs and runs are not installed data. Each workspace must be explicitly
 selected, and an existing workspace or Git history is not overwritten by setup.
 
-Install the version-matched ontology skill into the product project explicitly:
+## Adopt an existing product
+
+For a new workspace, run the installed native launcher from the product root.
+Set WORKSPACE to an empty knowledge directory and replace PRODUCT_ID with the project ID.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" bootstrap -- --project "$PWD" --project-id PRODUCT_ID
+```
+
+Bootstrap initializes the workspace and installs four project skills, preserving
+local edits. Exit 0 confirms both steps. Exit 1 indicates a conflict, and
+a permission error returns 2. If skill installation fails after initialization,
+use the reported `retry_skills` arguments in a terminal allowed to write to
+the original product. Keep the product path unchanged. Start a fresh agent session
+from that root to check discovery. The receipt leaves `agent_discovery` at
+`not_checked` since installed files alone cannot establish use.
+
+The standalone `init` leaves project skills uninstalled. Follow `specgraph-adopt` to
+transfer existing documentation. Set PRODUCT to the product directory and
+WORKSPACE to its knowledge workspace. Run each command separately, inspect
+the preview and preserve local edits before applying changes.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT"
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- skill sync --project "$PRODUCT" --apply
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" draft -- doctor --project "$PRODUCT" --workspace "$WORKSPACE"
+```
+
+Run doctor again after adding nodes. It reads project skills, config and YAML.
+Exit 1 flags gaps including an empty graph. A passing report still needs
+Supervisor graph checks and visual confirmation of Scope in SpecSpace.
+
+For a single ontology skill, use the version-matched installer explicitly.
 
 ```sh
 <new-runtime-directory>/specgraph-runtime --workspace /absolute/knowledge/workspace \

@@ -56,6 +56,34 @@ dependencies and the pinned SpycificationCore Git commit; this is not a fully
 offline bundle. Full supervisor packaging, Docker and native Windows support
 remain separate follow-ups.
 
+## Synchronize project skills
+
+Use a runtime revision that includes `skill sync`. Preview the bundled adoption (`specgraph-adopt`), notes,
+project ontology and criterion evidence skills in an existing project.
+
+```sh
+specgraph skill sync --project .
+specgraph skill sync --project . --apply
+specgraph skill sync --project .
+```
+
+The first command is read-only. Add `--name specgraph-project-ontology` to
+limit the selection. The native launcher forwards the same arguments through
+`draft -- skill sync --project /absolute/product/project`. No network is needed.
+
+The JSON report lists the managed files that differ. Exit 0 means current or
+successfully applied. Exit 1 means pending changes or a blocked selection.
+Exit 2 reports invalid options, unsafe paths or an I/O failure.
+
+Only missing directories and recognized older file sets are eligible for
+installation or update. A modified or incomplete skill blocks the entire
+selection before writes. Preserve local work separately before resolving it.
+Extra files are ignored. Use a single writer. Replacement is atomic per updated
+file, with no batch rollback on I/O failure. Rerun the preview after any failure.
+
+Contributor skills have a separate explicit source and destination. See
+`.codex/skills/README.md` in the matching checkout for personal installations.
+
 ## Distribution verification
 
 Source tests characterize the preserved façades, but only an installed wheel
@@ -80,3 +108,29 @@ present in the PR is not evidence of an executed installation check.
 The five draft obligations are SD-DIST-CLI, SD-DIST-RESOURCES, SD-DIST-DATA,
 SD-DIST-SKILL and SD-DIST-COMPAT. Source capture and supervisor intake preserve
 their origin. No model refinement or canonical publication is claimed.
+
+## Check project setup
+
+For a new workspace, run the installed native launcher from the product root.
+Set WORKSPACE to an empty knowledge directory and replace PRODUCT_ID with the project ID.
+
+```sh
+"$RUNTIME/specgraph-runtime" --workspace "$WORKSPACE" bootstrap -- --project "$PWD" --project-id PRODUCT_ID
+```
+
+Bootstrap initializes the workspace and installs four project skills, preserving
+local edits. Exit 0 confirms both steps. Exit 1 indicates a conflict, and
+a permission error returns 2. If skill installation fails after initialization,
+use the reported `retry_skills` arguments in a terminal allowed to write to
+the original product. Keep the product path unchanged. Start a fresh agent session
+from that root to check discovery. The receipt leaves `agent_discovery` at
+`not_checked` since installed files alone cannot establish use.
+
+Run `specgraph doctor --project .` after transferring existing documents.
+Add `--workspace /absolute/knowledge/workspace` for a separate knowledge root.
+Doctor reads project skills, configuration and node YAML under `specs/nodes/`.
+Exit 0 means these checks passed. Exit 1 identifies gaps including missing
+skills or an empty graph. Exit 2 reports invocation or unsafe path errors.
+For Scope use string lists at `specification.scope.in` and
+`specification.scope.out`. Check graph health with Supervisor and inspect
+the rendered scope in SpecSpace separately.

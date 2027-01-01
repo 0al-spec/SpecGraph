@@ -1,0 +1,31 @@
+id: ZEU-SPEC-0066
+title: Performance and scheduling
+kind: spec
+status: outlined
+maturity: 0.2
+created_at: '2026-12-30T16:46:49Z'
+updated_at: '2026-12-30T16:46:49Z'
+refines:
+- ZEU-SPEC-0068
+inputs:
+- constitution.md
+- docs/demo-implementation-plan.md
+outputs:
+- specs/nodes/ZEU-SPEC-0066.yaml
+allowed_paths:
+- specs/nodes/ZEU-SPEC-0066.yaml
+prompt: Follow the use of rendering resources and the scheduling of city work across the engine and its
+  clients.
+acceptance:
+- Visual efficiency, deterministic scheduling and the UI executor boundary are reachable through the performance
+  branch.
+acceptance_evidence:
+- criterion: Visual efficiency, deterministic scheduling and the UI executor boundary are reachable through
+    the performance branch.
+  evidence: Inspect the incoming refines links from ZEU-SPEC-0034, ZEU-SPEC-0049, ZEU-SPEC-0058. Run make
+    specgraph-tree-check in the product repository to check reachability.
+specification:
+  scope: Follow the use of rendering resources and the scheduling of city work across the engine and its
+    clients.
+  authority: This outline groups product specifications for navigation. Each detailed contract retains
+    its own status, rules and verification evidence.

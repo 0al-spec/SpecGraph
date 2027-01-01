@@ -5,6 +5,8 @@ created_at: '2026-10-03T22:21:00Z'
 updated_at: '2026-10-05T04:52:21Z'
 status: frozen
 maturity: 1.0
+refines:
+- ZEU-SPEC-0065
 inputs:
 - .specgraph/legacy-camera-zoom-intent.md
 - docs/adr/0003-switchable-renderer-camera-modes.md

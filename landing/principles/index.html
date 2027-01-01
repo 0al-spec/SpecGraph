@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From intent to outcome — SpecGraph principles</title>
+  <meta name="description" content="Five principles for preserving intent from the first conversation to a working product. See how a correct label can hide a mistake in the handoff.">
+  <link rel="canonical" href="https://specgraph.tech/principles/">
+  <link rel="alternate" hreflang="en" href="https://specgraph.tech/principles/">
+  <link rel="alternate" hreflang="ru" href="https://specgraph.tech/principles/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://specgraph.tech/principles/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="From intent to outcome — SpecGraph principles">
+  <meta property="og:description" content="Five principles for preserving intent from the first conversation to a working product. See how a correct label can hide a mistake in the handoff.">
+  <meta property="og:url" content="https://specgraph.tech/principles/">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;text=SpecGraph&amp;display=swap">
+  <link rel="stylesheet" href="./principles.css">
+  <script defer src="./replay.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header class="page-head">
+  <div class="wrap bar">
+    <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="./marks.svg#brand"/></svg>SpecGraph</a>
+    <nav aria-label="On this page">
+      <a href="#principles">Principles</a>
+      <a href="#example">Example</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <div class="utilities">
+      <div class="languages" role="group" aria-label="Language"><span aria-current="page">EN</span><span aria-hidden="true">/</span><a lang="ru" hreflang="ru" href="ru/">RU</a></div>
+      <a class="launch" href="https://specgraph.space">Open SpecSpace <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="content">
+  <div class="wrap intro">
+    <div class="hero-copy">
+      <p class="eyebrow">Executable intent</p>
+      <h1>From <em>intent</em><br>to outcome.</h1>
+      <p class="lead">Every test passed. Did people get what they asked for? <span class="wordmark">SpecGraph</span> connects the original intent to the code, the checks and the way the product behaves after release.</p>
+      <div class="actions">
+        <a class="primary" href="#example">Explore the example <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
+        <a class="underlined" href="#principles">Read the principles</a>
+      </div>
+    </div>
+    <figure class="drawing">
+      <img data-inline-layers src="./layers.svg" width="704" height="666" alt="From the original request through the domain model and code to an observable outcome." fetchpriority="high">
+      <ol class="layers" aria-hidden="true">
+        <li>Intent</li>
+        <li>Model</li>
+        <li>Code</li>
+        <li>Outcome</li>
+      </ol>
+      <button type="button" class="replay" hidden aria-label="Replay animation" title="Replay animation"></button>
+    </figure>
+  </div>
+
+  <section id="principles" class="wrap split">
+    <div class="section-copy">
+      <p class="index">01 / Principles</p>
+      <h2>What makes intent <em>executable?</em></h2>
+      <p>Turning an idea into working software starts with understanding who acts, what should change and how to verify it.</p>
+    </div>
+    <ol class="principles">
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#source"/></svg>
+        <div>
+          <h3>Preserving the author’s words.</h3>
+          <p>The ideas, feedback and clarifications the author shares during development are part of their intent. The specification captures what they mean and links back to their original words in the conversation.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#model"/></svg>
+        <div>
+          <h3>Describing the change.</h3>
+          <p>Who can act on what, and under which conditions? What should change after each action? Which rules must always hold? The answers define the product’s ontology. Tests and observations of the running software show whether each action had the expected effect and whether those rules (the product’s invariants) held.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#derive"/></svg>
+        <div>
+          <h3>Defining the rule once.</h3>
+          <p>The specification states each business rule once. An AI agent implements the business logic, and a generator produces the code to test that logic and observe it as it runs. The same specification guides development, testing and monitoring after release.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#trace"/></svg>
+        <div>
+          <h3>Checking each handoff.</h3>
+          <p>Each step is checked against both the previous step and the original request. During refactoring, static code analysis is complemented by benchmarks and observations of the program’s behavior before and after the changes. This can reveal where the product breaks a promise to the user even when every test passes.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="icon" aria-hidden="true"><use href="./marks.svg#effect"/></svg>
+        <div>
+          <h3>Verifying the outcome for users.</h3>
+          <p>After release, the team checks which version each user group ran, who had access to the changes and who used them. The criteria agreed on with the author help determine whether the product met the original business goal. The team records any gaps in the specification and fixes them in the next development cycle.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="example" class="example">
+    <div class="wrap">
+      <p class="index">02 / Example</p>
+      <div class="demo-intro">
+        <h2>One rule. <em>Five scenarios.</em></h2>
+        <div>
+          <p>A shop promises express shipping for every priority order, even if it ships in two parcels. The app chooses a rate and sends it to the label printer.</p>
+          <p>SpecLink checks the choice against the rule and verifies which rate reached the printer. Start with the substitution. The label looks right and the test passes.</p>
+        </div>
+      </div>
+      <fieldset class="demo">
+        <legend class="visually-hidden">Choose a call to see its code and observations</legend>
+        <input class="visually-hidden" type="radio" id="correct" name="call">
+        <label for="correct">Correct</label>
+        <input class="visually-hidden" type="radio" id="choice" name="call">
+        <label for="choice">Wrong choice</label>
+        <input class="visually-hidden" type="radio" id="masked" name="call" checked>
+        <label for="masked">Substitution</label>
+        <input class="visually-hidden" type="radio" id="output" name="call">
+        <label for="output">Wrong label</label>
+        <input class="visually-hidden" type="radio" id="gap" name="call">
+        <label for="gap">No record</label>
+        <div class="run">
+          <div class="listing">
+            <ol aria-label="Illustrative JavaScript">
+              <li class="decision"><code><b>const</b> rate = choose(order)</code><span class="express-rate">Selected express<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span><span class="when-choice bad">Selected standard<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
+              <li class="use-rate"><code><b>const</b> tag = label(rate)</code><span class="confirmed">Passed on<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span></li>
+              <li class="fault when-masked"><code><b>const</b> tag = label(<i>"standard"</i>)</code><span class="bad">Swapped<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
+              <li class="block"><code><b>function</b> label(input) {</code></li>
+              <li class="record"><code>  record(input)</code><span>Recorded<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span></li>
+              <li class="unknown when-gap"><code>  // record(input)</code><span>No record<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-missing"/></svg></span></li>
+              <li class="derived"><code>  <b>return</b> input.toUpperCase()</code></li>
+              <li class="override when-masked"><code>  <b>return</b> <i>"EXPRESS"</i></code><span>Override<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-warning"/></svg></span></li>
+              <li class="fault when-output"><code>  <b>return</b> <i>"STANDARD"</i></code><span class="bad">Wrong label<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
+              <li><code>}</code></li>
+              <li class="block assertion"><code>assert(tag === <i>"EXPRESS"</i>)</code><span class="express-mark">Test passed<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-pass"/></svg></span><span class="standard-mark bad">Test failed<svg class="icon" aria-hidden="true"><use href="./marks.svg#status-fail"/></svg></span></li>
+            </ol>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div><span class="express-rate">Priority order</span><span class="when-choice">Priority · 2 parcels</span><svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></div>
+            <strong><span class="express-mark">EXPRESS</span><span class="standard-mark">STANDARD</span></strong>
+            <div class="barcode"></div>
+            <div><span>Service label</span><span>SG—01</span></div>
+          </div>
+          <div class="report" aria-live="polite" aria-atomic="true">
+            <ol class="trace">
+              <li>
+                <span>Decision</span>
+                <strong class="express-rate">express</strong>
+                <strong class="when-choice">standard</strong>
+              </li>
+              <li>
+                <span>Printer input</span>
+                <strong class="when-correct">express</strong>
+                <strong class="when-choice">standard</strong>
+                <strong class="when-masked">standard</strong>
+                <strong class="when-output">express</strong>
+                <strong class="when-gap">Unknown</strong>
+              </li>
+              <li>
+                <span>Printed mark</span>
+                <strong class="express-mark">EXPRESS</strong>
+                <strong class="standard-mark">STANDARD</strong>
+              </li>
+            </ol>
+            <div class="finding when-correct">
+              <h3>Match</h3>
+              <p>The app chose express. The printer received that same rate and printed EXPRESS. Both the choice and the handoff were correct for this order.</p>
+            </div>
+            <div class="finding when-choice">
+              <h3>The choice was wrong</h3>
+              <p>This order has two parcels. An extra condition, <code>pieces === 1</code>, limits express to single parcels. The printer received exactly what the app chose. The original promise was already broken.</p>
+            </div>
+            <div class="finding when-masked">
+              <h3>The wrong rate reached the printer</h3>
+              <p>The app sent standard instead of express. The template printed EXPRESS anyway. The test checked only the label, so it missed the bug.</p>
+            </div>
+            <div class="finding when-output">
+              <h3>The label was wrong</h3>
+              <p>The printer received express, but the template returned STANDARD. The test caught the error. The input record confirms that the rate reached the printer unchanged.</p>
+            </div>
+            <div class="finding when-gap">
+              <h3>Evidence gap</h3>
+              <p>The call to <code>record</code> is commented out. Without a log entry, SpecLink cannot verify which rate reached the printer on this run.</p>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="notes">
+        <p>Simplified JavaScript based on the BoundDispatch pilot in Swift. The checks stop at the label. Shipment needs separate evidence.</p>
+        <a href="https://github.com/0al-spec/SpecLink/tree/dd5ca1b68a0d082fb11ab93e8682d6550cca3e33/Examples/BoundDispatch">View Swift example <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+      </div>
+      <details class="wiring">
+        <summary><strong>What does SpecLink generate?</strong></summary>
+        <div>
+          <div>
+            <h3>The developer defines the rule</h3>
+            <p>The developer writes the logic for choosing a rate and printing a label, selects a template provider and identifies the field that holds the rate before the template is applied. The pilot requires an explicit binding in <code>client.bind</code>.</p>
+          </div>
+          <div>
+            <h3>The generator connects the steps</h3>
+            <p>SpecLink generates Swift code that connects the steps through <code>DecisionFlow</code>. Only the step that prepares the print job can read the templates. With recording enabled, the decision, input and result can be traced to the same call.</p>
+          </div>
+        </div>
+        <a class="underlined" href="https://github.com/0al-spec/SpecLink/blob/54a7fcfb9dc0f32d54c01bf7333fb4cec12f9402/.specgraph-workspace/docs/proposals/0010-executable-intent.md">Read the architecture proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+      </details>
+    </div>
+  </section>
+
+  <section id="evidence" class="wrap split">
+    <div class="section-copy">
+      <p class="index">03 / Evidence</p>
+      <h2>What can we <em>verify?</em></h2>
+      <p>Follow a requirement from agreement to release and use. Each claim needs evidence of its own. A missing link tells you what to check next.</p>
+      <a class="underlined" href="https://github.com/0al-spec/FeaturePassport/blob/d41deca2cd548d21a8599fd6532dac493697b10e/docs/proposals/0001_feature_runtime_evidence_layer.md">Read the proposal <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+    </div>
+    <div class="levels">
+      <h3 class="mono">FeaturePassport · Proposed evidence levels</h3>
+      <details>
+        <summary><span class="mono">L0</span><strong>Specified</strong><span>What did we agree to?</span></summary>
+        <p>The source, revision and acceptance criterion identify what counts as success.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L1</span><strong>Implemented</strong><span>Where is the change?</span></summary>
+        <p>A code reference links this criterion to a particular change. A separate test record tells you what ran and what it checked.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L2</span><strong>Built</strong><span>Which build contains it?</span></summary>
+        <p>A build attestation links a specific artifact to the source revision and generated code used to build it.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L3</span><strong>Released</strong><span>Where did it ship?</span></summary>
+        <p>The release record identifies the production artifact, destination and time. A rollback changes which version you expect to find.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L4</span><strong>Runtime seen</strong><span>Which version ran?</span></summary>
+        <p>The app reports which build is running in production. A test on a staging server only shows what ran there.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L5</span><strong>Feature exposed</strong><span>Who saw the feature?</span></summary>
+        <p>A rollout can make a feature visible to only part of the audience. Record exposure at the surface where it appears.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L6</span><strong>Path executed</strong><span>Did the operation run?</span></summary>
+        <p>Linked observations show which path ran for one operation. A decision and the value received by its consumer can differ.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L7</span><strong>Effect committed</strong><span>What actually changed?</span></summary>
+        <p>Compare durable state before and after the operation, or confirm the receiving system accepted its effect. Check for unwanted changes too.</p>
+      </details>
+      <details>
+        <summary><span class="mono">L8</span><strong>Outcome completed</strong><span>Did people get what they asked for?</span></summary>
+        <p>Compare the observed result with the original criterion. Keep the conclusion within the audience and time window that the evidence covers.</p>
+      </details>
+    </div>
+  </section>
+  <section class="closing">
+    <div class="wrap">
+      <h2>Start with <em>one requirement.</em></h2>
+      <p>Write down what someone should be able to do. Then ask what you would need to observe to know it worked.</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/0al-spec/SpecGraph">Explore on GitHub <svg class="icon" aria-hidden="true"><use href="./marks.svg#external"/></svg></a>
+        <a class="underlined" href="/#contact">Discuss a pilot</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap bar">
+  <a class="brand" href="/"><svg class="icon" aria-hidden="true"><use href="./marks.svg#brand"/></svg>SpecGraph</a>
+  <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="./marks.svg#down"/></svg></a>
+</footer>
+</body>
+</html>

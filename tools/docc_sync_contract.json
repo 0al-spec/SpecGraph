@@ -88,6 +88,16 @@
       ]
     },
     {
+      "id": "project-adoption",
+      "description": "Keep setup discovery, project skill sync and doctor visible on both installation paths.",
+      "docs": ["README.md"],
+      "docc": [
+        "Sources/SpecGraph/Documentation.docc/NativeRuntime.md",
+        "Sources/SpecGraph/Documentation.docc/SpecDraftDistribution.md"
+      ],
+      "required_terms": ["specgraph-adopt", "skill sync --project", "doctor --project", "bootstrap -- --project", "retry_skills"]
+    },
+    {
       "id": "worktree-lifecycle",
       "description": "Worktree closeout preserves local work and explicit recovery without canonical adoption.",
       "docs": ["docs/worktree_lifecycle.md", "CONTRIBUTING.md", "AGENTS.md", ".codex/skills/worktree-lifecycle/SKILL.md"],

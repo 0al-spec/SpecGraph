@@ -5,6 +5,8 @@ status: specified
 maturity: 0.3
 created_at: '2026-12-12T17:39:00Z'
 updated_at: '2026-12-12T17:46:00Z'
+refines:
+- ZEU-SPEC-0065
 relates_to:
 - ZEU-SPEC-0025
 - ZEU-SPEC-0030

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5">
+  <symbol id="brand" viewBox="0 0 44 40">
+    <g stroke-width="1.8">
+      <circle cx="6" cy="20" r="4.5"/>
+      <circle cx="36" cy="5.5" r="4.5"/>
+      <circle cx="36" cy="34.5" r="4.5"/>
+      <path d="M25 5c-3 0-5 1-5 5v5c0 3-1 5-4 5 3 0 4 2 4 5v5c0 4 2 5 5 5"/>
+    </g>
+  </symbol>
+  <symbol id="external" viewBox="0 0 20 20">
+    <path d="M4 16 16 4M4 4h12v12"/>
+  </symbol>
+  <symbol id="down" viewBox="0 0 20 20">
+    <path d="M10 2v16m-7-7 7 7 7-7"/>
+  </symbol>
+  <symbol id="source" viewBox="0 0 56 56">
+    <circle cx="28" cy="28" r="20"/>
+    <circle cx="28" cy="28" r="12"/>
+    <circle cx="28" cy="28" r="4" fill="currentColor"/>
+    <path d="M2 28h11m30 0h11M28 2v11m0 30v11"/>
+  </symbol>
+  <symbol id="model" viewBox="0 0 56 56">
+    <path d="M11 25 24 12m8 0 13 13M10 31l15 14m6 0 14-14M14 28h28M28 14v28"/>
+    <circle cx="28" cy="9" r="5"/>
+    <circle cx="28" cy="47" r="5"/>
+    <circle cx="9" cy="28" r="5"/>
+    <circle cx="47" cy="28" r="5" fill="currentColor"/>
+  </symbol>
+  <symbol id="derive" viewBox="0 0 56 56">
+    <path d="M5 17 28 5l23 12-23 12zM5 28l23 12 23-12M5 39l23 12 23-12"/>
+    <path d="m5 17 23-12 23 12-23 12z" fill="currentColor" stroke="none" opacity=".14"/>
+  </symbol>
+  <symbol id="trace" viewBox="0 0 56 56">
+    <path d="M4 14h14c12 0 8 28 20 28h12M4 42h14c12 0 8-28 20-28h12" />
+    <path d="M43 7l7 7-7 7m0 14 7 7-7 7"/>
+    <path d="M4 28h48" stroke-dasharray="2 4"/>
+  </symbol>
+  <symbol id="effect" viewBox="0 0 56 56">
+    <path d="M5 22V6h16m14 0h16v16m0 12v16H35m-14 0H5V34"/>
+    <path d="M15 28h7l5-11 5 21 4-10h6"/>
+  </symbol>
+  <symbol id="status-pass" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M6 10l3 3 5-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-fail" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M7 7l6 6M13 7l-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-warning" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M10 5.8v5M10 14v.1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="status-missing" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="9"/>
+    <path d="M7.5 8a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 1.8M10 14v.1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
