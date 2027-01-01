@@ -1,6 +1,6 @@
 {
   "artifact_kind": "specgraph.intent-decision-review/v1",
-  "base_sha": "13db85f5b6af7a7e9d4f07622473b97f4258a2c0",
+  "base_sha": "cfb3f5ea02a227ac3b7b7b04a30d7b3734da5639",
   "decisions": [
     {
       "change_sha256": "025e87650d08fc9817bd2201c8ebf70144f27080d17f8f55582417a5996d5dcf",
