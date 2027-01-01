@@ -1,0 +1,144 @@
+{
+  "artifact_kind": "scenario_diagnostic_defect_observation",
+  "schema_version": 1,
+  "defect_id": "MISSING-CALLER-DIAGNOSTIC-20261226",
+  "status": "fix_prepared_review_pending",
+  "recorded_at": "2026-12-26T14:22:31.684664+00:00",
+  "source_base_revision": "13db85f5b6af7a7e9d4f07622473b97f4258a2c0",
+  "proposal_id": "0246",
+  "target_spec_id": "SG-SPEC-0003",
+  "specdraft": {
+    "sketch": "0246-scenario-observation",
+    "revision": "cc5a598e722d4375a7b81013c1072492",
+    "canonical": false,
+    "metadata_sha256": "f4e56d66e76093deb7385c92b2ea8cc193a20cb46995afcbabcffd0041ac5648"
+  },
+  "affected_contract_refs": [
+    "specs/nodes/SG-SPEC-0003.yaml#/acceptance/1",
+    "docs/supervisor_manual.md#graph-health-observation"
+  ],
+  "baseline": {
+    "repository": "0al-spec/SpecLink",
+    "revision": "09b96096dfe092a7f19bb7c4c1efe3592f412850",
+    "node": ".specgraph-workspace/specs/nodes/SPECLINK-SPEC-0028.yaml",
+    "criterion": "/acceptance/0",
+    "scenario_id": "SPECLINK-MAP-0028-GLOBAL",
+    "step_index": 1,
+    "graph_health": {
+      "diagnostic_outcome": "done",
+      "signals": []
+    },
+    "reconciliation": {
+      "worktree_spec_count": 43,
+      "errors": []
+    }
+  },
+  "gap": "Structural inspection cannot distinguish an adapter effect from the direct consumer call at this step.",
+  "controls": [
+    {
+      "speclink_commit": "09b96096dfe092a7f19bb7c4c1efe3592f412850",
+      "node_sha256": "d5664e29e5e872efdd9572723332ca4a54c154a87f7b4ea4501555f95f46c297",
+      "report_sha256": "50552b88af488d603842b984460ddda0ffba841bf85f7ff5ad4c4fc6481a787e",
+      "witness_sha256": "a4ed355dffe87b2441614bf7dd8d2154c3b2dec5f8a1b7948ec13b00743fa712",
+      "reviewed_source": "Examples/RouteEffects/Pilot.swift:35,71-75,99 passes the effect through the adapter callback.",
+      "global_witness": {
+        "captures": 1,
+        "entries": 1,
+        "globalChanges": 1,
+        "operationID": "8530495561951189802",
+        "otherChanges": 0,
+        "protectedChanges": 0
+      },
+      "expected_state": "review_gap",
+      "replay": {
+        "reported_actor": "adapter",
+        "reported_site": "Adapter.afterCapture",
+        "obligation_sha256": "8155b4e54c8e9a3c11007d1c4ed9715310d03473ef8cef87f1d2783aaa79b103",
+        "state": "review_gap",
+        "findings": [
+          "actor_mismatch"
+        ]
+      }
+    },
+    {
+      "speclink_commit": "2796faad75e835a9d222470b2cd437d297475465",
+      "node_sha256": "24f36fa24ba26e5c0d88d46a8bf4c0a85de324080219a4589a5361fca37ede36",
+      "report_sha256": "2dfe0d69913e5b28a9712c3acce984e7a4e8967f1a0f5838f2ff729a25ced2b9",
+      "witness_sha256": "5a36f27c7a41c04c8c5f68bf6833f4396d67b58705bedf94c03757a1ede8529a",
+      "reviewed_source": "Examples/RouteEffects/Pilot.swift:40-43,69-80,110 calls closeGlobalRoad directly in select with a passive callback.",
+      "global_witness": {
+        "captures": 1,
+        "entries": 1,
+        "globalChanges": 1,
+        "globalChangesAtEntry": 1,
+        "operationID": "17119436222964272789",
+        "otherChanges": 0,
+        "protectedChanges": 0
+      },
+      "expected_state": "reported_match",
+      "replay": {
+        "reported_actor": "consumer",
+        "reported_site": "select.closeGlobalRoad",
+        "obligation_sha256": "2b7cd2becf5e9204eeebc7ed57c9ef5a205627874d4274ec54df49c2ee1774ce",
+        "state": "reported_match",
+        "findings": []
+      }
+    }
+  ],
+  "scope": "The caller attribution comes from source review. The retained provider reports and witnesses supply operation IDs and effects. A distinct source label cannot prove independence. Neither result covers adapter internals.",
+  "trust": "provider_reported",
+  "admission": "not_evaluated",
+  "implementation_refs": [
+    "tools/supervisor.py",
+    "tools/scenario_observation.py",
+    "tools/scenario_observation_spec.py"
+  ],
+  "regression_refs": [
+    "tests/test_supervisor_scenario_observation.py::test_callback_only_write_leaves_review_gap",
+    "tests/test_supervisor_scenario_observation.py::test_direct_call_with_separate_witness",
+    "tests/test_supervisor_scenario_observation.py::test_hidden_adapter_has_a_separate_binding",
+    "tests/test_supervisor_scenario_observation.py::test_incomplete_observation"
+  ],
+  "handles": {
+    "user_intent": "user_intent::0246-scenario-observation",
+    "operator_request": "operator_request::0246-scenario-observation",
+    "proposal": "proposal::0246-scenario-observation"
+  },
+  "paths": {
+    "user_intent": "intent_layer/nodes/user_intent--0246-scenario-observation--14b0d619.json",
+    "operator_request": "intent_layer/nodes/operator_request--0246-scenario-observation--a880c43d.json",
+    "proposal": "proposal_lane/nodes/proposal--0246-scenario-observation--3aa5dd2e.json"
+  },
+  "executor_invoked": false,
+  "canonical_mutations_allowed": false,
+  "evidence_admission_allowed": false,
+  "closure": {
+    "status": "review_pending",
+    "merged_fix": false,
+    "historical_result_rewritten": false
+  },
+  "source_ref": "docs/archive/proposal_sources/0246_scenario_observation.md",
+  "source_sha256": "f2d97b56d514d5632960c293fd641e3e2ecfeab376f55bb79f0854acf0a9a9f1",
+  "proposal_ref": "docs/proposals/0246_scenario_observation.md",
+  "proposal_sha256": "289778659b413c592f3fbb3e34f3baad5cfe782b5b95b816b66fc54496286a23",
+  "intent_ref": "docs/proposals/0246_scenario_observation.intent.yaml",
+  "intent_sha256": "13c60758a423cd1bfa9db1549bd4a4a1925c84aafada0f5a9bf66299006fcee1",
+  "operator_request_ref": "docs/reviews/0246_scenario_observation/operator-request.json",
+  "operator_request_sha256": "ce808d3495db5ff47f81ea91747bbd8c788ae6e1e0693434deb4831cba547e0c",
+  "local_verification": {
+    "method": "Replayed the Python Supervisor CLI over rooted snapshots using manually mapped provider reports. Checked all six input pins and each retained executable against its report. No new Swift execution.",
+    "modes": [
+      "summary",
+      "full"
+    ],
+    "graph_health_unchanged": true,
+    "obligation": {
+      "actor": "consumer",
+      "call_site": "select.closeGlobalRoad",
+      "effect": "global_write"
+    },
+    "missing_report": "review_gap: missing_observation",
+    "wrong_revision_report": "review_gap: obligation_mismatch",
+    "limit": "Replacing the callback report actor and site with the expected values also returned reported_match. This establishes agreement between declarations only. Admission stayed not_evaluated."
+  }
+}

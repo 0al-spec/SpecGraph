@@ -1,0 +1,59 @@
+{
+  "artifact_kind": "specgraph.intent-decision-review/v1",
+  "base_sha": "cfb3f5ea02a227ac3b7b7b04a30d7b3734da5639",
+  "decisions": [
+    {
+      "change_sha256": "025e87650d08fc9817bd2201c8ebf70144f27080d17f8f55582417a5996d5dcf",
+      "disposition": "mechanics",
+      "implementation_refs": [
+        {
+          "path": "tools/scenario_observation.py",
+          "symbol": "_binding_gap"
+        },
+        {
+          "path": "tools/scenario_observation.py",
+          "symbol": "_observation_gap"
+        },
+        {
+          "path": "tools/native_bdd/boundary.py",
+          "symbol": "load_native_bdd"
+        }
+      ],
+      "rationale": "The existing native BDD loader checks the document and scenario IDs. The adapter locates the requested index and checks exact spec and byte identities before comparing calls. Missing input or a failed lookup has no observation to compare. This lookup requires no separate authority or evidence policy.",
+      "specification_refs": []
+    },
+    {
+      "change_sha256": "12ca36443ba58faee02418d6b5fd6cb68032b52ef6484065fd0cda7ca4972839",
+      "disposition": "new_specification",
+      "implementation_refs": [
+        {
+          "path": "tools/scenario_observation.py",
+          "symbol": "_observation_gap"
+        }
+      ],
+      "rationale": "The FirstMatch rule evaluates immutable call and witness facts. It reports the first discrepancy in caller, site, effect, operation or witness source. A count on the right operation still leaves a gap when the adapter made the call.",
+      "specification_refs": [
+        {
+          "path": "tools/scenario_observation_spec.py",
+          "symbol": "SCENARIO_OBSERVATION_SPEC"
+        }
+      ]
+    },
+    {
+      "change_sha256": "760453d09b14a52f1af0ab8be430c8e2da5e8982709e0e65fbfe64049d4d2ee0",
+      "disposition": "mechanics",
+      "implementation_refs": [
+        {
+          "path": "tools/scenario_observation.py",
+          "symbol": "scenario_observation"
+        }
+      ],
+      "rationale": "The CLI attaches the optional comparison beside the unchanged structural report. The serializer emits the same provider provenance and unevaluated admission constants on both branches. There is no trust selection or admission decision to extract. The reported labels may come from one provider. The gate cannot parse the oversized tools/supervisor.py as a symbol reference. The optional branch in _run_graph_health_observation and forwarding in supervisor_output_summary were checked by comparing the CLI outputs in both modes.",
+      "specification_refs": []
+    }
+  ],
+  "intent_delta_sha256": "d0f37d4d7f89da39946458a2fc6e40e856eb4bcddfbdcee567f3c3f8d00cc96a",
+  "pr_body_sha256": "54897a3f362ceae361c27a329dd4066a86f01014ff5780e2455a23d324e7390b",
+  "schema_version": 1,
+  "source_scope_sha256": "e23f7ba8fa53321af549a3888d63d27bacea0f0a45541282d30597fcc85411e0"
+}

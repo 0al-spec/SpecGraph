@@ -50974,6 +50974,7 @@ def supervisor_output_summary(payload: dict[str, Any]) -> dict[str, Any]:
         "source_spec_id",
         "source_title",
         "diagnostic_outcome",
+        "scenario_observation",
     ):
         if field in payload:
             summary[field] = copy.deepcopy(payload[field])
@@ -55654,6 +55655,7 @@ def _run_graph_health_observation(
     target_spec: str | None,
     incompatible_options: tuple[object, ...],
     output_mode: str,
+    scenario_inputs: tuple[Path, Path | None] | None = None,
 ) -> int:
     if not target_spec:
         print("--observe-graph-health requires --target-spec", file=sys.stderr)
@@ -55671,6 +55673,23 @@ def _run_graph_health_observation(
         return 1
 
     snapshot = inspect_canonical_graph_health(node=node, specs=specs)
+    if scenario_inputs is not None:
+        if sum(spec.id == node.id for spec in specs) != 1:
+            print(f"Ambiguous scenario target: {node.id}", file=sys.stderr)
+            return 1
+        # Support file-based imports as well as the CLI without changing ordinary inspection.
+        sys.path.insert(0, str(TOOLS_DIR))
+        try:
+            from scenario_observation import scenario_observation
+
+            snapshot["scenario_observation"] = scenario_observation(
+                node.id, node.path, *scenario_inputs
+            )
+        except (OSError, ValueError, RecursionError) as error:
+            print(f"Cannot inspect scenario obligation: {error}", file=sys.stderr)
+            return 1
+        finally:
+            sys.path.pop(0)
     print(f"Selected spec node: {node.id} — {node.title}")
     print("\n=== graph-health observation mode ===")
     print(f"Diagnostic outcome basis: {snapshot['diagnostic_outcome']}")
@@ -55769,6 +55788,7 @@ def main(
     list_stale_runtime: bool = False,
     clean_stale_runtime: bool = False,
     observe_graph_health_mode: bool = False,
+    scenario_inputs: tuple[Path, Path | None] | None = None,
     validate_transition_packet_path: str | None = None,
     transition_profile: str | None = None,
     operator_request_packet_path: str | None = None,
@@ -55885,6 +55905,9 @@ def main(
     - autonomous loop mode
     - default single-pass mode
     """
+    if scenario_inputs is not None and not observe_graph_health_mode:
+        print("--scenario-obligation requires --observe-graph-health", file=sys.stderr)
+        return 1
     if dry_run and apply_split_proposal:
         print("--apply-split-proposal cannot be combined with --dry-run", file=sys.stderr)
         return 1
@@ -58730,6 +58753,7 @@ def main(
         return _run_graph_health_observation(
             specs,
             target_spec=target_spec,
+            scenario_inputs=scenario_inputs,
             incompatible_options=(
                 resolve_gate,
                 decision,
@@ -58908,6 +58932,18 @@ if __name__ == "__main__":
             "Print non-mutating graph-health diagnostics for --target-spec and its subtree. "
             "For an explicit Swift comparison, see --compare-swift --help."
         ),
+    )
+    parser.add_argument(
+        "--scenario-obligation",
+        type=Path,
+        metavar="FILE",
+        help="Compare one declared scenario step during targeted graph-health observation",
+    )
+    parser.add_argument(
+        "--scenario-observation",
+        type=Path,
+        metavar="FILE",
+        help="Optional provider report and witness for --scenario-obligation",
     )
     parser.add_argument(
         "--validate-transition-packet",
@@ -59765,6 +59801,23 @@ if __name__ == "__main__":
         help="Apply an approved split for --target-spec (incompatible with --dry-run)",
     )
     args = parser.parse_args()
+    scenario_inputs = None
+    if args.scenario_obligation is not None or args.scenario_observation is not None:
+        allowed = {
+            "--observe-graph-health",
+            "--target-spec",
+            "--output-mode",
+            "--scenario-obligation",
+            "--scenario-observation",
+        }
+        if args.scenario_obligation is None or not args.observe_graph_health:
+            parser.error(
+                "scenario inspection requires --observe-graph-health and --scenario-obligation"
+            )
+        flags = [arg.split("=", 1)[0] for arg in sys.argv[1:] if arg.startswith("--")]
+        if len(flags) != len(set(flags)) or not set(flags) <= allowed:
+            parser.error("scenario inspection accepts each observation option only once")
+        scenario_inputs = (args.scenario_obligation, args.scenario_observation)
     if ontology_mode:
         allowed = {
             "--build-project-ontology-context-check",
@@ -59834,6 +59887,7 @@ if __name__ == "__main__":
             list_stale_runtime=args.list_stale_runtime,
             clean_stale_runtime=args.clean_stale_runtime,
             observe_graph_health_mode=args.observe_graph_health,
+            scenario_inputs=scenario_inputs,
             validate_transition_packet_path=args.validate_transition_packet,
             transition_profile=args.transition_profile,
             operator_request_packet_path=args.operator_request_packet,

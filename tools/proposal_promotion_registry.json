@@ -3167,5 +3167,18 @@
     "required_provenance_links": [
       "source_draft_ref"
     ]
+  },
+  {
+    "proposal_id": "0246",
+    "source_artifact_class": "working_draft",
+    "source_refs": [
+      "docs/archive/proposal_sources/0246_scenario_observation.md"
+    ],
+    "motivating_concern": "A global write count cannot distinguish a consumer call from an adapter callback.",
+    "normalized_title": "Compare a reported call with one scenario step",
+    "bounded_scope": "Compare one explicit obligation with a provider report and a separate witness. Preserve graph health, canonical authority and admission.",
+    "required_provenance_links": [
+      "source_draft_ref"
+    ]
   }
 ]

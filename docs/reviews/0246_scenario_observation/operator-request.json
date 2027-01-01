@@ -1,0 +1,23 @@
+{
+  "artifact_kind": "operator_request_packet",
+  "schema_version": 1,
+  "user_intent": {
+    "intent_handle": "user_intent::0246-scenario-observation",
+    "source_kind": "mediated_artifact",
+    "source_summary": "The SpecGraph defect report requests an opt-in diagnostic when a test counts an effect without identifying the caller required by a scenario. See docs/archive/proposal_sources/0246_scenario_observation.md.",
+    "selected_node_ref": "SG-SPEC-0003",
+    "unresolved_questions": []
+  },
+  "operator_request": {
+    "request_handle": "operator_request::0246-scenario-observation",
+    "target_spec_id": "SG-SPEC-0003",
+    "run_mode": "targeted_refine",
+    "operator_note": "Register the observation and proposed read-only comparison for review. Keep structural graph health and admission unchanged. Do not invoke a refinement executor.",
+    "mutation_budget": [],
+    "run_authority": [],
+    "execution_profile": "standard",
+    "stop_conditions": [
+      "review_boundary_reached"
+    ]
+  }
+}

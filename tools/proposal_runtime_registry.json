@@ -13969,5 +13969,48 @@
     "runtime_markers": [{"path": "tools/criterion_evidence_lookup.py", "pattern": "specgraph_criterion_evidence_lookup"}],
     "validation_markers": [{"path": "tests/test_criterion_evidence_lookup.py", "pattern": "def test_lookup_retains_distinct_runs_and_checks_inputs("}],
     "notes": "Native read-only lookup over 0234 terminal records. The ExamCalc pilot retained two passing runs and one failed run separately and checked journal availability, integrity and declaration revision. Standalone C2c archives remain outside this slice. Resume through proposal::0240-criterion-evidence-lookup."
+  },
+  {
+    "proposal_id": "0246",
+    "posture": "synchronous_runtime_slice",
+    "runtime_surfaces": [
+      "docs/proposals/0246_scenario_observation.md",
+      "docs/proposals/0246_scenario_observation.intent.yaml",
+      "docs/archive/proposal_sources/0246_scenario_observation.md",
+      "docs/reviews/0246_scenario_observation/defect.json",
+      "docs/reviews/0246_scenario_observation/operator-request.json",
+      "tools/supervisor.py",
+      "tools/scenario_observation.py",
+      "tools/scenario_observation_spec.py",
+      "tests/test_supervisor_scenario_observation.py",
+      "docs/supervisor_manual.md"
+    ],
+    "runtime_markers": [
+      {
+        "path": "tools/supervisor.py",
+        "pattern": "--scenario-obligation"
+      },
+      {
+        "path": "tools/scenario_observation_spec.py",
+        "pattern": "SCENARIO_OBSERVATION_SPEC"
+      }
+    ],
+    "validation_markers": [
+      {
+        "path": "tests/test_supervisor_scenario_observation.py",
+        "pattern": "def test_callback_only_write_leaves_review_gap("
+      },
+      {
+        "path": "tests/test_supervisor_scenario_observation.py",
+        "pattern": "def test_direct_call_with_separate_witness("
+      }
+    ],
+    "observation_markers": [
+      {
+        "path": "docs/reviews/0246_scenario_observation/defect.json",
+        "pattern": "\"defect_id\": \"MISSING-CALLER-DIAGNOSTIC-20261226\""
+      }
+    ],
+    "notes": "Review proposal::0246-scenario-observation under SG-SPEC-0003. The optional graph-health comparison reports supplied claims and never evaluates admission."
   }
 ]
